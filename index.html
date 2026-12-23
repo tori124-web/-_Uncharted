@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>沒有預計</title>
+<script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Noto Sans TC",system-ui,sans-serif;color:#1d2b3a}
+#map,#ar{position:fixed;inset:0}
+#cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
+#map{z-index:5;background:#eef0e8}
+#map svg{width:100%;height:100%}
+.card,.sheet{position:absolute;left:12px;right:12px;max-width:440px;margin:auto;background:#fff;border-radius:18px;padding:14px;box-shadow:0 4px 18px #0003}
+.card{top:calc(12px + env(safe-area-inset-top))}
+.sheet{bottom:calc(14px + env(safe-area-inset-bottom));display:none}
+.row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.dot{width:12px;height:12px;border-radius:50%;background:#2557d6;flex:none}
+.stop{background:#e8a100}.end{background:#d63b5a}
+input{flex:1;min-width:0;font-size:16px;padding:10px;border:1px solid #ccd3dc;border-radius:10px}
+button{font:inherit;font-size:16px;border:0;border-radius:24px;padding:11px 18px;background:#2557d6;color:#fff}
+.ghost{background:none;color:#2557d6;padding-left:0}
+.actions{display:flex;justify-content:space-between}
+h2{margin:0 0 4px;font-size:22px}p{margin:0 0 12px}
+#hint{position:fixed;z-index:4;left:16px;right:16px;bottom:calc(24px + env(safe-area-inset-bottom));text-align:center;background:#fffe;border-radius:14px;padding:12px}
+</style>
+</head>
+<body>
+
+<video id="cam" autoplay muted playsinline></video>
+<div id="ar"></div>
+<template id="tpl">
+<a-scene embedded renderer="alpha: true" vr-mode-ui="enabled: false" device-orientation-permission-ui="enabled: false" cursor="rayOrigin: mouse; fuse: false" raycaster="objects: .btn; far: 20">
+  <a-camera position="0 0 0" wasd-controls="enabled: false"></a-camera>
+  <a-entity id="turn">
+    <a-entity position="0 0 -3" scale="1.8 1.8 1.8">
+      <a-video id="screen" width="1" height="0.5625" visible="false"></a-video>
+      <a-entity id="words"></a-entity>
+      <a-plane class="btn" id="go" width="0.7" height="0.18" position="0 -0.47 0.05"></a-plane>
+    </a-entity>
+  </a-entity>
+  <a-entity id="pins"></a-entity>
+</a-scene>
+</template>
+<div id="hint" hidden></div>
+
+<div id="map">
+<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <g fill="#dfe2d8"><path d="M20 230h110v90H20zM170 250h90v130h-90zM300 220h80v100h-80zM30 390h100v140H30zM180 430h160v80H180zM40 590h150v100H40zM240 560h110v150H240z"/></g>
+  <path d="M330 0C290 200 420 380 370 800" fill="none" stroke="#b7d7ea" stroke-width="34"/>
+  <g fill="none" stroke="#fff" stroke-width="18"><path d="M0 350L400 390M150 0L155 800M0 550L400 535M0 200L280 205L285 800M60 800L220 380"/></g>
+  <circle cx="155" cy="550" r="30" fill="#2557d633"/><circle cx="155" cy="550" r="9" fill="#2557d6" stroke="#fff" stroke-width="3"/>
+</svg>
+<div class="card">
+  <div class="row"><i class="dot"></i><input value="你的位置" readonly></div>
+  <div id="stops"></div>
+  <div class="row"><i class="dot end"></i><input id="dest" placeholder="你想去哪裡？"></div>
+  <div class="actions"><button class="ghost" id="add">＋新增停靠站</button><button id="search">搜尋路線</button></div>
+</div>
+<div class="sheet" id="sheet">
+  <h2>找不到路線</h2>
+  <p>預計抵達時間：沒有預計</p>
+  <button id="start">仍要出發</button>
+</div>
+</div>
+
+<video id="v1" src="v1.mp4" muted playsinline preload="auto" crossorigin hidden></video>
+<video id="v2" src="v2.mp4" muted playsinline preload="auto" crossorigin hidden></video>
+<video id="v3" src="v3.mp4" muted playsinline preload="auto" crossorigin hidden></video>
+
+<script>
+const $=s=>document.querySelector(s);
+let dest='',stops=[],trip=0,playing=false,base=0;
+
+function say(t){
+  if(!window.speechSynthesis)return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';speechSynthesis.speak(u);
+}
+// 中文先畫在 canvas 上，再貼到 AR 平面
+function label(el,text,bg,fg){
+  const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*el.getAttribute('height')/el.getAttribute('width'));
+  const x=c.getContext('2d');
+  if(bg){x.fillStyle=bg;x.fillRect(0,0,c.width,c.height)}
+  x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';
+  x.font='bold '+Math.min(c.height*.65,460/Math.max(1,[...text].length))+'px sans-serif';
+  x.fillText(text,256,c.height/2);
+  el.setAttribute('material',{shader:'flat',src:c.toDataURL(),transparent:true,side:'double'});
+}
+function plane(parent,w,h,x,y,z){
+  const p=document.createElement('a-plane');
+  p.setAttribute('width',w);p.setAttribute('height',h);p.setAttribute('position',`${x} ${y} ${z}`);
+  parent.appendChild(p);return p;
+}
+function pin(name,color){
+  const n=$('#pins').children.length;
+  const g=document.createElement('a-entity');
+  g.setAttribute('rotation',`0 ${base+35+n*50} 0`);
+  $('#pins').appendChild(g);
+  const y=0.6+(n%3)*0.5;
+  const head=document.createElement('a-sphere');
+  head.setAttribute('radius',.12);head.setAttribute('color',color);head.setAttribute('position',`0 ${y} -3`);
+  g.appendChild(head);
+  const p=plane(g,.8,.25,0,y+.3,-3);
+  p.addEventListener('loaded',()=>label(p,name.slice(0,6),'#fff','#1d2b3a'),{once:true});
+}
+function shatter(){
+  const chars=[...dest].slice(0,10);
+  chars.forEach((ch,i)=>{
+    const x=(i-(chars.length-1)/2)*.11;
+    const p=plane($('#words'),.11,.11,x,0,.25);
+    p.addEventListener('loaded',()=>{
+      label(p,ch,null,'#ffffff');
+      const to=`${x*2+Math.random()-.5} ${Math.random()*.8-.4} ${Math.random()*.5}`;
+      p.setAttribute('animation',`property: position; to: ${to}; delay: 1500; dur: 2500; easing: easeOutQuad`);
+      p.setAttribute('animation__r',`property: rotation; to: 0 0 ${Math.random()*360-180}; delay: 1500; dur: 2500`);
+    },{once:true});
+  });
+}
+
+$('#add').onclick=()=>{
+  if($('#stops').children.length>=3)return;
+  const r=document.createElement('div');r.className='row';
+  r.innerHTML='<i class="dot stop"></i><input placeholder="停靠站">';
+  $('#stops').appendChild(r);
+  $('#sheet').style.display='none';
+};
+$('#search').onclick=()=>{
+  dest=$('#dest').value.trim();
+  if(!dest){$('#dest').focus();return}
+  stops=[...document.querySelectorAll('#stops input')].map(i=>i.value.trim()).filter(Boolean);
+  say(`正在規劃經過${stops.join('、')||'目前位置'}，前往${dest}的路線。找不到路線。`);
+  $('#sheet').style.display='block';
+};
+function hint(t){$('#hint').textContent=t;$('#hint').hidden=false}
+
+$('#start').onclick=async()=>{
+  $('#start').disabled=true;
+  say('轉動手機，找找看你的目的地。');
+  // iPhone 的動作感應一定要在點擊當下要求
+  const D=window.DeviceOrientationEvent;
+  const motion=D&&D.requestPermission?D.requestPermission().catch(()=>'denied'):Promise.resolve('granted');
+  const ok=await motion;
+  try{
+    $('#cam').srcObject=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+  }catch(e){alert('打不開相機，請允許相機權限後重新整理');return}
+  $('#map').style.display='none';
+  $('#ar').appendChild($('#tpl').content.cloneNode(true));
+  const scene=$('a-scene');
+  const run=()=>setTimeout(begin,800);
+  scene.hasLoaded?run():scene.addEventListener('loaded',run,{once:true});
+  if(ok!=='granted')hint('沒有動作感應權限，請用手指拖曳看四周');
+};
+
+// ===== 每一站的照片清單：增減檔名就可以改張數 =====
+const PHOTOS=[1,2,3].map(n=>[1,2,3,4,5].map(k=>`${n}-${k}.jpg`));
+const YAW=[0,120,240];
+let seen=[],round=0;
+
+function photo(url,yaw,y,dist,w){
+  const id=round,img=new Image();
+  img.onload=()=>{
+    if(id!==round)return; // 已經換站就不再放
+    const g=document.createElement('a-entity');
+    g.classList.add('photo');
+    g.setAttribute('rotation',`0 ${yaw} 0`);
+    $('a-scene').appendChild(g);
+    const p=plane(g,w,w*img.height/img.width,0,0,-3);
+    p.setAttribute('material',{shader:'flat',src:url,side:'double'});
+    p.setAttribute('animation',`property: position; from: 0 0 -5; to: 0 ${y} -${dist}; dur: 1800; easing: easeOutCubic`);
+  };
+  img.src=url; // 找不到的照片會自動略過
+}
+function clearPhotos(){round++;document.querySelectorAll('.photo').forEach(e=>e.remove())}
+function station(){return stops[trip]||'沒預計的停靠站'}
+
+function begin(){
+  base=$('a-camera').object3D.rotation.y*180/Math.PI;
+  $('#turn').setAttribute('rotation',`0 ${base} 0`);
+  label($('#go'),'仍要出發','#2557d6','#fff');
+  stops.forEach(s=>pin(s,'#e8a100'));pin(dest,'#d63b5a');shatter();
+  $('#go').addEventListener('click',depart);
+}
+
+function depart(){
+  if(playing||$('#go').getAttribute('visible')===false)return;
+  if(trip>=3){location.reload();return}
+  playing=true;clearPhotos();
+  const v=$('#v'+(trip+1));
+  $('#words').innerHTML='';
+  $('#go').setAttribute('visible',false);
+  $('#screen').setAttribute('src','#'+v.id);
+  $('#screen').setAttribute('visible',true);
+  v.currentTime=0;v.play().catch(()=>{});
+  hint(`第 ${trip+1} 站：${station()}`);
+  say(['出發了。','前方沒有預計的風景。','您已偏離路線。這裡也可以。'][trip]);
+  v.onerror=()=>arrive();
+  v.onended=()=>arrive();
+  if(v.error)arrive();
+}
+
+function arrive(){
+  if(!playing)return;
+  playing=false;
+  const yaw=base+YAW[trip];
+  PHOTOS[trip].forEach((url,k)=>{
+    const angle=(k%2?1:-1)*(40+Math.floor(k/2)*30);
+    setTimeout((r=>()=>{if(r===round)photo(url,yaw+angle,k%3*0.6-0.4,3,1.3)})(round),k*350);
+  });
+  seen.push(...PHOTOS[trip]);
+  pin('沒預計'+(trip+1),'#2557d6');
+  say(`抵達${station()}。`);
+  hint('轉身看看這一站的照片');
+  trip++;
+  // 照片看一下，再讓下一步出現
+  setTimeout(()=>{
+    if(trip<3){
+      $('#turn').setAttribute('rotation',`0 ${base+YAW[trip]} 0`);
+      $('#screen').setAttribute('visible',false);
+      label($('#go'),'繼續出發','#2557d6','#fff');
+      $('#go').setAttribute('visible',true);
+      hint('看完照片後，轉身找下一站');
+    }else finish();
+  },5000);
+}
+
+// 結尾：走過的照片圍成一條路
+function finish(){
+  clearPhotos();
+  $('#screen').setAttribute('visible',false);
+  seen.forEach((url,k)=>photo(url,base+k*360/seen.length,Math.sin(k)*0.25+0.2,4,1.2));
+  $('#turn').setAttribute('rotation',`0 ${base} 0`);
+  label($('#go'),'重新出發','#2557d6','#fff');
+  $('#go').setAttribute('visible',true);
+  hint('預計抵達時間：沒有預計');
+  say('您尚未抵達。預計抵達時間，沒有預計。');
+}
+</script>
+</body>
+</html>
