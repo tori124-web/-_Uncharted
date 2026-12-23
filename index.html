@@ -29,10 +29,10 @@ const CONFIG={
 
   // 每走完一站，導航會質疑一次。最後一站之後直接進結尾，所以只要兩句
   doubts:[
-    ['您已偏離路線','這樣繞來繞去，算前進嗎？'],
-    ['路線又改變了','別人是不是早就到了？'],
+    ['您已偏離路線','哇阿'],
+    ['路線又改變了','嗯？'],
   ],
-  endLine:'繞了點路，但路還在展開。',
+  endLine:'好吧，繼續走。',
 
   goText:'仍要出發',   // 主按鈕的字
   collect:2,          // 每一站要停靠幾個才會往下走
@@ -754,7 +754,7 @@ function dock(it,now){
   focused=it;it.state='focus';it.tf=now;it.from={...it.scr};it.len=CONFIG.photoSeconds;
   got.push(it);inStation++;
   it.time=new Date().toTimeString().slice(0,5);
-  it.title=it.name||'沒有預計的停靠站';
+  it.title=it.name||'停靠站';
   it.cap.innerHTML=esc(it.title)+`<small>第 ${got.length} 站・${it.time}${it.isVideo?'・點一下繼續':''}</small>`;
   it.el.classList.add('focus');$('#shade').style.opacity=.55;
   beep(660,.18);beep(990,.3,.12,.12);if(navigator.vibrate)navigator.vibrate([40,40,60]);
