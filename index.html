@@ -1199,7 +1199,20 @@ function gritty(s,w,h,con,noise,soft){
   for(let i=0;i<p.length;i+=4)p[i]=p[i+1]=p[i+2]=clamp(((p[i]*3+p[i+1]*6+p[i+2])/2550-a)*con+.5+(Math.random()-.5)*noise,0,1)*255;
   x.putImageData(d,0,0);return c;
 }
+function backdrop(it,calm){const s=it.video||it.src;try{return gritty(s,Math.ceil(W/2.500),Math.ceil(H/2.500),calm?.7:1.35,calm?.1:.22,calm?64:44)}catch(e){return null}}
 
+function cutout(bw,name){ // 用照片剪出一朵花、一顆星、一片雲
+  const n=110,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),P=[],add=f=>{const p=new Path2D();f(p);P.push(p)},m=n/2;
+  if(name[0]==='f'){const k=+name[1],w=k>6?.11:k>5?.14:.19;for(let i=0;i<k;i++)add(p=>{const a=i*6.283/k,L=.43*(1+.12*Math.sin(i*2.300));p.moveTo(m,m); // 花瓣：從中心長出去，尖端收起來
+      const q=(d,s)=>[m+Math.cos(a)*d*n-Math.sin(a)*s*n,m+Math.sin(a)*d*n+Math.cos(a)*s*n];p.bezierCurveTo(...q(.12,w),...q(.34,w*1.25),...q(L,0));p.bezierCurveTo(...q(.34,-w*1.25),...q(.12,-w),m,m)})}
+  else if(name==='star')add(p=>{for(let i=0;i<10;i++){const a=i*.6283-1.571,d=(i%2?.19:.46)*n;p.lineTo(m+Math.cos(a)*d,m+Math.sin(a)*d)}p.closePath()});
+  else if(name==='moon')add(p=>{p.arc(m,m,.4*n,.9,5.4);p.arc(m+.17*n,m-.02*n,.33*n,5.1,1.2,true);p.closePath()});
+  else add(p=>{for(const[a,b,d]of[[.28,.58,.17],[.48,.44,.22],[.7,.56,.19]]){p.moveTo((a+d)*n,b*n);p.arc(a*n,b*n,d*n,0,7)}p.rect(.28*n,.55*n,.42*n,.2*n)});
+  x.lineJoin='round';x.lineWidth=3;x.strokeStyle='#111';for(const p of P)x.stroke(p);
+  P.forEach((p,i)=>{x.save();x.clip(p);const z=n/Math.min(bw.width,bw.height)*1.500;x.drawImage(bw,(n-bw.width*z)*Math.random(),(n-bw.height*z)*Math.random(),bw.width*z,bw.height*z);x.fillStyle=`rgba(200,200,200,${.3+.25*(i%2)})`;x.fillRect(0,0,n,n);x.restore()});
+  if(name[0]==='f'){for(const p of P){x.lineWidth=1;x.strokeStyle='rgba(0,0,0,.55)';x.stroke(p)}const g=x.createRadialGradient(m,m,0,m,m,n*.17);g.addColorStop(0,'rgba(0,0,0,.95)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,n,n)}
+  return c;
+}
 let reelSkip=null;
 async function reel(){
   if(mode==='reel'||mode==='end')return;mode='reel';
