@@ -474,6 +474,14 @@ html,body{background:var(--w)}
 @media (hover:hover){.card:hover{box-shadow:0 0 0 6px var(--w),0 0 0 7.5px var(--k)}}
 .card:focus-visible{outline:4px solid var(--blue);outline-offset:6px}
 #look{background:rgb(40 43 45/.9)}#lookBar :focus-visible{outline-color:var(--blue)}
+
+#log ul{width:fit-content;max-width:100%;background:#303336;margin-left:-8px;padding:2px 0 4px}#log li{background:none;margin-left:0}#log h2{margin-bottom:0}#log h1{margin-bottom:0}
+/* 桌面上慢慢飄過的小圖，在文字和照片後面 */
+#drift{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#drift i{position:absolute;left:0;animation:drift var(--d) linear var(--s) infinite}
+#drift canvas{display:block;image-rendering:pixelated;animation:bob 5s ease-in-out var(--s) infinite alternate}
+@keyframes drift{from{transform:translateX(calc(100vw + 60px))}to{transform:translateX(-60px)}}
+@keyframes bob{from{transform:translateY(-7px)}to{transform:translateY(7px)}}
 </style>
 </head>
 <body>
@@ -523,7 +531,7 @@ html,body{background:var(--w)}
 
 <!-- 結尾：散在桌上的照片 -->
 <main id="pile" hidden>
-  <canvas id="dust" aria-hidden="true"></canvas><div id="log"></div><div id="cards"></div>
+  <canvas id="dust" aria-hidden="true"></canvas><div id="drift" aria-hidden="true"></div><div id="log"></div><div id="cards"></div>
   <div id="pileF"><p id="pileT" role="status"></p><button id="mute2" aria-label="關閉聲音"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="on" d="M16.500 8.500a5 5 0 010 7M19 6a8.500 8.500 0 010 12"/><path class="no" d="M17 9.500l5 5M22 9.500l-5 5"/></svg></button><button class="go" id="pileGo">回到地圖</button></div>
   <div id="look" role="dialog" aria-modal="true" aria-labelledby="lookN" hidden>
     <div id="lookP"><div id="lookC"><div id="lookA"></div><div id="lookB"><h2 id="lookN"></h2><p id="lookM"></p><p id="lookI"></p></div></div></div>
@@ -1326,12 +1334,23 @@ function dustTable(){
   const d=x.getImageData(0,0,w,h),p=d.data;for(let i=0;i<p.length;i+=4){const n=Math.random(),v=38+p[i]/255*44+(n>.93?30:n<.12?-16:0)+(Math.random()-.5)*12;p[i]=v;p[i+1]=v+1;p[i+2]=v+3;p[i+3]=255}
   x.putImageData(d,0,0);
 }
+// 小圖：數量跟著畫面大小，上下平均散開
+const DRIFT=1; // 想多一點改 1.5，少一點改 .6，不要就改 0
+function driftIcons(){
+  const box=$('#drift'),n=Math.round(clamp(W*H/36000,10,18)*DRIFT),set=['star','cloud','spark','rain','moon','spark','cloud','drop','star','umb','spark','sun','bolt'];box.innerHTML='';
+  for(let i=0;i<n;i++){
+    const e=document.createElement('i'),a=pix(set[i%set.length],i%6===3||i%set.length===0),c=document.createElement('canvas'),k=i%3?2:3,t=rnd(70,130),at=((i*.618)%1); // 橫向錯開
+    c.width=a.width;c.height=a.height;c.getContext('2d').drawImage(a,0,0);c.style.width=a.width*k+'px';
+    e.style.cssText=`top:${((i+.5)/n*(H-150)+rnd(-10,10)).toFixed()}px;--d:${t.toFixed()}s;--s:${(-t*at).toFixed(1)}s`;if(RM())e.style.left=at*92+'%';
+    e.append(c);box.append(e);
+  }
+}
 let pileZ=20,opened=null,cards=[],hold=null;
 function pile(){
   if(mode==='pile'||mode==='end')return;mode='pile';
   if(!(handOK&&camOK)){const cs=$('#cam').srcObject;if(cs)cs.getTracks().forEach(t=>t.stop())}
   if(wind)wind.gain.linearRampToValueAtTime(.06,audio.currentTime+1.5);
-  const D=$('#pile'),box=$('#cards');D.hidden=false;$('#ar').inert=true;dustTable();
+  const D=$('#pile'),box=$('#cards');D.hidden=false;$('#ar').inert=true;dustTable();driftIcons();
   // 壓在底下的紀錄
   $('#log').innerHTML=`<h1 tabindex="-1">${['你的位置',...userStops.map(s=>s.name),dest.name].map(esc).join(' → ')}</h1><p>預計抵達：沒有預計</p>`+CONFIG.stations.map((S,k)=>`<h2><canvas width="16" height="16" data-w="${k%3}" aria-hidden="true"></canvas>${esc(placeOf({k}))}</h2><ul>`+
     items.filter(i=>i.k===k).sort((a,b)=>got.includes(b)-got.includes(a)).map(i=>`<li${got.includes(i)?' class="on"':''}><b>${got.includes(i)?i.at:'路過'}</b><span>${esc(titleOf(i))}${i.intro?'。'+esc(i.intro):''}</span></li>`).join('')+'</ul>').join('');
@@ -1352,7 +1371,7 @@ function pile(){
   const hand=handOK&&camOK;$('#pileT').innerHTML=hand?'<span>捏住拖開，</span><span>捏一下拿起</span>':'<span>拖開照片，</span><span>點一下拿起</span>';
   $('#log h1').focus({preventScroll:true});if(hand)requestAnimationFrame(pileLoop);
 }
-addEventListener('resize',()=>{if(mode==='pile')dustTable(),cards.forEach(p=>{p.x=clamp(p.x,p.w*.3,W-p.w*.3);p.y=clamp(p.y,p.h*.3,H-90-p.h*.2);p.set()})}); // 轉成橫的也不會跑出去
+addEventListener('resize',()=>{if(mode==='pile')dustTable(),driftIcons(),cards.forEach(p=>{p.x=clamp(p.x,p.w*.3,W-p.w*.3);p.y=clamp(p.y,p.h*.3,H-90-p.h*.2);p.set()})}); // 轉成橫的也不會跑出去
 function mediaOf(it){ // 影片直接搬過來繼續播，照片放一張一樣的
   if(it.video){const v=it.video;v.muted=true;v.style.cssText='';if(!RM())setTimeout(()=>v.play().catch(()=>{}),0);return v}
   if(it.fakeCtx)return it.src;
