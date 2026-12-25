@@ -67,7 +67,7 @@ const CONFIG={
   photoFull:'fit',    // 點照片放大：'fit' 整張都看得到，旁邊是同一張照片的灰階；'fill' 直接裁切填滿
 
   goText:'仍要出發',   // 主按鈕的字
-  mineMax:20,          // 觀眾每一站最多可以放幾張自己的照片
+  mineMax:5,          // 觀眾每一站最多可以放幾張自己的照片
   againText:'重新出發', // 結尾按鈕的字
   collect:2,          // 每一站丟出幾張就往下走
 };
@@ -510,26 +510,37 @@ html,body{background:var(--w)}
 
 /* ───── 相機 ───── */
 #shoot{gap:0;justify-content:space-between;background:none;color:var(--w)}
-#frame{margin:auto;border:0;box-shadow:0 0 0 2px #000,0 0 0 200vmax #1b1d1f}
-#frame::before{content:"";position:absolute;inset:14px;--c:var(--w);background:
-  linear-gradient(var(--c),var(--c)) 0 0/28px 2px,linear-gradient(var(--c),var(--c)) 0 0/2px 28px,linear-gradient(var(--c),var(--c)) 100% 0/28px 2px,linear-gradient(var(--c),var(--c)) 100% 0/2px 28px,
-  linear-gradient(var(--c),var(--c)) 0 100%/28px 2px,linear-gradient(var(--c),var(--c)) 0 100%/2px 28px,linear-gradient(var(--c),var(--c)) 100% 100%/28px 2px,linear-gradient(var(--c),var(--c)) 100% 100%/2px 28px,
-  linear-gradient(var(--c),var(--c)) 50% 50%/22px 2px,linear-gradient(var(--c),var(--c)) 50% 50%/2px 22px;background-repeat:no-repeat;filter:drop-shadow(0 0 1px #000)}
-#frame::after{content:"";position:absolute;inset:0;background:#000;transform:scaleY(0)}
-#frame.click::before{--c:var(--blue)}#frame.click::after{animation:blade .24s linear}
+#frame{margin:auto;border:0;box-shadow:none;z-index:0;overflow:hidden}
+#body{position:absolute;z-index:1;inset:0;width:100%;height:100%;pointer-events:none}
+#fall{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+#count{position:relative;z-index:2}
+/* 觀景窗裡的圓角框線和對焦方塊 */
+#mark{position:absolute;inset:17% 19%;pointer-events:none}
+#mark i{position:absolute;width:26%;max-width:84px;height:26%;max-height:64px;border:0 solid var(--blue);filter:drop-shadow(0 0 1px rgb(20 22 24/.55))}
+#mark i:nth-child(1){left:0;top:0;border-width:7px 0 0 7px;border-top-left-radius:26px}
+#mark i:nth-child(2){right:0;top:0;border-width:7px 7px 0 0;border-top-right-radius:26px}
+#mark i:nth-child(3){left:0;bottom:0;border-width:0 0 7px 7px;border-bottom-left-radius:26px}
+#mark i:nth-child(4){right:0;bottom:0;border-width:0 7px 7px 0;border-bottom-right-radius:26px}
+#mark b{position:absolute;left:50%;top:50%;width:52px;height:38px;margin:-19px 0 0 -26px;border-radius:4px;background:var(--blue);opacity:.42;filter:blur(1.5px)}
+#frame.click #mark b{opacity:.95}
+#frame::before{content:none}
+#frame::after{content:"";position:absolute;z-index:3;inset:0;background:#17191b;transform:scaleY(0)}
+#frame.click::after{animation:blade .24s linear}
 @keyframes blade{0%,100%{transform:scaleY(0)}40%,60%{transform:scaleY(1)}}
-#camTop,#shoot .bar2{position:relative;z-index:1;width:100%;display:flex;align-items:center;justify-content:space-between;padding:0 24px}
+#camTop,#shoot .bar2{position:relative;z-index:2;width:100%;display:flex;align-items:center;justify-content:space-between;padding:0 24px}
 #camTop{height:64px;padding-top:var(--top);font-size:var(--t-m)}
 #camTop i{display:inline-block;width:12px;height:12px;margin-right:8px;background:var(--blue);border-radius:50%}
 #shoot button{color:var(--w)}
 #snapNo{height:48px;background:none;border:0;padding:0 0 0 var(--s4);color:var(--w)}
-#shoot .bar2{height:128px;gap:0;padding-bottom:var(--bot)}
-#shoot .bar2>*{flex:1;display:flex;justify-content:center}
-#snap{width:80px;height:80px;padding:0;border:4px solid var(--w);border-radius:50%;background:var(--blue);box-shadow:inset 0 0 0 5px #1b1d1f;flex:none!important}
-#snap:active{background:var(--w)}
+#shoot .bar2{height:128px;gap:0;padding:0 16px var(--bot)}
+#snap{width:80px;height:80px;padding:0;display:grid;place-items:center;border:4px solid var(--w);border-radius:50%;background:var(--blue);box-shadow:inset 0 0 0 4px #303437;flex:none}
+#snap:active{background:var(--w)}#snap canvas{pointer-events:none}
+.key{width:52px;height:68px;padding:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:var(--t-s);line-height:20px;white-space:nowrap;flex:none}
+.key[hidden]{display:flex;visibility:hidden}
+.key b{width:44px;height:44px;display:grid;place-items:center;border:2px solid var(--w);border-radius:14px;background:#454a4e}
+.key[aria-pressed=true] b{background:var(--blue)}
 #shoot :focus-visible{outline-color:var(--blue);outline-width:3px}
-#lastPic{width:56px;height:56px;border:2px solid var(--w);background:#333 center/cover;flex:none!important}
-#flipCam{height:56px;min-width:56px;font-size:var(--t-m)}
+#lastPic b{background:#454a4e center/cover}
 #noteCard{position:absolute;z-index:8;inset:0 0 var(--kb);display:grid;place-items:center;padding:16px 24px;background:rgb(255 255 255/.7);overflow-y:auto;touch-action:pan-y}
 #noteCard>div{width:100%;max-width:420px;background:var(--w);border:var(--bd);padding:24px}
 #notePic{height:min(34vh,260px);display:grid;place-items:center;margin-bottom:var(--s4);background:var(--ground)}
@@ -541,7 +552,8 @@ html,body{background:var(--w)}
 #noteRow{display:flex;gap:var(--s2);margin-top:var(--s2)}#noteRow .sm{flex:1;padding:0}
 @media (orientation:landscape){
   #shoot{flex-direction:row}#camTop{flex-direction:column;align-items:flex-start;width:150px;height:100%;padding:20px 0 16px 24px}#snapNo{padding:0}
-  #shoot .bar2{flex-direction:column-reverse;width:150px;height:100%;padding:16px 0}#shoot .bar2>*{align-items:center}
+  #shoot .bar2{width:150px;height:100%;padding:0 16px 0 0;display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"a b" "c c" "d e";align-content:center;justify-items:center;gap:20px 0}
+  #skyKey{grid-area:a}#timeKey{grid-area:b}#snap{grid-area:c}#lastPic{grid-area:d}#flipCam{grid-area:e}
   #noteCard>div{max-width:760px;display:grid;grid-template-columns:1fr 1fr;gap:0 24px;padding:20px}#notePic{height:100%;margin:0;min-height:0}#notePic canvas{max-height:min(66vh,340px)}}
 @media (max-height:480px){#note{height:58px;margin-bottom:var(--s2)}#noteCard .go{height:48px;line-height:45px}}
 /* 小圖飄在照片前面，純裝飾；下面剛好是文字時先淡掉 */
@@ -589,8 +601,9 @@ html,body{background:var(--w)}
   <input type="file" id="addFile" accept="image/*" aria-label="選一張照片" tabindex="-1" hidden>
   <div id="shoot" role="dialog" aria-modal="true" aria-label="相機" hidden>
     <div id="camTop"><span><i></i><span id="shotN">00 張</span></span><button id="snapNo">關閉</button></div>
-    <div id="frame"><span id="count" role="status"></span></div>
-    <div class="bar2"><span><span id="lastPic" aria-hidden="true"></span></span><button id="snap" aria-label="拍照"></button><span><button id="flipCam">換鏡頭</button></span></div>
+    <div id="frame"><canvas id="fall" aria-hidden="true"></canvas><div id="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div><span id="count" role="status"></span></div>
+    <canvas id="body" aria-hidden="true"></canvas>
+    <div class="bar2"><span class="key" id="lastPic" aria-hidden="true"><b></b>上一張</span><button class="key" id="skyKey"><b></b><span></span></button><button id="snap" aria-label="拍照"></button><button class="key" id="timeKey" aria-pressed="false" aria-label="3 秒，倒數後再拍"><b></b><span>3 秒</span></button><button class="key" id="flipCam"><b></b>換鏡頭</button></div>
   </div>
   <div id="noteCard" role="dialog" aria-modal="true" aria-label="寫這張照片的介紹" hidden><div><div id="notePic"></div><div>
     <label for="note"><span>寫一點介紹</span><small id="noteN">0 / 60</small></label>
@@ -659,6 +672,11 @@ const PIX={
   sun:'.....#.....|.#.......#.|....###....|...#fff#...|..#fffff#..|#.#fffff#.#|..#fffff#..|...#fff#...|....###....|.#.......#.|.....#.....',
   bolt:'...####.|..#ff#..|..#ff#..|.#ff###.|#fffff#.|###ff#..|..#f#...|..##....|..#.....',
   umb:'......#......|...#######...|..#fffffff#..|.#fffffffff#.|#fffffffffff#|#############|......#......|......#......|......#......|....#.#......|....###......',
+  cat:'#.......#|##.....##|#f#####f#|#fffffff#|#f#fff#f#|#fffffff#|#ff###ff#|.#ff#ff#.|..#####..',
+  fish:'....#####.....|..##fffff##.##|.#fffffffff#f#|#ff#fffffffff#|#ffffffffffff#|.#fffffffff#f#|..##fffff##.##|....#####.....',
+  clock:'...#####...|.##fffff##.|.#fff#fff#.|#ffff#ffff#|#ffff#ffff#|#ffff###ff#|#fffffffff#|.#fffffff#.|.##fffff##.|...#####...',
+  turn:'...####..#|..#....#.#|.#......##|#.....####|..........|####.....#|##......#.|#.#....#..|#..####...',
+  none:'#.....#|.#...#.|..#.#..|...#...|..#.#..|.#...#.|#.....#',
   drop:'...#...|..#b#..|..#b#..|.#bbb#.|#bbbbb#|#bbbbb#|.#bbb#.|..###..'};
 const pixCache={};
 function pix(name,blue){ // 外圍留一圈白，疊在暗的地方也看得到
@@ -1251,22 +1269,46 @@ $('#addFile').onchange=e=>{
 };
 /* 相機 */
 let snapping=false;const faceWas='environment';
-const frameSize=()=>{const land=W>H,r=land?4/3:3/4,h=Math.min(land?H-48:H-216,(W-(land?320:32))/r);return[h*r,h]};
+const frameSize=()=>{const land=W>H,r=land?1.42:3/4,h=Math.min(land?H-Math.min(88,H*.14):H-224,(W-(land?330:28))/r);return[h*r,h]};
+// 飄在鏡頭裡的小圖，會一起拍進照片。想加新的一組就照格式多寫一行
+const FALL=[['星星',['star','spark','moon','spark','star']],['雲',['cloud','spark','sun','cloud','cloud']],['下雨',['rain','drop','umb','drop','cloud']],['貓',['cat','fish','spark','cat','fish']],['不要',[]]];
+let fallSet=0,timer3=false;
+const keyIcon=(q,n,k,blue)=>{const c=pix(n,blue),o=document.createElement('canvas');o.width=c.width*k;o.height=c.height*k;stamp(o.getContext('2d'),n,o.width/2,o.height/2,14*k,blue);$(q).replaceChildren(o)};
+function skySync(){const[n,l]=FALL[fallSet];keyIcon('#skyKey b',l[0]||'none',2);$('#skyKey span').textContent=n;$('#skyKey').setAttribute('aria-label','換飄落的小圖，現在是：'+n);if(l[0])keyIcon('#snap',l[0],2);else $('#snap').replaceChildren()}
+$('#skyKey').onclick=()=>{fallSet=(fallSet+1)%FALL.length;skySync();fallDraw(performance.now());announce('小圖：'+FALL[fallSet][0]);beep(880,.05)};
+$('#timeKey').onclick=()=>{timer3=!timer3;$('#timeKey').setAttribute('aria-pressed',timer3);beep(timer3?880:520,.05)};
+function fallDraw(now){
+  const c=$('#fall'),x=c.getContext('2d'),w=c.width,h=c.height,l=FALL[fallSet][1],n=w>h?12:10;x.clearRect(0,0,w,h);if(!l.length)return;
+  const t=RM()?0:now/1000;
+  for(let i=0;i<n;i++){const a=seed2(i,1),b=seed2(i,2),s=[28,42,28,56][i%4]+(h>420&&w>h?14:0),H2=h+120; // 每一張走自己那一欄，不會擠成一團
+    stamp(x,l[i%l.length],((i*7%n)+.5)/n*w+Math.sin(t*(.5+a*.5)+i*2)*w*.03,(b*H2+t*(16+a*22+s*.25))%H2-60,s,i%3===0)}
+}
+function fallLoop(now){if(shootBox.hidden)return;fallDraw(now);if(!RM())requestAnimationFrame(fallLoop)}
+// 相機機身：暗灰細躁點，中間挖一個邊緣暈開的窗
+function bodyDraw(){
+  const[w,h]=frameSize(),f=$('#frame'),b=$('#body');f.style.width=w+'px';f.style.height=h+'px';const e=$('#fall');e.width=Math.round(w);e.height=Math.round(h);fallDraw(performance.now());
+  b.width=W;b.height=H;const x=b.getContext('2d'),d=x.createImageData(W,H),p=new Uint32Array(d.data.buffer);
+  for(let Y=0,i=0;Y<H;Y++)for(let X=0;X<W;X++,i++){const q=RN[((Y>>1)&255)<<8|((X>>1)&255)],v=44+q*9+(q>.95?12:0)|0;p[i]=0xff000000|(v+4)<<16|(v+2)<<8|v}
+  x.putImageData(d,0,0);const r=f.getBoundingClientRect(),o=W*3,m=7;x.globalCompositeOperation='destination-out';
+  const hole=blur=>{x.shadowColor='#000';x.shadowBlur=blur;x.shadowOffsetX=o;x.beginPath();const X=r.left+m-o,Y=r.top+m,A=r.width-m*2,B=r.height-m*2,R=20;x.moveTo(X+R,Y);x.arcTo(X+A,Y,X+A,Y+B,R);x.arcTo(X+A,Y+B,X,Y+B,R);x.arcTo(X,Y+B,X,Y,R);x.arcTo(X,Y,X+A,Y,R);x.fill()};hole(13);
+}
 function shootOpen(){
-  addShow(shootBox);const[w,h]=frameSize();$('#frame').style.width=w+'px';$('#frame').style.height=h+'px';$('#count').textContent='';
-  $('#shotN').textContent=String(mineAll()).padStart(2,'0')+' 張';const l=[...items].reverse().find(i=>i.mine);$('#lastPic').style.backgroundImage=l?`url(${thumbOf(l)})`:'';
+  if(shootBox.dataset.k!==''+station){shootBox.dataset.k=station;fallSet=station%3} // 每一站先配那一站的天氣
+  addShow(shootBox);skySync();keyIcon('#timeKey b','clock',2);keyIcon('#flipCam b','turn',2);bodyDraw();requestAnimationFrame(fallLoop);$('#count').textContent='';
+  $('#shotN').textContent=String(mineAll()).padStart(2,'0')+' 張';const l=[...items].reverse().find(i=>i.mine);$('#lastPic').style.visibility=l?'':'hidden';$('#lastPic b').style.backgroundImage=l?`url(${thumbOf(l)})`:'';
   $('#flipCam').hidden=true;if(navigator.mediaDevices.enumerateDevices)navigator.mediaDevices.enumerateDevices().then(d=>{$('#flipCam').hidden=d.filter(d=>d.kind==='videoinput').length<2}).catch(()=>{});
   $('#snap').focus({preventScroll:true});
 }
 $('#addShoot').onclick=shootOpen;$('#snapNo').onclick=()=>addClose();
-addEventListener('resize',()=>{if(!shootBox.hidden){const[w,h]=frameSize();$('#frame').style.width=w+'px';$('#frame').style.height=h+'px'}});
+addEventListener('resize',()=>{if(!shootBox.hidden)bodyDraw()});
 $('#flipCam').onclick=async()=>{const b=$('#flipCam');b.disabled=true;camFace=camFace==='user'?'environment':'user';if(!await openCam()){camFace=faceWas;await openCam()}b.disabled=false};
 $('#snap').onclick=async e=>{
   if(snapping)return;snapping=true;
-  if(!e.isTrusted)for(let i=3;i;i--){$('#count').textContent=i;beep(520,.1);await wait(800);if(shootBox.hidden){snapping=false;return}} // 用隔空的手按，會倒數三秒讓你把手放下
+  if(!e.isTrusted||timer3)for(let i=3;i;i--){$('#count').textContent=i;beep(520,.1);await wait(800);if(shootBox.hidden){snapping=false;return}} // 用隔空的手按，會倒數三秒讓你把手放下
   $('#count').textContent='';const c=$('#cam'),vw=c.videoWidth,vh=c.videoHeight;if(!vw){snapping=false;addOpen('相機沒有畫面，改用選一張。');return}
   const r=$('#frame').getBoundingClientRect(),k=Math.max(W/vw,H/vh),sw=r.width/k,sh=r.height/k,sx=(vw-W/k)/2+(mirror?W-r.right:r.left)/k,sy=(vh-H/k)/2+r.top/k,z=Math.min(1100/Math.max(sw,sh),3),o=document.createElement('canvas');
   o.width=Math.round(sw*z);o.height=Math.round(sh*z);const x=o.getContext('2d');if(mirror){x.translate(o.width,0);x.scale(-1,1)}x.drawImage(c,sx,sy,sw,sh,0,0,o.width,o.height);
+  x.setTransform(1,0,0,1,0,0);x.imageSmoothingEnabled=false;x.drawImage($('#fall'),0,0,o.width,o.height); // 飄著的小圖一起拍進去
   const f=$('#frame');f.classList.remove('click');void f.offsetWidth;f.classList.add('click');beep(1500,.03,.16);beep(700,.05,.14,.09);if(navigator.vibrate)navigator.vibrate(20);
   await wait(300);f.classList.remove('click');snapping=false;if(!shootBox.hidden)noteOpen(o,o.width,o.height,true);
 };
