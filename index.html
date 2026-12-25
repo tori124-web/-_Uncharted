@@ -36,12 +36,13 @@ const CONFIG={
   //   標題很短，抓住照片時會出現；介紹可以長一點，結尾點開照片時才看得到，換行打 \n
   //   例如 ['1-1.jpg','巷口的貓','寫這張照片的介紹。']
   // 每站三張就好，依序放：一個地方、一個物件、一個意外（想增減就照格式加）
+  // play 是這一站的玩法：'throw' 往前丟、'rub' 擦掉躁點、'fall' 接住掉下來的。可以對調
   stations:[
-    {voice:'正在經過{站}。',
+    {play:'throw', voice:'正在經過{站}。',
      video:['v1.mp4','',''], photos:[['1-1.jpg','',''],['1-2.jpg','',''],['1-3.jpg','','']]},
-    {voice:'前方是{站}。',
+    {play:'rub', voice:'前方是{站}。',
      video:['v2.mp4','',''], photos:[['2-1.jpg','',''],['2-2.jpg','',''],['2-3.jpg','','']]},
-    {voice:'{站}到了。',
+    {play:'fall', voice:'{站}到了。',
      video:['v3.mp4','',''], photos:[['3-1.jpg','',''],['3-2.jpg','',''],['3-3.jpg','','']]},
   ],
 
@@ -476,12 +477,35 @@ html,body{background:var(--w)}
 #look{background:rgb(40 43 45/.9)}#lookBar :focus-visible{outline-color:var(--blue)}
 
 #log ul{width:fit-content;max-width:100%;background:#303336;margin-left:-8px;padding:2px 0 4px}#log li{background:none;margin-left:0}#log h2{margin-bottom:0}#log h1{margin-bottom:0}
+@media (max-height:600px){#log ul{padding:0}#log h1,#log>p,#log h2,#log li{padding-top:0;padding-bottom:0}}
 /* 桌面上慢慢飄過的小圖，在文字和照片後面 */
 #drift{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 #drift i{position:absolute;left:0;animation:drift var(--d) linear var(--s) infinite}
 #drift canvas{display:block;image-rendering:pixelated;animation:bob 5s ease-in-out var(--s) infinite alternate}
 @keyframes drift{from{transform:translateX(calc(100vw + 60px))}to{transform:translateX(-60px)}}
 @keyframes bob{from{transform:translateY(-7px)}to{transform:translateY(7px)}}
+
+/* ───── 三種玩法、放自己的照片 ───── */
+.it .pic .cov{position:absolute;inset:0;image-rendering:pixelated;filter:none!important;transition:opacity .35s}
+.it .pic .cov.gone{opacity:0}
+#hint,#her,#odd{bottom:calc(158px + var(--bot))}
+#addBtn{position:absolute;z-index:4;left:0;right:0;bottom:calc(96px + var(--bot));margin:auto;width:max-content;height:48px;padding:0 var(--s4);background:var(--w);border:var(--bd);color:var(--k);font-size:var(--t-m)}
+#addBtn:active{background:var(--blue)}
+.viewing #addBtn,.shooting #nav,.shooting #foot,.shooting #stage,.shooting #road,.shooting #hand,.shooting #hint,.shooting #side,.shooting #odd{visibility:hidden}
+#addCard{position:absolute;z-index:8;inset:0;display:grid;place-items:center;padding:24px;background:rgb(255 255 255/.7)}
+#addCard>div{width:100%;max-width:420px;background:var(--w);border:var(--bd);padding:var(--s5) 24px}
+#addCard h2{font-size:var(--t-l);line-height:1.4}#addCard p{margin:var(--s2) 0 var(--s5);color:var(--g);line-height:1.6}
+#addPick{display:block;width:100%;height:60px;margin-top:var(--s3);background:var(--w);border:var(--bd);font-size:var(--t-l)}
+#addNo{display:block;width:100%;height:48px;margin:var(--s2) 0 calc(var(--s3)*-1);text-decoration:underline;text-underline-offset:4px}
+.shooting #cam{filter:none!important}.shooting #mist{display:none}
+#shoot{position:absolute;z-index:8;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s4)}
+#frame{position:relative;flex:none;border:4px solid var(--w);box-shadow:0 0 0 1.5px var(--k),0 0 0 200vmax rgb(20 22 24/.62);display:grid;place-items:center}
+#count{font-size:120px;line-height:1;color:var(--w);-webkit-text-stroke:10px var(--k);paint-order:stroke fill}
+#shoot .bar2{position:relative;display:flex;gap:var(--s3)}#snap{width:auto;padding:0 40px}#snapNo{height:60px}
+@media (max-height:480px){#hint,#her,#odd{bottom:calc(140px + var(--bot))}#addBtn{bottom:calc(84px + var(--bot))}#shoot{flex-direction:row}#shoot .bar2{flex-direction:column}}
+.colour .it .pic canvas{filter:none}
+#log.tight{line-height:1.22}#log.tight h2{margin-top:var(--s2);font-size:var(--t-s)}#log.tight h2 canvas{width:16px;height:16px}#log.tight ul{padding:0}#log.tight h1,#log.tight>p,#log.tight h2,#log.tight li{padding-top:0;padding-bottom:0}#log.tight li span{-webkit-line-clamp:1}
+@media (orientation:landscape){#addBtn{left:auto;right:24px;margin:0;bottom:calc(92px + var(--bot))}#hint,#her,#odd{bottom:calc(88px + var(--bot))}}
 </style>
 </head>
 <body>
@@ -520,6 +544,10 @@ html,body{background:var(--w)}
   <div id="her" hidden></div>
   <div id="odd" hidden aria-hidden="true"></div>
   <div id="doubt" hidden></div>
+  <button id="addBtn" hidden>＋ 放我的照片</button>
+  <div id="addCard" role="dialog" aria-modal="true" aria-labelledby="addH" aria-describedby="addMsg" hidden><div><h2 id="addH">放我的照片</h2><p id="addMsg"></p><button class="go" id="addShoot">拍一張</button><button id="addPick">選一張</button><button id="addNo">不放了</button></div></div>
+  <input type="file" id="addFile" accept="image/*" aria-label="選一張照片" tabindex="-1" hidden>
+  <div id="shoot" role="dialog" aria-modal="true" aria-label="拍一張照片" hidden><div id="frame"><span id="count" role="status"></span></div><div class="bar2"><button class="go" id="snap">拍</button><button class="sm" id="snapNo">取消</button></div></div>
   <button id="camBtn" hidden>打開相機</button>
   <div id="camCard" role="dialog" aria-modal="true" aria-labelledby="camH" aria-describedby="camMsg" hidden><div><h2 id="camH">相機沒有打開</h2><p id="camMsg"></p><button class="go" id="camTry">再試一次</button><button id="camSkip">先不用相機</button></div></div>
   <button class="go" id="again2" hidden></button>
@@ -887,18 +915,22 @@ async function tryRoute(k){
 
 /* ═════════ 素材：照片與影片（檔案還沒放時，會自動畫一張示意圖代替）═════════ */
 const items=[];
+function makeItem(k,j,file,name,intro,video){
+  const el=document.createElement('div');el.className='it'+(video?' vid':'');
+  el.innerHTML='<div class="pic"></div><figcaption></figcaption><div class="stamp"></div>';
+  el.children[1].textContent=video?'':name;
+  $('#stage').appendChild(el);
+  const it={k,j,file,name,intro,el,pic:el.firstChild,stamp:el.lastChild,hot:0,tilt:0,
+    isVideo:video,ratio:video?16/9:4/3,state:'off',hold:0,yaw:0,pitch:0,vy:0,vp:0,dist:3,thumb:''};
+  items.push(it);const lb=`第${'一二三四五六七八九'[k]}站，${name||(video?'影片':'照片 '+j)}`;el.setAttribute('role','button');el.setAttribute('aria-label',lb);it.label=lb;
+  el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();press(it)}});
+  return it;
+}
 function build(){
   CONFIG.stations.forEach((s,k)=>{
     [s.video,...s.photos].forEach((m,j)=>{
       const [file,name='',intro='']=Array.isArray(m)?m:[m];
-      const el=document.createElement('div');el.className='it'+(j?'':' vid');
-      el.innerHTML='<div class="pic"></div><figcaption></figcaption><div class="stamp"></div>';
-      el.children[1].textContent=j?name:'';
-      $('#stage').appendChild(el);
-      const it={k,j,file,name,intro,el,pic:el.firstChild,stamp:el.lastChild,hot:0,tilt:0,
-        isVideo:!j,ratio:j?4/3:16/9,state:'off',hold:0,yaw:0,pitch:0,vy:0,vp:0,dist:3,thumb:''};
-      items.push(it);const lb=`第${'一二三四五六七八九'[k]}站，${name||(j?'照片 '+j:'影片')}`;el.setAttribute('role','button');el.setAttribute('aria-label',lb);it.label=lb;
-      el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();press(it)}});
+      const it=makeItem(k,j,file,name,intro,!j),el=it.el;
       if(it.isVideo){
         const v=it.video=document.createElement('video');
         v.muted=true;v.loop=true;v.setAttribute('aria-label',name||it.label);v.playsInline=true;v.setAttribute('playsinline','');v.preload='metadata';
@@ -921,7 +953,7 @@ function loadPhotos(k){
 }
 function size(it,r){
   it.ratio=clamp(r,.56,1.9);const cap=it.name&&!it.isVideo?44:8;
-  it.w=440*(it.isVideo?1.12:it.ratio<1?.76:1);const ph=(it.w-16)/it.ratio;it.h=8+ph+cap;
+  it.w=440*(it.ratio<1?.72:it.isVideo?1.12:1);const ph=(it.w-16)/it.ratio;it.h=8+ph+cap;
   it.el.style.width=it.w+'px';it.el.style.height=it.h+'px';it.pic.style.height=ph+'px';it.el.classList.toggle('noname',cap<20);
 }
 // 照片旁邊：同一張照片放得很大，變成灰階的顆粒
@@ -1075,13 +1107,13 @@ function her(t){announce(t);const h=$('#her');h.hidden=!t;h.textContent=t||''} /
 function hint(a,b){const h=$('#hint');if(!a&&b){a=b;b=''}if(!a){h.hidden=true;return}announce(a+(b?'。'+b:''));h.innerHTML=esc(a)+(b?`<small>${esc(b)}</small>`:'');h.hidden=false}
 const stationName=k=>userStops[k]?userStops[k].name:'第'+'一二三四五六七八九'[k]+'站';
 let lastNav=null,titleT=0;
-const need=()=>Math.min(CONFIG.collect,1+CONFIG.stations[station].photos.length);
+const need=()=>Math.min(CONFIG.collect,1+CONFIG.stations[station].photos.length)+(items.some(i=>i.mine&&i.k===station)?1:0); // 放了自己的照片，就多停一張
 
 // 影片在正中間，照片圍在旁邊（角度：左右、上下）
 const SPOTS=[[2,3.5],[-6.5,13.5],[7.5,-9.5],[-23,1],[23,8],[-8,-7],[33,-5],[-34,11],[20,19]];
 const STEP=2.7; // 每一站往前走多遠
 function nextStation(){
-  station++;inStation=0;mode='play';
+  station++;inStation=0;mode='play';acts=0;
   const a=aim(W/2,H/2);
   base={yaw:a.yaw,pitch:clamp(a.pitch,-30*RAD,20*RAD)};
   if(!station)road.yaw=base.yaw;
@@ -1097,16 +1129,86 @@ function nextStation(){
     Object.assign(it,{state:'in',born:performance.now()+500+n*160,yaw:base.yaw+s[0]*RAD*spread,pitch:base.pitch+s[1]*RAD,vy:0,vp:0,
       home:it.isVideo?3.5:rnd(2.9,3.3),dist:16,hold:0,seed:Math.random()*9,lean:rnd(-.09,.09)*(it.isVideo?.3:1),world:it.isVideo?1:.66});
     if(it.video){it.video.muted=true;it.video.loop=true;it.video.play().catch(()=>{})}
+    const pl=playOf(station);if(pl==='rub'){cover(it);it.home*=.9}
+    if(pl==='fall'){it.home=it.isVideo?3.8:3;it.dist=it.home;if(!RM()){it.state='float';dropIn(it,topP()+.12+n*.3)}}
   });
+  addSync();
   const m=CONFIG.distract[station%CONFIG.distract.length]||[];clearTimeout(oddT);
   oddT=setTimeout(()=>{hint('');odd(m[0]);oddT=setTimeout(()=>{odd(m[1]);oddT=setTimeout(()=>{odd('');teach()},1900)},1400)},350);
 }
 let oddT=0;
 function odd(t){announce(t);const o=$('#odd');if(!t){o.hidden=true;return}o.innerHTML=`<span>${esc(t)}</span>`;o.hidden=false}
 function teach(){
-  if(mode!=='play'||grabs||!$('#odd').hidden)return;
+  if(mode!=='play'||acts||adding||!$('#odd').hidden)return;
+  const pl=playOf(station);if(pl!=='throw'){hint(...(pl==='rub'&&handOK&&camOK?['把照片擦出來','用手指，或對著鏡頭揮手擦']:HOW[pl]));return}
   if(handOK&&camOK)hint(mirror?'對著鏡頭捏住照片，往前丟':'捏住照片，往前丟','也可以用手指：按住往前丟，點一下放大');
-  else hint('按住照片，往前丟','點一下可以放大');
+  else hint(...HOW.throw);
+}
+
+/* ═════════ 三站三種玩法 ═════════
+   throw 按住往前丟　rub 把躁點擦掉，照片露出來　fall 照片跟著雨掉下來，接住它 */
+const playOf=k=>(CONFIG.stations[k]||{}).play||'throw';
+const HOW={throw:['按住照片，往前丟','點一下可以放大'],rub:['把照片擦出來','來回擦，擦乾淨就會往前'],fall:['接住掉下來的照片','點一下可以放大']};
+let acts=0,adding=false;
+// 擦：照片上蓋一層躁點
+function cover(it){
+  if(it.cov)it.cov.remove();const c=document.createElement('canvas'),w=54,h=Math.max(20,Math.round(w/it.ratio));c.width=w;c.height=h;c.className='cov';
+  const x=c.getContext('2d'),d=x.createImageData(w,h),p=d.data;for(let i=0;i<p.length;i+=4){const v=118+Math.random()*92+(Math.random()>.93?40:0);p[i]=p[i+1]=p[i+2]=v;p[i+3]=255}x.putImageData(d,0,0);
+  it.cov=c;it.cells=new Uint8Array(w*h);it.left=w*h;it.clean=false;it.pic.appendChild(c);
+}
+function rubAt(x0,y0,x1,y1){
+  let any=false;const n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)/14));
+  for(let q=1;q<=n;q++){const x=x0+(x1-x0)*q/n,y=y0+(y1-y0)*q/n;
+    for(const it of items){if(it.k!==station||!it.cov||it.clean||!it.scr||it.state!=='float')continue;
+      const c=Math.cos(-it.scr.r),s=Math.sin(-it.scr.r),dx=(x-it.scr.x)/it.scr.k,dy=(y-it.scr.y)/it.scr.k,W0=it.cov.width,H0=it.cov.height,u=it.w-16,cx=(dx*c-dy*s+it.w/2-8)/u*W0,cy=(dx*s+dy*c+it.h/2-8)/u*W0;
+      const R0=clamp(30/(it.scr.k*u)*W0,7,15);if(cx<-R0||cy<-R0||cx>W0+R0||cy>H0+R0)continue;any=true;const g=it.cov.getContext('2d');
+      for(let b=Math.max(0,cy-R0|0);b<Math.min(H0,cy+R0);b++)for(let a=Math.max(0,cx-R0|0);a<Math.min(W0,cx+R0);a++){const e=Math.hypot(a-cx,b-cy);if(e<R0*(.7+.3*hash1(a,b))&&!it.cells[b*W0+a]){it.cells[b*W0+a]=1;it.left--;g.clearRect(a,b,1,1)}}
+      if(it.left<W0*H0*.42)reveal(it)}}
+  if(any&&!acts){acts++;clearTimeout(oddT);odd('');hint('')}
+  return any;
+}
+const hash1=(x,y)=>{const n=Math.sin(x*12.9+y*78.2)*43758.5;return n-Math.floor(n)};
+function reveal(it){ // 擦乾淨了：完整露出來，停一下，再自己往前飛
+  if(it.clean)return;it.clean=true;it.cov.classList.add('gone');acts++;grabs++;clearTimeout(oddT);odd('');hint('');her(it.name);
+  beep(660,.12,.09);beep(990,.2,.08,.08);if(navigator.vibrate)navigator.vibrate(25);if(it.scr)burst(it.scr.x,it.scr.y,14,240);
+  const go=()=>{if(it.state!=='float'||mode!=='play')return;if(focused||adding||it.grabbed){setTimeout(go,500);return}if(inStation<need())toss(it,0,-1)};setTimeout(go,1500);
+}
+// 接：從上面一張接一張掉下來，沒接到會再掉一次
+const topP=()=>base.pitch+Math.atan(H/2/F)+.2;
+function dropIn(it,p){it.pitch=p;it.yaw=base.yaw+rnd(-.72,.72)*Math.atan(W/2/F);it.speed=rnd(.17,.23)}
+function fallStep(it,dt){
+  if(RM()||adding||document.activeElement===it.el)return;it.pitch-=it.speed*dt;it.vy=it.vp=0;
+  if(it.pitch<base.pitch-Math.atan(H/2/F)-.16)dropIn(it,Math.max(topP(),...items.filter(i=>i!==it&&i.k===station&&i.state==='float').map(i=>i.pitch+.27)));
+}
+
+/* ═════════ 放自己的照片：拍一張或選一張。只存在這支手機的記憶體裡，不會上傳 ═════════ */
+const addBtn=$('#addBtn'),addCard=$('#addCard'),shootBox=$('#shoot');
+const mineHere=()=>items.some(i=>i.mine&&i.k===station);
+function addSync(){addBtn.hidden=!(mode==='play'&&!mineHere()&&!adding&&inStation<need())}
+function addOpen(msg=''){adding=true;$('#addMsg').textContent=msg||'照片只留在這支手機裡，不會傳到網路上。重新整理就會消失。';$('#addShoot').hidden=!camOK;addCard.hidden=false;hint('');addSync();($('#addShoot').hidden?$('#addPick'):$('#addShoot')).focus({preventScroll:true})}
+function addClose(){adding=false;addCard.hidden=true;shootBox.hidden=true;$('#ar').classList.remove('shooting');addSync();if(keys)addBtn.focus({preventScroll:true})}
+addBtn.onclick=()=>addOpen();$('#addNo').onclick=addClose;trap(addCard);trap(shootBox);
+$('#addPick').onclick=()=>$('#addFile').click();
+$('#addFile').onchange=e=>{
+  const f=e.target.files[0];e.target.value='';playCam();if(!f)return;const u=URL.createObjectURL(f),m=new Image();
+  m.onload=()=>{addMine(m,m.naturalWidth,m.naturalHeight);URL.revokeObjectURL(u)};m.onerror=()=>{URL.revokeObjectURL(u);addOpen('這張照片打不開，換一張試試看（JPG 或 PNG）。')};m.src=u;
+};
+const frameSize=()=>{const r=W>H?4/3:3/4,h=Math.min(H-190,(W-48)/r);return[h*r,h]};
+$('#addShoot').onclick=()=>{addCard.hidden=true;shootBox.hidden=false;$('#ar').classList.add('shooting');const[w,h]=frameSize();$('#frame').style.width=w+'px';$('#frame').style.height=h+'px';$('#count').textContent='';$('#snap').focus({preventScroll:true})};
+$('#snapNo').onclick=addClose;let snapping=false;
+$('#snap').onclick=async e=>{
+  if(snapping)return;snapping=true;if(!e.isTrusted)for(let i=3;i;i--){$('#count').textContent=i;beep(520,.1);await wait(800);if(shootBox.hidden){snapping=false;return}} // 用隔空的手按，會倒數三秒讓你把手放下
+  $('#count').textContent='';snapping=false;const c=$('#cam'),vw=c.videoWidth,vh=c.videoHeight;if(!vw){addOpen('相機沒有畫面，改用選一張。');return}
+  const r=$('#frame').getBoundingClientRect(),k=Math.max(W/vw,H/vh),sw=r.width/k,sh=r.height/k,sx=(vw-W/k)/2+(mirror?W-r.right:r.left)/k,sy=(vh-H/k)/2+r.top/k,z=Math.min(1100/Math.max(sw,sh),3),o=document.createElement('canvas');
+  o.width=Math.round(sw*z);o.height=Math.round(sh*z);const x=o.getContext('2d');if(mirror){x.translate(o.width,0);x.scale(-1,1)}x.drawImage(c,sx,sy,sw,sh,0,0,o.width,o.height);
+  beep(1400,.05,.12);beep(900,.08,.1,.06);addMine(o,o.width,o.height);
+};
+function addMine(src,w,h){
+  const z=Math.min(1,1100/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*z);c.height=Math.round(h*z);c.getContext('2d').drawImage(src,0,0,c.width,c.height);
+  const it=makeItem(station,90+station,'','你的照片','你放進來的照片。',false);it.mine=true;it.src=c;it.pic.prepend(c);it.el.tabIndex=0;size(it,c.width/c.height);fog(it);
+  Object.assign(it,{state:'in',born:performance.now(),yaw:base.yaw,pitch:base.pitch+2*RAD,vy:0,vp:0,home:2.5,dist:.9,hold:0,seed:Math.random()*9,lean:rnd(-.05,.05),world:.66});
+  if(playOf(station)==='rub')cover(it);if(playOf(station)==='fall'){it.state='float';it.dist=it.home;dropIn(it,topP()-.1)}
+  clearTimeout(oddT);odd('');addClose();acts=0;setTimeout(teach,500);announce('你的照片放進來了');
 }
 
 /* ═════════ 手：觸控 + 鏡頭前的手，共用同一套動作 ═════════
@@ -1122,6 +1224,8 @@ function hit(x,y,pad){
   return best;
 }
 function down(id,x,y,kind){
+  if(kind==='hand'&&mode!=='pile'){const e=document.elementFromPoint(clamp(x,1,W-2),clamp(y,1,H-2)),b=e&&e.closest('button');if(b&&b.id!=='again2'&&b.id!=='addPick'){b.click();return}}
+  if(adding)return;
   if(mode==='pile'){if(kind==='hand')pileHand(true,x,y);return}
   if($('#cam').paused)playCam();
   const p={x,y,px:x,py:y,vx:0,vy:0,kind,grab:null,t:performance.now()};ptr.set(id,p);
@@ -1133,7 +1237,8 @@ function down(id,x,y,kind){
   if(mode!=='play'||inStation>=need())return;
   const it=hit(x,y,kind==='hand'?42:14);
   if(!it){const s=sky.p.find(s=>Math.hypot(s[1]-x,s[2]-y)<34);if(s){ptr.delete(id);sky.hit[s[0]]=performance.now();burst(s[1],s[2],14,220);beep(660+s[0]*60,.18,.1);beep(990+s[0]*60,.25,.07,.09)}return}
-  p.grab=it;it.grabbed=true;it.state='float';it.hold=0;p.ox=it.scr.x-x;p.oy=it.scr.y-y;grabs++;
+  if(playOf(station)==='rub'){p.rub=true;p.hit=it;p.x0=x;p.y0=y;rubAt(x,y,x,y);return}
+  p.grab=it;it.grabbed=true;it.state='float';it.hold=0;p.ox=it.scr.x-x;p.oy=it.scr.y-y;grabs++;acts++;
   beep(520,.07);beep(780,.09,.09,.05);if(navigator.vibrate)navigator.vibrate(15);
   burst(x,y,7,150);hint('');clearTimeout(oddT);odd('');
   her(it.name);
@@ -1145,7 +1250,8 @@ function zoom(it){focused=it;it.state='focus';it.tf=performance.now();it.from={.
 function press(it){
   if(focused===it){if(performance.now()-it.tf>300)leaveFull();return}
   if(focused||mode!=='play'||inStation>=need()||it.state!=='float'||!it.scr)return;
-  grabs++;clearTimeout(oddT);odd('');beep(520,.07);zoom(it);if(it.video){it.video.muted=muted;it.video.play().catch(()=>{})}
+  if(it.cov&&!it.clean){reveal(it);return}
+  grabs++;acts++;clearTimeout(oddT);odd('');beep(520,.07);zoom(it);if(it.video){it.video.muted=muted;it.video.play().catch(()=>{})}
 }
 ar.addEventListener('keydown',e=>{const d={ArrowLeft:-.2,ArrowRight:.2}[e.key];if(d&&!sensor&&!focused){e.preventDefault();lookY+=d}}); // 左右鍵轉頭看
 function leaveFull(){const it=focused;hint('');it.scr={x:W/2,y:H*.45,k:Math.min(W*.8/it.w,H*.5/it.h),r:0};toss(it,0,-1)} // 縮回照片，再飛出去
@@ -1153,6 +1259,7 @@ function up(id){
   if(mode==='pile'){if(id==='hand')pileHand(false);return}
   const p=ptr.get(id);if(!p)return;ptr.delete(id);
   if(p.full){if(p.full===focused&&performance.now()-focused.tf>450&&Math.hypot(p.x-p.x0,p.y-p.y0)<12)leaveFull();return}
+  if(p.rub){if(p.hit.clean&&!focused&&p.hit.state==='float'&&performance.now()-p.t<300&&Math.hypot(p.x-p.x0,p.y-p.y0)<12)zoom(p.hit);return}
   const it=p.grab;if(!it||!it.grabbed)return;
   it.grabbed=false;
   if(performance.now()-p.t>300)toss(it,p.vx,p.vy);
@@ -1162,7 +1269,7 @@ ar.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;down(
 addEventListener('pointermove',e=>{
   const p=ptr.get(e.pointerId);if(!p)return;
   if(p.full&&p.full===focused){focused.dx+=e.clientX-p.x;focused.dy+=e.clientY-p.y}
-  if(!p.grab&&!sensor&&!focused){lookY-=(e.clientX-p.x)/F;lookP=clamp(lookP+(e.clientY-p.y)/F,-.8,.8)}
+  if(!p.grab&&!p.rub&&!sensor&&!focused){lookY-=(e.clientX-p.x)/F;lookP=clamp(lookP+(e.clientY-p.y)/F,-.8,.8)}
   p.x=e.clientX;p.y=e.clientY;
 });
 ['pointerup','pointercancel'].forEach(n=>addEventListener(n,e=>up(e.pointerId)));
@@ -1180,7 +1287,7 @@ async function loadHand(){
     const fs=await m.FilesetResolver.forVisionTasks(MP+'/wasm');
     const make=d=>m.HandLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:MODEL,delegate:d},runningMode:'VIDEO',numHands:1});
     try{lm=await make('GPU')}catch(e){lm=await make('CPU')}
-    handOK=true;if(!grabs&&mode==='play')teach();
+    handOK=true;if(mode==='play')teach();
   }catch(e){console.warn('手勢辨識載入失敗，改用觸控',e)}
 }
 function detect(now){
@@ -1214,10 +1321,11 @@ function drawFx(now,dt){
   hx.globalAlpha=1;
   hot=null;
   // 示範：還沒抓過之前，有一根手指示範「按住往上丟」
-  if(!RM()&&!grabs&&mode==='play'&&!$('#hint').hidden){
+  if(!RM()&&!acts&&mode==='play'&&!$('#hint').hidden&&playOf(station)!=='fall'){
+    const rb=playOf(station)==='rub';
     const it=items.find(i=>i.k===station&&i.j===2&&i.scr)||items.find(i=>i.k===station&&i.scr);
-    if(it){const t=(now/1700)%1,u=clamp((t-.35)/.4,0,1),y=it.scr.y-u*u*H*.2,a=t<.12?t/.12:t>.7?Math.max(0,1-(t-.7)/.15):1;
-      hx.globalAlpha=a;hx.fillStyle=CONFIG.blue;hx.strokeStyle=INK;hx.lineWidth=2;hx.beginPath();hx.arc(it.scr.x,y,t<.35?24-clamp((t-.1)/.1,0,1)*6:18,0,7);hx.fill();hx.stroke();hx.globalAlpha=1}
+    if(it){const t=(now/1700)%1,u=clamp((t-.35)/.4,0,1),y=rb?it.scr.y:it.scr.y-u*u*H*.2,ox=rb?Math.sin(t*12.57)*it.w*it.scr.k*.3:0,a=t<.12?t/.12:t>.7?Math.max(0,1-(t-.7)/.15):1;
+      hx.globalAlpha=a;hx.fillStyle=CONFIG.blue;hx.strokeStyle=INK;hx.lineWidth=2;hx.beginPath();hx.arc(it.scr.x+ox,y,t<.35?24-clamp((t-.1)/.1,0,1)*6:18,0,7);hx.fill();hx.stroke();hx.globalAlpha=1}
   }
   const live=now-hnd.seen<350;
   if(!live){if(hnd.pinch){hnd.pinch=false;up('hand')}return}
@@ -1238,6 +1346,7 @@ const SNOW='#fff',INK='#111';
 function sign(d,side,text,far,h,sub){ // 像圖解一樣的標註：地上一個點，拉一條細線，寫上名字
   const a=onRoad(d,side),z=-dot(a,B);if(z<.7)return;
   const p=project(a),q=project([a[0],a[1],-1+h]);if(!p||!q)return;
+  if(far)q.y=Math.max(q.y,Math.min(174,H*.4)); // 目的地的牌子不躲在導航後面
   const f=fit(far?(q.s*.27>30?36:24):q.s*.14>24?24:18);
   rx.save();rx.globalAlpha=clamp((z-.7)/.6,0,1);rx.font=`${f}px "Cubic 11",sans-serif`;rx.textBaseline='alphabetic';
   rx.textAlign='left';const f2=fit(18),u=f*.4,w=rx.measureText(text).width;let w2=0;if(sub){rx.save();rx.font=`${f2}px "Cubic 11",sans-serif`;w2=rx.measureText(sub).width;rx.restore()}
@@ -1299,7 +1408,7 @@ function drawLens(now,dt){
   // 拇指和食指張開多大，就看到多大。用手指按空白處也可以
   let to=0,L0=null;
   if(now-hnd.seen<350&&!hnd.pinch){const[a,b]=[hnd.pts[4],hnd.pts[8]];to=clamp(Math.hypot(a[0]-b[0],a[1]-b[1])*.62,36,Math.min(W,H)*.22);L0=hnd}
-  if(focused){to=0;L0=null}else for(const p of ptr.values())if(p.kind==='touch'&&!p.grab){to=84;L0=p}
+  if(focused){to=0;L0=null}else for(const p of ptr.values())if(p.kind==='touch'&&!p.grab&&!p.rub){to=84;L0=p}
   if(L0){if(lens.r<4){lens.x=L0.x;lens.y=L0.y}lens.x+=(L0.x-lens.x)*.5;lens.y+=(L0.y-lens.y)*.5}
   lens.r+=(to-lens.r)*(1-Math.exp(-dt*14));
   const le=$('#lens');le.style.display=lens.r>3?'block':'none';
@@ -1355,6 +1464,7 @@ function pile(){
   $('#log').innerHTML=`<h1 tabindex="-1">${['你的位置',...userStops.map(s=>s.name),dest.name].map(esc).join(' → ')}</h1><p>預計抵達：沒有預計</p>`+CONFIG.stations.map((S,k)=>`<h2><canvas width="16" height="16" data-w="${k%3}" aria-hidden="true"></canvas>${esc(placeOf({k}))}</h2><ul>`+
     items.filter(i=>i.k===k).sort((a,b)=>got.includes(b)-got.includes(a)).map(i=>`<li${got.includes(i)?' class="on"':''}><b>${got.includes(i)?i.at:'路過'}</b><span>${esc(titleOf(i))}${i.intro?'。'+esc(i.intro):''}</span></li>`).join('')+'</ul>').join('');
   $('#log').querySelectorAll('canvas').forEach(c=>stamp(c.getContext('2d'),['star','cloud','rain'][c.dataset.w],8,8,14,c.dataset.w==='0'));
+  const lg=$('#log');lg.classList.remove('tight');if(lg.scrollHeight>lg.clientHeight+2)lg.classList.add('tight');
   // 路過的先放，停下來看過的疊在上面
   const list=[...items.filter(i=>!got.includes(i)),...got],n=list.length,cols=W>H?Math.ceil(Math.sqrt(n*1.500)):3,rows=Math.ceil(n/cols);
   const top=24,bot=H-110,cells=Array.from({length:cols*rows},(_,i)=>i).sort(()=>Math.random()-.5),unit=clamp(Math.sqrt(W*(bot-top)/n)*(W>H?.94:1.1),84,280);
@@ -1374,7 +1484,7 @@ function pile(){
 addEventListener('resize',()=>{if(mode==='pile')dustTable(),driftIcons(),cards.forEach(p=>{p.x=clamp(p.x,p.w*.3,W-p.w*.3);p.y=clamp(p.y,p.h*.3,H-90-p.h*.2);p.set()})}); // 轉成橫的也不會跑出去
 function mediaOf(it){ // 影片直接搬過來繼續播，照片放一張一樣的
   if(it.video){const v=it.video;v.muted=true;v.style.cssText='';if(!RM())setTimeout(()=>v.play().catch(()=>{}),0);return v}
-  if(it.fakeCtx)return it.src;
+  if(it.fakeCtx||it.mine)return it.src;
   const m=new Image();m.src=it.file;m.alt='';m.draggable=false;m.onerror=()=>{if(!it.src)fake(it);if(it.src&&it.fakeCtx)m.replaceWith(it.src)};return m;
 }
 // 抓住、移動、放開：滑鼠、手指、鏡頭前的手都用同一套
@@ -1458,6 +1568,10 @@ function loop(now){
     p.vx+=((p.x-p.px)/dt-p.vx)*.35;p.vy+=((p.y-p.py)/dt-p.vy)*.35;p.px=p.x;p.py=p.y;
     if(p.grab&&p.grab.state==='float'){const a=aim(p.x+p.ox,p.y+p.oy);p.grab.yaw=a.yaw;p.grab.pitch=a.pitch;p.grab.swing=clamp(p.vx/2600,-.4,.4)}
   }
+  if(mode==='play'&&playOf(station)==='rub'&&!focused&&!adding){ // 手指或隔空的手，經過哪裡就擦哪裡
+    for(const p of ptr.values())if(p.rub){rubAt(p.rx??p.x,p.ry??p.y,p.x,p.y);p.rx=p.x;p.ry=p.y}
+    if(now-hnd.seen<350){rubAt(hnd.rx??hnd.x,hnd.ry??hnd.y,hnd.x,hnd.y);hnd.rx=hnd.x;hnd.ry=hnd.y}else hnd.rx=hnd.ry=undefined;
+  }
   let vis=0,near=null;
   const roll=Math.atan2(R[2],U[2]);
   for(const it of items){
@@ -1482,7 +1596,7 @@ function loop(now){
       }else{
         if(!s){it.el.style.display='none';continue}
         const t=(now-it.tf)/1000;sq=1+.3*Math.exp(-t*7)*Math.sin(t*26);
-        x=s.x;y=s.y-it.h*K*sq/2;k=K;o=clamp((dz-1.7)/.5,0,1);z=Math.round(400-dz*20);
+        x=s.x;y=s.y-it.h*K*sq/2;k=K;it.fa=clamp((it.fa??1)+(dz>2.3?dt:-dt)*5,0,1);o=it.fa;z=Math.round(400-dz*20);
       }
     }else{
       if(it.state==='in'){
@@ -1491,7 +1605,8 @@ function loop(now){
       }else if(it.state==='float'){
         it.dist+=((it.grabbed?2:it.home)-it.dist)*(1-Math.exp(-dt*11));
         it.hold=it.grabbed?it.hold+dt:Math.max(0,it.hold-dt);
-        if(!it.grabbed){
+        if(!it.grabbed&&playOf(it.k)==='fall')fallStep(it,dt);
+        else if(!it.grabbed){
           it.yaw+=it.vy*dt;it.pitch+=it.vp*dt;const f=Math.exp(-dt*2.2);it.vy*=f;it.vp*=f;it.swing=0;
           const a=wrap(it.yaw-base.yaw),b=it.pitch-base.pitch,ly=(W>H?48:38)*RAD,lp=20*RAD; // 不會飄到找不到
           if(Math.abs(a)>ly)it.vy-=Math.sign(a)*dt*2;if(Math.abs(b)>lp)it.vp-=Math.sign(b)*dt*2;
@@ -1503,10 +1618,10 @@ function loop(now){
       it.tilt+=((it.swing||0)-it.tilt)*(1-Math.exp(-dt*10));it.hot+=((it===hot||it.grabbed?1:0)-it.hot)*(1-Math.exp(-dt*12));
       const g=it.grabbed||RM()?0:1;
       const v=dir(it.yaw+g*Math.sin(now/1700+it.seed*2)*.6*RAD,it.pitch+g*Math.sin(now/1100+it.seed)*.9*RAD).map(n=>n*it.dist),s=project(v);
-      if(!s){it.el.style.display='none';it.scr=null;if(it.state==='float')near=near||it;continue}
+      if(!s){it.el.style.display='none';it.scr=null;if(it.state==='float'&&playOf(it.k)!=='fall')near=near||it;continue}
       x=s.x;y=s.y;k=s.s*it.world/440*(1+it.hot*.07);if(it.grabbed)k=Math.min(k,W*.8/it.w,H*.46/it.h);rot=roll+it.lean*(1-it.hot)+it.tilt;
       it.scr={x,y,k,r:rot};ty=clamp((x-W/2)/W*-26,-24,24);z=it.grabbed?900:Math.round(600-it.dist*30);
-      if(it.state!=='away'){if(x>20&&x<W-20&&y>60&&y<H-90)vis++;else near=near||it}
+      if(it.state!=='away'){if(x>20&&x<W-20&&y>60&&y<H-90)vis++;else if(playOf(it.k)!=='fall')near=near||it}
     }
     const sharp=it.state==='fly'||it.state==='path'?1:Math.max(clamp(it.hold/.22,0,1),it.hot);
     if(it.fog)it.fog.style.opacity=sharp;
@@ -1524,25 +1639,26 @@ function toss(it,vx,vy){
   if(focused===it)focused=null;
   it.el.classList.remove('full');ar.classList.remove('viewing');$('#back').style.opacity=0;
   her('');
+  if(it.cov){it.cov.remove();it.cov=null}
   const n=inStation++;got.push(it);thumbOf(it);it.el.removeAttribute('tabindex');it.el.removeAttribute('role');
   if(keys){const nx=items.find(i=>i.k===station&&i!==it&&(i.state==='float'||i.state==='in'));if(nx&&inStation<need())setTimeout(()=>nx.el.focus({preventScroll:true}),60);else $('#arH').focus({preventScroll:true})}
-  it.at=new Date().toTimeString().slice(0,5);it.stamp.innerHTML=`第${got.length}站<small>${new Date().toTimeString().slice(0,5)}</small>`;it.el.classList.add('done');
+  it.at=new Date().toTimeString().slice(0,5);it.stamp.textContent=it.at;it.el.classList.add('done');
   if(it.video){it.video.muted=true;it.video.pause()}
   it.d=station*STEP+STEP*(n+1)/need()+1.7;it.side=(got.length%2?-1:1)*.56;
   it.tx=clamp(vx*.35,-W*.6,W*.6);it.dir=vx<0?-1:1;
   it.from={...it.scr};it.tf=performance.now();it.state='fly';it.grabbed=false;
   beep(420,.3,.1);beep(840,.25,.06,.08);
-  if(inStation>=need())setTimeout(leave,820);
+  addSync();if(inStation>=need())setTimeout(leave,820);
 }
 function land(it,now){
   it.state='path';it.tf=now;road.lenTo=Math.max(road.lenTo,it.d+.35);
   const s=project(onRoad(it.d,it.side));if(s)burst(s.x,s.y,16,330);
   beep(130,.16,.3);beep(880+got.length*70,.22,.1,.05);if(navigator.vibrate)navigator.vibrate(35);
   const t=document.createElement('span');t.className='th';t.style.backgroundImage=`url(${it.thumb})`;$('#track .rest').before(t);
-  if(got.length===1&&inStation<need()){hint('再丟一張，路就會往前');setTimeout(()=>hint(''),2200)}
+  if(got.length===1&&inStation<need()){hint('再一張，路就會往前');setTimeout(()=>hint(''),2200)}
 }
 function leave(){
-  if(mode!=='play')return;mode='pass';hint('');
+  if(mode!=='play')return;if(adding||inStation<need())return;mode='pass';hint('');addSync();
   items.filter(i=>i.state==='float'||i.state==='in').forEach(i=>{missed++;i.state='away';i.el.removeAttribute('tabindex');i.grabbed=false;i.tf=performance.now();i.vy=wrap(i.yaw-base.yaw)<0?-.9:.9});
   if(station>=CONFIG.stations.length-1){finale();return}
   const[a,b,v]=CONFIG.doubts[station%CONFIG.doubts.length],d=$('#doubt'),g=$('#again2');
