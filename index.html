@@ -24,7 +24,7 @@ const CONFIG={
     ['沒有預計','輸入想去的地方，地圖會找不到路線，\n也不知道什麼時候會到。\n不過還是可以出發。','會用到相機和聲音。'],
     ['1　輸入目的地','也可以加幾個中途想停的地方。\n找不到路線的時候，按「仍要出發」。',''],
     ['2　打開相機，經過三站','路上會冒出照片，每一站玩法不同：\n丟出去、擦出來、接住。\n點一下可以放大看。',''],
-    ['3　拍自己的照片','看到藍色的相機按鈕，就按下去。\n可以拍一張，或從相簿選。\n走完之後，會變成一張四格照片。','可以存到自己的裝置，不會上傳。'],
+    ['3　拍自己的照片','看到藍色的相機，就按下去。\n可以拍，也可以從相簿選。\n走完會變成一張四格照片。','可以存到自己的裝置，不會上傳。'],
   ],
 
   // 第一題：目的地
@@ -703,6 +703,24 @@ html,body{background:var(--w)}
 #four h2,#fourMsg{color:var(--w)}#four button{color:var(--k)}
 @media (prefers-reduced-motion:reduce){#rBox{transition:none}#pile.gather #rBody,#readyOut canvas,#ready .tx,#reelGo.arm::before{animation:none!important}}
 @media (orientation:portrait) and (max-height:619px){#rCap{min-height:1.5em;line-height:1.5}#rCap span{display:none}}
+
+/* ───── 說明頁：會自己播的短片 ───── */
+#intro{grid-template-rows:minmax(0,1fr) auto}
+#inBox{gap:0;padding:0;align-items:stretch;justify-content:flex-start;flex-direction:column!important}
+#inArt{flex:1 1 0;width:100%;height:0;min-height:0;background:none;box-shadow:none;image-rendering:auto;border-bottom:var(--bd)}
+#inTx,#inTx.first{flex:none;box-sizing:border-box;width:100%;max-width:none;height:204px;min-height:0;padding:16px 24px 0}
+#inTx.first h1{font-size:var(--t-l)}#inTx p{margin-top:4px;line-height:1.55}#inTx small{margin-top:6px}
+#inBar{padding-top:8px}#inMid{display:flex;align-items:center;gap:10px;flex:1;justify-content:center;min-width:0}
+#inDots{gap:5px;flex:0 1 150px}#inDots i,#inDots i.on{flex:1;width:auto;height:8px;background:var(--w);position:relative;overflow:hidden}
+#inDots i.done{background:var(--blue)}#inDots i.on::after{content:"";position:absolute;inset:0;background:var(--blue);transform:scaleX(var(--p,0));transform-origin:0 50%}
+#inPause{flex:none;width:40px;height:44px;padding:0;background:none;border:0;color:var(--k);display:grid;place-items:center}
+#inPause i{width:14px;height:16px;background:linear-gradient(90deg,#111 5px,transparent 5px 9px,#111 9px)}#inPause[aria-pressed=true] i{background:#111;clip-path:polygon(0 0,100% 50%,0 100%)}
+@media (orientation:landscape){#inTx,#inTx.first{height:104px;padding:12px 40px 0;display:grid;grid-template-columns:minmax(230px,.7fr) 1.5fr;grid-template-rows:auto 1fr;gap:0 32px}#inTx p{margin:0;grid-row:1/3;grid-column:2;line-height:1.5}#inTx small{margin:4px 0 0;grid-column:1}#inBar{padding:4px 40px calc(12px + var(--bot))}}
+@media (max-width:374px){#inTx,#inTx.first{height:222px;padding-top:12px}#inTx p{font-size:var(--t-s)}#inMid{gap:2px}#inDots{flex-basis:56px}#inPause{width:32px}}
+@media (orientation:portrait){#inNext{min-width:112px;padding:0 12px}#inDots i.on,#inDots i{height:9px}#inMid{gap:4px}}
+@media (max-width:374px){#inBar{gap:6px}#inDots{min-width:48px;gap:3px}#inNext{min-width:96px}}
+#intro{grid-template-columns:minmax(0,1fr)}
+@media (max-width:374px){#inBar{padding-left:16px;padding-right:16px}#inSkip{margin-left:0;padding:0}#inTx{padding-left:20px;padding-right:20px}}
 </style>
 </head>
 <body>
@@ -791,7 +809,7 @@ html,body{background:var(--w)}
 <div id="intro" role="dialog" aria-modal="true" aria-labelledby="inH" hidden>
   <canvas id="inDust" aria-hidden="true"></canvas>
   <div id="inBox"><canvas id="inArt" aria-hidden="true"></canvas><div id="inTx"></div></div>
-  <div id="inBar"><button id="inSkip"></button><div id="inDots" aria-hidden="true"></div><button class="go" id="inNext"></button></div>
+  <div id="inBar"><button id="inSkip"></button><div id="inMid"><button id="inPause" aria-label="暫停" aria-pressed="false"><i></i></button><div id="inDots" aria-hidden="true"></div></div><button class="go" id="inNext"></button></div>
 </div>
 <div id="four" role="dialog" aria-modal="true" aria-labelledby="fourH" hidden>
   <div id="fourPv"><div id="fourSlot" aria-hidden="true"></div><div id="fourImg" hidden></div></div>
@@ -2067,58 +2085,99 @@ function colArm(s){const b=$('#reelGo');clearTimeout(colT);b.classList.remove('a
 {const touch=()=>{if(mode==='pile'&&!rOn)colArm(CONFIG.collectAfter*.7)};$('#pile').addEventListener('pointerdown',touch);$('#pile').addEventListener('pointerup',touch)}
 {const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');for(let i=0;i<900;i++){x.fillStyle=i%2?'rgb(255 255 255/.10)':'rgb(0 0 0/.18)';x.fillRect(Math.random()*128|0,Math.random()*128|0,1,1)}document.documentElement.style.setProperty('--grain',`url(${c.toDataURL()})`)}
 
-/* ═════════ 說明頁：一頁講一件事，可以略過。文字在最上面的 CONFIG.intro ═════════ */
-let inN=-1,inT=0,inOn=false,inK=2;
-const IW=168,IH=116;
-// 說明圖用的小照片：n 是裡面畫的東西
-function mini(x,n,cx,cy,w,h){x.fillStyle='#111';x.fillRect(cx-w/2-3|0,cy-h/2-3|0,w+6,h+6);x.fillStyle='#fff';x.fillRect(cx-w/2-2|0,cy-h/2-2|0,w+4,h+4);x.fillStyle='#c9cdcf';x.fillRect(cx-w/2|0,cy-h/2|0,w,h);x.fillStyle='#8d9396';x.fillRect(cx-w/2|0,cy+h/5|0,w,Math.ceil(h*.3));stamp(x,n,cx|0,cy-1|0,14)}
-const box=(x,X,Y,w,h,c='#fff')=>{x.fillStyle='#111';x.fillRect(X,Y,w,h);x.fillStyle=c;x.fillRect(X+1,Y+1,w-2,h-2)};
-const tx=(x,s,X,Y,c='#111',a='left')=>{x.fillStyle=c;x.font='12px "Cubic 11"';x.textAlign=a;x.textBaseline='middle';x.fillText(s,X,Y)};
-const dotAt=(x,X,Y)=>{x.fillStyle='#111';x.beginPath();x.arc(X|0,Y|0,6,0,7);x.fill();x.fillStyle=CONFIG.blue;x.beginPath();x.arc(X|0,Y|0,4.500,0,7);x.fill()};
-const roads=x=>{x.fillStyle='#eceeef';x.fillRect(0,0,IW,IH);x.strokeStyle='#fff';x.lineWidth=5;for(const r of[[0,30,168,18],[0,84,168,96],[34,0,22,116],[92,0,104,116],[146,0,138,116]]){x.beginPath();x.moveTo(r[0],r[1]);x.lineTo(r[2],r[3]);x.stroke()}x.fillStyle='#d5d9db';x.fillRect(44,36,34,22);x.fillRect(112,58,20,18)};
-const SCENES=[
-  (x,t)=>{ // 路線繞來繞去，沒有接到目的地
-    roads(x);const P=[];for(let i=0;i<=60;i++){const u=i/60;P.push([18+u*96+Math.sin(u*9)*10,92-u*52+Math.sin(u*13)*15])}
-    const n=Math.min(60,(t%7)*13|0);for(let i=0;i<n;i++){x.fillStyle='#111';x.fillRect(P[i][0]-3|0,P[i][1]-3|0,6,6)}for(let i=0;i<n;i++){x.fillStyle=CONFIG.blue;x.fillRect(P[i][0]-2|0,P[i][1]-2|0,4,4)}
-    box(x,132,16,18,18);tx(x,'?',138,26);x.fillStyle='#111';x.fillRect(140,34,2,8);
-    if(n>=60)for(let i=0;i<3;i++){x.fillStyle='#111';x.fillRect(P[60][0]+7+i*7|0,P[60][1]-1|0,3,3)}
-    dotAt(x,P[n][0],P[n][1]);stamp(x,'cloud',64,22+Math.sin(t)*2,14);stamp(x,'star',30,50+Math.sin(t*1.3)*2,14,true);stamp(x,'rain',128,96+Math.sin(t*.9)*2,14)},
-  (x,t)=>{ // 打字 → 找不到路線 → 仍要出發
-    roads(x);const u=t%7,w=CONFIG.destSuggest[0]||'海邊',n=Math.min(w.length,Math.max(0,(u-.6)/.4|0));
-    if(u<2.6){box(x,16,38,136,38);tx(x,CONFIG.askDest,24,49);x.fillStyle='#111';x.fillRect(24,69,120,1);tx(x,w.slice(0,n),24,62);if(t%1<.5){x.fillStyle='#111';x.fillRect(25+n*12,57,1,10)}}
-    else{box(x,16,22,136,74);tx(x,'找不到路線',24,35);tx(x,'預計抵達：沒有預計',24,51,'#666');const p=u>5.3&&u<5.6;box(x,24,65,120,22,p?'#fff':CONFIG.blue);tx(x,CONFIG.goText,84,76,'#111','center');if(u>3.8){const k=ease((u-3.8)/1.2);dotAt(x,150-k*36,112-k*30)}}},
-  (x,t)=>{ // 三種玩法並排
-    x.fillStyle='#d9dcde';x.fillRect(0,0,IW,IH);for(let i=0;i<3;i++){const c=28+i*56,pl=playOf(i),u=(t+i*.7)%3.4;if(i){x.fillStyle='#111';x.fillRect(i*56,0,1,92)}
-      x.save();x.beginPath();x.rect(i*56+(i?1:0),0,55,92);x.clip();const s=['star','cloud','drop'][i%3];
-      if(pl==='throw'){const k=clamp((u-1.2)/.9,0,1),z=1-k*.75;x.globalAlpha=1-k*.6;mini(x,s,c,58-k*46,Math.round(34*z),Math.round(26*z));x.globalAlpha=1;if(u<1.8)dotAt(x,c+8,66-clamp((u-1.1)/.5,0,1)*26)}
-      else if(pl==='rub'){mini(x,s,c,46,38,32);const k=clamp((u-.4)/2,0,1);for(let a=0;a<19;a++)for(let b=0;b<16;b++)if(b/16+seed2(a,b)*.25>k*1.3){const g=130+seed2(a+3,b)*110|0;x.fillStyle=`rgb(${g},${g},${g})`;x.fillRect(c-19+a*2,30+b*2,2,2)}if(u<2.5)dotAt(x,c+Math.sin(u*9)*17,31+k*30)}
-      else{const y=-22+u*44,hit=y>54;mini(x,s,c,hit?54:y,30,24);if(u>.8)dotAt(x,c+4,hit?60:78-clamp(u-.9,0,1)*14);for(let r=0;r<5;r++){x.fillStyle='#666';x.fillRect(i*56+6+r*11,(t*50+r*37)%100|0,1,5)}}
-      x.restore();x.fillStyle='#fff';x.fillRect(i*56,92,56,24);tx(x,{throw:'丟',rub:'擦',fall:'接'}[pl],c-6,105)}x.fillStyle='#111';x.fillRect(0,92,IW,1);x.fillRect(56,92,1,24);x.fillRect(112,92,1,24)},
-  (x,t)=>{ // 拍一張 → 變成四格
-    x.fillStyle='#33383b';x.fillRect(0,0,IW,IH);const u=t%5.6,n=Math.min(4,u/1.1|0),f=u%1.1,go=n<4;x.fillStyle='#c9cdcf';x.fillRect(12,20,88,62);x.fillStyle='#8d9396';x.fillRect(12,62,88,20);
-    stamp(x,['star','cat','cloud','umb'][n%4],56,48,28);stamp(x,'spark',28,30+(t*14)%44,14);stamp(x,'spark',86,26+(t*14+22)%44,14,true);
-    x.fillStyle=CONFIG.blue;for(const[a,b,p,q]of[[22,28,1,1],[90,28,-1,1],[22,74,1,-1],[90,74,-1,-1]]){x.fillRect(p>0?a:a-12,b-(q<0?3:0),12,3);x.fillRect(p>0?a:a-3,q>0?b:b-12,3,12)}
-    if(go&&f>.8&&f<.95){x.fillStyle='#fff';x.fillRect(12,20,88,62)}box(x,28,88,56,22,CONFIG.blue);x.drawImage(pix('snap'),47,92);if(go&&f>.45)dotAt(x,72,108);
-    box(x,118,6,38,104);for(let i=0;i<4;i++){x.fillStyle='#d9dcde';x.fillRect(122,10+i*22,30,19);if(i<n){x.fillStyle='#8d9396';x.fillRect(122,23+i*22,30,6);stamp(x,['star','cat','cloud','umb'][i],137,19+i*22,14)}}x.fillStyle='#111';x.fillRect(126,101,22,2)}
-];
-function inFit(){const land=W>H,k=devicePixelRatio||1,m=land?Math.min((W*.5-40)/IW,(H-150)/IH):Math.min((W-48)/IW,(H-(H<620?330:370))/IH);inK=Math.max(1,Math.floor(clamp(m,1,4)*k)/k);const c=$('#inArt');c.width=IW;c.height=IH;c.style.width=IW*inK+'px';c.style.height=IH*inK+'px';
-  const d=$('#inDust'),w=d.width=Math.ceil(W/2),h=d.height=Math.ceil(H/2),x=d.getContext('2d'),g=x.createImageData(w,h),p=new Uint32Array(g.data.buffer);for(let i=0;i<p.length;i++){const q=Math.random();p[i]=q>.965?0x26000000:q<.03?0x66ffffff:0}x.putImageData(g,0,0)}
-function inLoop(now){if(!inOn)return;const x=$('#inArt').getContext('2d');x.imageSmoothingEnabled=false;SCENES[inN%4](x,RM()?[6,4.6,1.700,4.900][inN%4]:(now-inT)/1000);if(!RM())requestAnimationFrame(inLoop)}
-function inGo(n){
-  const L=CONFIG.intro;if(n>=L.length)return inClose();n=Math.max(0,n);if(n===inN)return;inN=n;inT=performance.now();const[a,b,c]=L[n];
-  $('#inTx').className=n?'':'first';$('#inTx').innerHTML=`<h1 id="inH" tabindex="-1">${esc(a)}</h1><p>${esc(b)}</p>${c?`<small>${esc(c)}</small>`:''}`;
-  $('#inDots').innerHTML=L.map((_,i)=>`<i${i===n?' class="on"':''}></i>`).join('');$('#inNext').textContent=n===L.length-1?'開始':'下一步';$('#inSkip').textContent=n?'上一步':'略過說明';
-  $('#inH').focus({preventScroll:true});if(RM())inLoop(0);
+/* ═════════ 說明頁：會自己播的短片，用你自己的照片。文字在最上面的 CONFIG.intro ═════════ */
+let inN=-1,inT=0,inOn=false,inAuto=true,inStop=false,inP=[],inW=0,inH=0,inLast=0;
+const IN_S=[6.4,8,8.4,8]; // 每一段播幾秒
+function inPhotos(){ // 先拿每一站的第一、二張，縮小存著，播起來才順
+  if(inP.length)return;const L=[];for(let j=0;j<2;j++)for(const S of CONFIG.stations)if(S.photos[j])L.push(S.photos[j][0]);
+  L.forEach((f,i)=>{inP[i]=null;const m=new Image();m.onload=()=>{const z=Math.min(1,1000/Math.max(m.naturalWidth,m.naturalHeight)),c=document.createElement('canvas');c.width=m.naturalWidth*z;c.height=m.naturalHeight*z;c.getContext('2d').drawImage(m,0,0,c.width,c.height);inP[i]=c;if(RM()||inStop)inDraw()};m.src=f});
 }
-function inOpen(){if(!CONFIG.intro.length)return;inOn=true;inN=-1;const e=$('#intro');e.classList.remove('out');e.hidden=false;$('#pMap').inert=true;inFit();inGo(0);if(!RM())requestAnimationFrame(inLoop);if(document.fonts)document.fonts.load('12px "Cubic 11"','沒有預計').then(()=>{if(inOn&&RM())inLoop(0)}).catch(()=>{})}
+const at=(t,a,d)=>ease((t-a)/d),pop=(t,a,d=.4)=>{const u=clamp((t-a)/d,0,1);return u<=0?0:1+2.2*Math.pow(u-1,3)+1.2*Math.pow(u-1,2)};
+const mix=(a,b,k)=>a+(b-a)*k,F12=(x,n)=>{x.font=n*12+'px "Cubic 11"'};
+function pic(x,i,X,Y,w,h,z=1,py=.42){const s=inP.length?inP[i%inP.length]:null;x.fillStyle='#b9bec1';x.fillRect(X,Y,w,h);if(!s){x.fillStyle='#8d9396';x.fillRect(X,Y+h*.68,w,h*.32);stamp(x,['star','cloud','drop'][i%3],X+w/2,Y+h*.45,28);return}
+  const k=Math.max(w/s.width,h/s.height)*z,a=w/k,b=h/k;x.imageSmoothingEnabled=true;x.drawImage(s,(s.width-a)/2,(s.height-b)*py,a,b,X,Y,w,h)}
+function frame(x,i,cx,cy,w,h,k,lab){ // 選取框：四個角有控制點
+  if(k<=0)return null;w*=k;h*=k;const X=Math.round(cx-w/2),Y=Math.round(cy-h/2);pic(x,i,X,Y,w,h);x.strokeStyle='#111';x.lineWidth=1.5;x.strokeRect(X,Y,w,h);
+  for(const[a,b]of[[X,Y],[X+w,Y],[X,Y+h],[X+w,Y+h]]){x.fillStyle='#111';x.fillRect(a-5,b-5,10,10);x.fillStyle='#fff';x.fillRect(a-3.500,b-3.500,7,7)}
+  if(lab){F12(x,1);x.textAlign='left';x.textBaseline='alphabetic';x.fillStyle='#111';x.fillText(lab,X,Y-9)}return[X,Y,w,h]}
+const hand=(x,X,Y,d)=>{const r=d?9:12;x.fillStyle='#111';x.beginPath();x.arc(X,Y,r+1.500,0,7);x.fill();x.fillStyle=CONFIG.blue;x.beginPath();x.arc(X,Y,r,0,7);x.fill()};
+function bezier(x,p,k,dash){ // 一段一段長出來的曲線
+  const q=u=>{const v=1-u;return[v*v*v*p[0]+3*v*v*u*p[2]+3*v*u*u*p[4]+u*u*u*p[6],v*v*v*p[1]+3*v*v*u*p[3]+3*v*u*u*p[5]+u*u*u*p[7]]};if(k<=0)return q(0);
+  const L=c=>{x.beginPath();for(let i=0;i<=40*k;i++){const a=q(i/40);x[i?'lineTo':'moveTo'](a[0],a[1])}const e=q(k);x.lineTo(e[0],e[1]);x.strokeStyle=c[0];x.lineWidth=c[1];x.stroke()};
+  x.lineCap='round';if(dash){x.setLineDash([1,11]);L(['#111',4.500]);x.setLineDash([])}else{L(['#111',8]);L([CONFIG.blue,5])}x.lineCap='butt';return q(k)}
+const FILM=[
+  (x,t,w,h)=>{ // 照片一張張放下，路線把它們連起來，字穿過照片
+    const land=w>h*1.7,u=Math.min(w,h),n=Math.max(4,Math.floor(Math.min(w/(land?5.4:4.5),h*.42)/12)),cs=n*12,B=land?[[.27,.38,.66,.58],[.52,.62,.62,.52],[.76,.36,.54,.56]]:[[.27,.34,.44,.4],[.55,.67,.52,.4],[.8,.33,.32,.42]],lab=[0,1,2].map(stationName);
+    const R=B.map((b,i)=>{const k=pop(t,.15+i*.42),d=Math.sin(t*.9+i*2)*5;return frame(x,i,b[0]*w,b[1]*h+d,b[2]*u,b[3]*u*.86,k,k>.98?lab[i]:'')});
+    // 字：在照片外面是黑的，壓在照片上變成白的
+    const T=[...'沒有預計'],go=()=>T.forEach((c,i)=>{const k=pop(t,1.500+i*.2,.45);if(k<=0)return;const X=w/2+(i-1.500)*cs*(land?1.12:1.04),Y=h*.5+(1-k)*h*.35;x.fillText(c,X,Y)});
+    F12(x,n);x.textAlign='center';x.textBaseline='middle';x.fillStyle='#111';go();
+    R.forEach(r=>{if(!r)return;x.save();x.beginPath();x.rect(...r);x.clip();x.fillStyle='rgb(20 22 24/.34)';x.fillRect(...r);x.fillStyle='#fff';go();x.restore()});
+    if(R[0]&&R[1]&&R[2]){const a=[R[0][0]+R[0][2]*(land?.5:.2),R[0][1]+R[0][3]],b=[R[1][0],R[1][1]+R[1][3]*.8],c=[R[1][0]+R[1][2],R[1][1]+R[1][3]*.7],d=[R[2][0]+R[2][2]*(land?.4:.78),R[2][1]+R[2][3]];
+      let p=bezier(x,[...a,a[0],b[1]+(land?h*.13:0),b[0]-w*.07,b[1]+(land?h*.13:0),...b],at(t,2.500,.9));if(t>3.3)p=bezier(x,[...c,c[0]+w*(land?.09:.11),c[1]+(land?h*.07:0),d[0]+(land?0:w*.05),d[1]+h*(land?.24:.2),...d],at(t,3.3,.9));
+      if(t>4.2)p=bezier(x,land?[d[0],d[1],d[0]+w*.03,h*.9,w*.93,h*.96,w+30,h*.76]:[d[0],d[1],d[0]+w*.02,d[1]+h*.1,w*.95,d[1]+h*.13,w+30,d[1]+h*.05],at(t,4.2,1.1),true);if(t>2.500)hand(x,p[0],p[1])}
+  },
+  (x,t,w,h)=>{ // 換一個字就換一張背景 → 找不到路線 → 仍要出發
+    const W3=[CONFIG.stopSuggest[0]||'海邊',CONFIG.stopSuggest[1]||'回家',CONFIG.destSuggest[0]||'畢業'],i=Math.min(2,t/1.15|0),lt=t-i*1.15,press=t>6&&t<6.25,zoom=1.14-.12*clamp(lt/2.500,0,1)+(t>6.1?ease((t-6.1)/1.6)*.9:0);
+    pic(x,i,0,0,w,h,zoom);x.fillStyle='rgb(20 22 24/.18)';x.fillRect(0,0,w,h);
+    const bw=Math.min(w-48,540),op=at(t,3.700,.45),b0=h<260?48:60,full=Math.min(h-24,h<260?190:228),bh=mix(b0,full,op),X=(w-bw)/2,Y=mix(h/2-b0/2,(h-full)/2,op),f=h<260?1.500:2;
+    x.fillStyle='#111';x.fillRect(X-2,Y-2,bw+4,bh+4);x.fillStyle='#fff';x.fillRect(X,Y,bw,bh);
+    x.strokeStyle='#111';x.lineWidth=3;x.beginPath();x.arc(X+28,Y+b0/2-3,8,0,7);x.moveTo(X+34,Y+b0/2+3);x.lineTo(X+41,Y+b0/2+10);x.stroke();
+    const s=[...W3[i]],k=clamp((lt-.12)/.17|0,0,s.length);F12(x,2);x.textAlign='left';x.textBaseline='middle';let cx=X+56;s.slice(0,k).forEach((c,j)=>{const q=x.measureText(c).width;if(j===k-1&&t<3.7){x.fillStyle=CONFIG.blue;x.fillRect(cx-1,Y+b0/2-16,q+2,31)}x.fillStyle='#111';x.fillText(c,cx,Y+b0/2);cx+=q+1});
+    if(op<.1&&t%.9<.55){x.fillStyle='#111';x.fillRect(cx+3,Y+b0/2-14,2.500,28)}
+    if(op>.6){x.globalAlpha=clamp((op-.6)*3,0,1);x.fillStyle='#d9d9d9';x.fillRect(X+20,Y+b0,bw-40,1.500);F12(x,2);x.fillStyle='#111';x.fillText('找不到路線',X+20,Y+b0+(h<260?22:28));F12(x,h<260?1.3333:1.500);x.fillStyle='#666';x.fillText('預計抵達：沒有預計',X+20,Y+b0+(h<260?46:58));
+      const by=Y+full-(h<260?56:72),H2=h<260?42:54,d=press?3:0;x.fillStyle='#111';x.fillRect(X+18,by+d-2,bw-36,H2+4);x.fillStyle=press?'#fff':CONFIG.blue;x.fillRect(X+20,by+d,bw-40,H2);F12(x,2);x.fillStyle='#111';x.textAlign='center';x.fillText(CONFIG.goText,w/2,by+d+H2/2);x.globalAlpha=1;
+      const m=at(t,4.8,1);if(t>4.8)hand(x,mix(X+bw+20,w/2+70,m),mix(h+20,by+H2*.6,m),press)}
+  },
+  (x,t,w,h)=>{ // 從照片上挖三個圓，飛出來變成三種玩法
+    const land=w>h*1.7,pw=land?w*.42:w*.8,ph=land?h*.84:h*.5,k=at(t,0,.7),PX=land?w*.05:w*.1,PY=mix(h+20,h-ph,k),r=Math.min(land?w*.075:w*.115,h*(land?.17:.115)),H3=[[.24,.3],[.62,.62],[.8,.24]],V=[0,1,2].map(playOf),id=2;
+    pic(x,id,PX,PY,pw,ph);x.strokeStyle='#111';x.lineWidth=1.500;x.strokeRect(PX,PY,pw,ph+4);
+    H3.forEach((o,i)=>{const s=.8+i*.4,q=at(t,s,.75);if(t<s)return;const hx=PX+o[0]*pw,hy=PY+o[1]*ph;x.fillStyle='#e4e6e7';x.beginPath();x.arc(hx,hy,r*.8,0,7);x.fill();x.strokeStyle='#111';x.lineWidth=1.500;x.stroke();
+      const gx=land?w*(.575+i*.16):w*(.2+i*.3),gy=land?h*.42:h*.2;let X=mix(hx,gx,q),Y=mix(hy,gy,q)-Math.sin(q*Math.PI)*h*.08,z=mix(.8,1,q),al=1;const lt=t-2.8-i*.25,c=lt<0?0:lt%2.6,on=lt>0,pl=V[i];
+      if(q>=1&&on&&pl==='throw'){const m=clamp((c-.7)/.8,0,1);z=1-m*.8;Y=gy-m*h*(land?.34:.17);al=1-m*.8;if(c>2)al=z=pop(c,2,.4),Y=gy}
+      if(q>=1&&on&&pl==='fall'){const m=c<1.1?clamp(c/1.1,0,1):1;Y=c<1.900?mix(-r,gy,m*m):gy}
+      x.save();x.globalAlpha=al;x.beginPath();x.arc(X,Y,Math.max(.1,r*z),0,7);x.clip();x.imageSmoothingEnabled=true;const sx=PX+o[0]*pw,sy=o[1]*ph;x.translate(X-sx*1.25,Y-(PY+sy)*1.25);x.scale(1.25,1.25);pic(x,id,PX,PY,pw,ph);x.restore();
+      if(q>=1&&pl==='rub'){const g=Math.max(5,r/7),m=on?clamp((c-.2)/1.5,0,1):0;x.save();x.beginPath();x.arc(X,Y,r,0,7);x.clip();for(let a=-r;a<r;a+=g)for(let b=-r;b<r;b+=g)if((b+r)/(2*r)+seed2(a|0,b|0)*.3>m*1.35){const v=120+seed2(a+3|0,b|0)*110|0;x.fillStyle=`rgb(${v},${v},${v})`;x.fillRect(X+a,Y+b,g+.5,g+.5)}x.restore();if(on&&c<1.800)hand(x,X+Math.sin(c*10)*r*.7,Y-r*.7+m*r*1.4,true)}
+      x.globalAlpha=al;x.strokeStyle='#111';x.lineWidth=1.500;x.beginPath();x.arc(X,Y,Math.max(.1,r*z),0,7);x.stroke();x.globalAlpha=1;
+      if(on&&pl==='throw'&&c<1)hand(x,X+r*.3,Y+r*.35,c>.3);if(on&&pl==='fall'&&c>.55&&c<1.900)hand(x,gx+r*.3,gy+r*.4,c>1.1);
+      F12(x,1);x.textAlign='center';x.textBaseline='middle';x.fillStyle='#111';if(q>.05)x.fillText(`(${i+1})`,mix(hx,gx,q)-r*.95,mix(hy,gy,q)-r*.95);
+      const v=pop(t,2+i*.25,.4);if(v>0){const n=Math.max(2,Math.round(Math.min(r*1.05,h*.16)/12));F12(x,n);x.save();x.translate(gx,gy+r+n*12*.85);x.scale(v,v);x.fillText({throw:'丟',rub:'擦',fall:'接'}[pl],0,0);x.restore()}})
+  },
+  (x,t,w,h)=>{ // 按一下藍色相機，就多一格
+    const wide=w>h*1.7,flat=!wide&&h<340,land=wide||flat,bw=wide?Math.min(250,w*.3):Math.min(270,w*.72),bh=wide?Math.min(84,h*.32):flat?60:76,N=clamp((t-.7)/1.1|0,-1,3)+(t<.7?0:1),lt=(t-.7)%1.1,shots=t<.7?0:Math.min(4,N),hit=t>.7&&shots<=4&&t<.7+4.4&&lt<.18;
+    const gw=flat?(w-72)/4.2:land?Math.min((w-bw-150)/4.3,h*.62*1.33):Math.min(w*.4,(h-bh-86)/4.4*1.33),gh=gw/1.33,g=8,bx=wide?w*.045:(w-bw)/2,by=wide?(h-bh)/2:flat?h*.16:24,SX=flat?28:land?bx+bw+34:(w-gw)/2,SY=flat?h*.6:land?(h-gh)/2:by+bh+22;
+    const len=(land?gw:gh)+g,sh=shots?shots-1+at(lt,.08,.35):0,off=t>.7+4.4?4:sh;x.save();x.beginPath();x.rect(land?SX-14:0,land?0:SY-14,w,h);x.clip();
+    const Lx=land?SX+(off-4)*len-12:SX-12,Ly=land?SY-12:SY+(off-4)*len-12,Lw=land?len*4+16+g*0:gw+24,Lh=land?gh+24:len*4+16;x.fillStyle='#111';x.fillRect(Lx-2,Ly-2,Lw+4,Lh+4);x.fillStyle=CONFIG.blue;x.fillRect(Lx,Ly,Lw,Lh);
+    for(let i=0;i<4;i++){const X=land?Lx+12+(3-i)*len:SX,Y=land?SY:Ly+12+(3-i)*len;x.fillStyle='#111';x.fillRect(X-2,Y-2,gw+4,gh+4);pic(x,i+1,X,Y,gw,gh)}
+    x.restore();if(t>5.4){const S=[['kitty',.02,.05],['bow',.96,.3],['flower',.05,.72],['heart',.9,.96]];S.forEach((s,i)=>{const k=pop(t,5.4+i*.22,.35);if(k>0)sticker(x,s[0],Lx+Lw*(land?[.03,.3,.62,.97][i]:s[1]),Ly+Lh*(land?[.05,.95,.04,.9][i]:s[2]),Math.max(1,Math.round(gw/46*k)),Math.sin(i*3)*.22,i%2===1)})}
+    const d=hit?4:0;x.fillStyle='#111';x.fillRect(bx-7,by-7+d,bw+14,bh+14);x.fillStyle='#fff';x.fillRect(bx-5.500,by-5.500+d,bw+11,bh+11);x.fillStyle='#111';x.fillRect(bx-1.500,by-1.500+d,bw+3,bh+3);x.fillStyle=hit?'#fff':CONFIG.blue;x.fillRect(bx,by+d,bw,bh);
+    F12(x,2);const p=pix('snap'),tw=x.measureText('拍我的照片').width,tot=p.width*2.500+10+tw;x.imageSmoothingEnabled=false;x.drawImage(p,bx+(bw-tot)/2,by+d+bh/2-p.height*1.250,p.width*2.500,p.height*2.500);x.fillStyle='#111';x.textAlign='left';x.textBaseline='middle';x.fillText('拍我的照片',bx+(bw-tot)/2+p.width*2.500+10,by+d+bh/2);
+    if(t<5.6)hand(x,mix(bx+bw+40,bx+bw*.8,at(t,0,.6)),mix(h*.9,by+bh*.85,at(t,0,.6))+d,hit)
+  }];
+function inFit(){const c=$('#inArt'),d=Math.min(2,devicePixelRatio||1);inW=c.clientWidth;inH=c.clientHeight;c.width=Math.round(inW*d);c.height=Math.round(inH*d);
+  const u=$('#inDust'),w=u.width=Math.ceil(W/2),h=u.height=Math.ceil(H/2),x=u.getContext('2d'),g=x.createImageData(w,h),p=new Uint32Array(g.data.buffer);for(let i=0;i<p.length;i++){const q=Math.random();p[i]=q>.965?0x26000000:q<.03?0x66ffffff:0}x.putImageData(g,0,0)}
+function inDraw(){const c=$('#inArt'),x=c.getContext('2d'),k=c.width/Math.max(1,inW);x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.setTransform(k,0,0,k,0,0);x.save();FILM[inN%4](x,RM()?[5.8,5.900,2.700,7.5][inN%4]:inT,inW,inH);x.restore()}
+function inLoop(now){
+  if(!inOn)return;if(!RM())requestAnimationFrame(inLoop);const dt=Math.min(.05,(now-inLast)/1000);inLast=now;if(inStop)return;inT+=dt;const L=CONFIG.intro.length,D=IN_S[inN%4];
+  if(inT>=D&&inAuto&&inN<L-1){inGo(inN+1,true);return}
+  const e=$('#inDots').children[inN];if(e)e.style.setProperty('--p',clamp(inT/D,0,1));inDraw();
+}
+const inHold=on=>{inStop=on;const b=$('#inPause');b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'繼續播放':'暫停')};
+function inGo(n,auto){
+  const L=CONFIG.intro;if(n>=L.length)return inClose();n=Math.max(0,n);if(n===inN){inT=0;return}if(!auto&&n<inN)inAuto=false;inN=n;inT=0;if(!auto)inHold(false);const[a,b,c]=L[n]; // 自己往回看，就不再自動往下播
+  $('#inTx').className=n?'':'first';$('#inTx').innerHTML=`<h1 id="inH" tabindex="-1">${esc(a)}</h1><p>${esc(b)}</p>${c?`<small>${esc(c)}</small>`:''}`;
+  $('#inDots').innerHTML=L.map((_,i)=>`<i class="${i<n?'done':i===n?'on':''}"></i>`).join('');$('#inNext').textContent=n===L.length-1?'開始':'下一步';
+  if(auto)announce(a+'。'+b);else $('#inH').focus({preventScroll:true});if(RM()){const e=$('#inDots').children[n];if(e)e.style.setProperty('--p',1);inDraw()}
+}
+function inOpen(){if(!CONFIG.intro.length)return;inOn=true;inN=-1;inAuto=true;inPhotos();const e=$('#intro');e.classList.remove('out');e.hidden=false;$('#pMap').inert=true;$('#inSkip').textContent='略過說明';$('#inPause').hidden=RM();inGo(0);inFit();if(RM())inDraw();else{inLast=performance.now();requestAnimationFrame(inLoop)}if(document.fonts)document.fonts.load('24px "Cubic 11"','沒有預計').then(()=>{if(inOn&&RM())inDraw()}).catch(()=>{})}
 function inClose(){if(!inOn)return;inOn=false;$('#pMap').inert=false;$('#intro').classList.add('out');setTimeout(()=>{if(!inOn)$('#intro').hidden=true},360);$('#q').focus({preventScroll:true})}
-$('#inNext').onclick=()=>inGo(inN+1);$('#inSkip').onclick=()=>inN?inGo(inN-1):inClose();$('#helpBtn').onclick=inOpen;trap($('#intro'));
+$('#inNext').onclick=()=>inGo(inN+1);$('#inSkip').onclick=inClose;$('#inPause').onclick=()=>inHold(!inStop);$('#helpBtn').onclick=inOpen;trap($('#intro'));
 {let w=0,s=null;const e=$('#intro');
-  e.addEventListener('wheel',v=>{const n=performance.now();if(n-w<650||Math.abs(v.deltaY)<8)return;w=n;const d=v.deltaY>0?1:-1;if(d<0||inN<CONFIG.intro.length-1)inGo(inN+d)},{passive:true}); // 滾輪不會不小心滾過頭直接開始
+  e.addEventListener('wheel',v=>{const n=performance.now();if(n-w<650||Math.abs(v.deltaY)<8)return;w=n;const d=v.deltaY>0?1:-1;if((d<0&&inN)||(d>0&&inN<CONFIG.intro.length-1))inGo(inN+d)},{passive:true}); // 滾輪不會不小心滾過頭直接開始
   e.addEventListener('pointerdown',v=>{s=v.target.closest('button')?null:[v.clientX,v.clientY]});
-  e.addEventListener('pointerup',v=>{if(!s)return;const x=v.clientX-s[0],y=v.clientY-s[1],d=Math.abs(x)>Math.abs(y)?x:y;s=null;if(Math.abs(d)>40&&(d>0||inN<CONFIG.intro.length-1))inGo(inN+(d<0?1:-1))});
-  addEventListener('keydown',v=>{if(!inOn)return;if(v.key==='Escape')inClose();else if(/Arrow(Right|Down)/.test(v.key)){if(inN<CONFIG.intro.length-1)inGo(inN+1)}else if(/Arrow(Left|Up)/.test(v.key))inGo(inN-1)});
-  addEventListener('resize',()=>{if(inOn){inFit();if(RM())inLoop(0)}})}
+  e.addEventListener('pointerup',v=>{if(!s)return;const x=v.clientX-s[0],y=v.clientY-s[1],d=Math.abs(x)>Math.abs(y)?x:y;s=null;if(Math.abs(d)>40&&((d>0&&inN)||(d<0&&inN<CONFIG.intro.length-1)))inGo(inN+(d<0?1:-1))});
+  addEventListener('keydown',v=>{if(!inOn)return;if(v.key==='Escape')inClose();else if(/Arrow(Right|Down)/.test(v.key)){if(inN<CONFIG.intro.length-1)inGo(inN+1)}else if(/Arrow(Left|Up)/.test(v.key)&&inN)inGo(inN-1)});
+  addEventListener('resize',()=>{if(inOn){inFit();inDraw()}})}
 
 /* ═════════ 每一格畫面 ═════════ */
 let last=0;
