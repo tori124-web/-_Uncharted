@@ -23,7 +23,8 @@ const CONFIG={
   film:{
     open:'我們好像很習慣\n打開地圖，輸入目的地，\n等它告訴我們怎麼走、\n要多久、幾點會到。',
     lost:'但如果\n我們都不知道下一站在哪裡，\n按下搜尋路線顯示找不到路線',   // 「找不到路線」之後停下來的那幾秒
-    road:'抵達時間也顯示沒有預計呢\n你還會選擇按下「仍要出發」嗎',
+    ask:'抵達時間也顯示沒有預計呢\n你還會選擇按下「仍要出發」嗎',   // 接在上一段後面，出現完才會按下「仍要出發」。不要就留空 ''
+    road:'',   // 第一站旁邊空白處的字，可以留空。每行 6 個字以內
     // 每一站：[引言前半, 引言後半, 玩法, 怎麼做]，每段 5 個字以內
     lines:[
       ['騎著車','風經過身邊','丟','按住往前'],
@@ -35,18 +36,22 @@ const CONFIG={
     note:'走完會變成一張四格照片。\n可以存下來，不會上傳。',
   },
 
-  // 第一題：目的地
+  // 一開始只問目的地
   askDest:'你想去哪裡？',
   destSuggest:['畢業','還沒想好','台中'],
-  // 第二題：停靠站（最多 3 個）
-  askStop:'中途要停哪裡？',
+  // 停靠站是路上才出現的。第一站走完，觀眾看著剛剛的照片，自己新增一個；第二站走完，會突然被新增一個
+  stopAsk:'突然想去哪裡？',
+  stopSudden:'不知道什麼時候加進來的。',
+  // 第三站走完，問要不要改。{目的地} 會換成觀眾一開始輸入的地方
+  destAgain:'還要去{目的地}嗎？',
+  // 停靠站的選項，突然被新增的也從這裡抽
   stopSuggest:['海邊','回家','租屋處','吃火鍋'],
 
-  // 找不到路線時，下面的小字
-  trace:'附近有 3 個停靠站',
+  // 找不到路線時，下面的小字，可以留空
+  trace:'',
 
   // 三站。voice 是導航說的話，畫面上會同時出現字幕。
-  //   {站} 會換成觀眾填的停靠站，沒填就是「第一站」「第二站」「第三站」
+  //   {站} 會換成路上新增的停靠站，{目的地} 會換成觀眾輸入的地方。第一站還在往目的地的路上
   //   想換成自己錄的聲音：voice:['字幕','n1.mp3']，錄音檔和 index.html 放同一層
   // 每張照片和影片後面有兩格可以寫：[檔名, 標題, 介紹]
   //   標題很短，抓住照片時會出現；介紹可以長一點，結尾點開照片時才看得到，換行打 \n
@@ -54,7 +59,7 @@ const CONFIG={
   // 每站三張就好，依序放：一個地方、一個物件、一個意外（想增減就照格式加）
   // play 是這一站的玩法：'throw' 往前丟、'rub' 擦掉躁點、'fall' 接住掉下來的。可以對調
   stations:[
-    {play:'throw', voice:'正在經過{站}。',
+    {play:'throw', voice:'往{目的地}的方向，直走。',
      video:['v1.mp4','',''], photos:[['1-1.jpg','',''],['1-2.jpg','',''],['1-3.jpg','','']]},
     {play:'rub', voice:'前方是{站}。',
      video:['v2.mp4','',''], photos:[['2-1.jpg','',''],['2-2.jpg','',''],['2-3.jpg','','']]},
@@ -74,7 +79,8 @@ const CONFIG={
     ['等等，那個是？','再看一下就走。'],
   ],
   startVoice:'導航開始。',
-  endVoice:'您尚未抵達。',
+  endVoice:'您尚未抵達。',     // 沒有更改目的地
+  arriveVoice:'已抵達{目的地}。', // 更改了目的地
   endLine:'好吧。',
 
   // 整個作品唯一的顏色
@@ -741,6 +747,24 @@ html,body{background:var(--w)}
 #inPause i{background:linear-gradient(90deg,#f1f3f3 5px,transparent 5px 9px,#f1f3f3 9px)}#inPause[aria-pressed=true] i{background:#f1f3f3}
 #inDots i,#inDots i.on{background:#4d5357;border:0;height:4px}#inDots i.done{background:var(--blue)}
 #intro :focus-visible{outline-color:var(--blue)}
+
+/* ───── 路上才出現的停靠站 ───── */
+#mapNote{pointer-events:none}
+#stopCard{position:absolute;z-index:8;inset:0 0 var(--kb);display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:16px 24px;background:rgb(255 255 255/.55);overflow-y:auto}
+#stopCard>div{width:100%;min-width:0;max-width:420px;background:var(--w);border:var(--bd);animation:pop .3s steps(5)}
+#stTag{display:inline-block;padding:4px 14px 6px;background:var(--blue);border:solid var(--k);border-width:0 1.5px 1.5px 0;font-size:var(--t-m)}
+#stTop{display:flex;align-items:center;gap:var(--s4);padding:var(--s4) 24px 0}
+#stImg{flex:none;width:76px;height:76px;border:var(--bd);background:var(--mist) center/cover}
+#stH{font-size:var(--t-l);line-height:1.35;overflow-wrap:anywhere}#stP{margin-top:2px;font-size:var(--t-m);line-height:1.5;color:var(--g)}
+#stBody{padding:var(--s4) 24px 24px}
+#stChips{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}#stChips .sm{padding:0 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#stRow{display:flex;gap:var(--s2);margin-top:var(--s3)}#stIn{flex:1;min-width:0;height:48px;padding:0 12px;border:var(--bd);border-radius:0;background:var(--w);color:var(--k);font-size:var(--t-m);outline:0;-webkit-user-select:text;user-select:text}
+#stIn:focus{box-shadow:0 0 0 1.5px var(--k),0 4px 0 1.5px var(--blue)}#stIn::placeholder{color:#767676;opacity:1}#stAdd:disabled{color:#767676}
+#stSkip{display:block;width:100%;height:48px;margin:var(--s2) 0 -12px;text-decoration:underline;text-underline-offset:4px;font-size:var(--t-m)}
+#stList{display:grid;gap:var(--s2)}#stList .sm{height:56px;white-space:normal;line-height:1.3}
+.mk span.old,.leg b.old{text-decoration:line-through;text-decoration-thickness:2px;color:var(--g)}
+@media (max-height:480px){#stopCard>div{max-width:640px}#stBody{padding:12px 24px 16px}#stTop{padding-top:10px}#stImg{width:52px;height:52px}#stChips{grid-template-columns:repeat(4,1fr)}#stList{grid-auto-flow:column;grid-auto-columns:1fr}#stSkip{height:44px;margin-bottom:-8px}}
+@media (prefers-reduced-motion:reduce){#stopCard>div{animation:none}}
 </style>
 </head>
 <body>
@@ -795,6 +819,7 @@ html,body{background:var(--w)}
     <button class="go" id="noteOK">放進去</button>
     <div id="noteRow"><button class="sm" id="noteRe">重拍</button><button class="sm" id="noteDl">存下來</button><button class="sm" id="noteMore">再拍一張</button></div>
   </div></div></div>
+  <div id="stopCard" role="dialog" aria-modal="true" aria-labelledby="stH" hidden><div><span id="stTag"></span><div id="stTop"><div id="stImg" aria-hidden="true"></div><div><h2 id="stH" tabindex="-1"></h2><p id="stP"></p></div></div><div id="stBody"></div></div></div>
   <button id="camBtn" hidden>打開相機</button>
   <div id="camCard" role="dialog" aria-modal="true" aria-labelledby="camH" aria-describedby="camMsg" hidden><div><h2 id="camH">相機沒有打開</h2><p id="camMsg"></p><button class="go" id="camTry">再試一次</button><button id="camSkip">先不用相機</button></div></div>
   <button class="go" id="again2" hidden></button>
@@ -861,7 +886,7 @@ const rm=matchMedia('(prefers-reduced-motion:reduce)'),RM=()=>rm.matches;
 // 給螢幕閱讀器的話：整句一次放進去，不會一個字一個字唸
 function announce(t){if(!t)return;const s=$('#sr'),d=document.createElement('div');d.textContent=t;s.append(d);while(s.children.length>4)s.firstChild.remove()}
 // 對話框打開時，Tab 只在裡面繞
-function trap(el){el.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const b=[...el.querySelectorAll('button,textarea')].filter(b=>!b.disabled&&b.getClientRects().length),i=b.indexOf(document.activeElement);if(b.length){e.preventDefault();b[(i+(e.shiftKey?-1:1)+b.length)%b.length].focus()}})}
+function trap(el){el.addEventListener('keydown',e=>{if(e.key!=='Tab')return;const b=[...el.querySelectorAll('button,textarea,input')].filter(b=>!b.disabled&&b.getClientRects().length),i=b.indexOf(document.activeElement);if(b.length){e.preventDefault();b[(i+(e.shiftKey?-1:1)+b.length)%b.length].focus()}})}
 let keys=false;addEventListener('keydown',()=>keys=true,true);addEventListener('pointerdown',()=>keys=false,true);
 const QR=/[?&]qr\b/.test(location.search);
 
@@ -1030,11 +1055,11 @@ if(window.L&&!QR){
     if(busy)return;
     if($('#form').hidden){edit();return}
     const f=slot();if(!f)return;
-    setField(f,'地圖上的這一點',[e.latlng.lat,e.latlng.lng]);f.vague=false;next();
-    geo(`reverse?format=jsonv2&zoom=17&lat=${e.latlng.lat}&lon=${e.latlng.lng}`).then(r=>{
+    if(finding)return;finding=true;setField(f,'地圖上的這一點',[e.latlng.lat,e.latlng.lng]);f.vague=false;
+    Promise.race([geo(`reverse?format=jsonv2&zoom=17&lat=${e.latlng.lat}&lon=${e.latlng.lng}`).then(r=>{
       const n=r&&(r.name||(r.address&&(r.address.road||r.address.suburb||r.address.city)));
-      if(n&&f.name==='地圖上的這一點'&&!busy&&(f===dest||stopF.includes(f))){setField(f,n,f.pos);draw()}
-    });
+      if(n&&f.name==='地圖上的這一點')setField(f,n,f.pos);
+    }),wait(2000)]).then(()=>{finding=false;search()});
   });
 }
 // 地名查詢（OpenStreetMap）。查不到或沒網路也沒關係，會隨機放一個位置
@@ -1078,8 +1103,10 @@ function slot(){
   if(stopF.length>=3)return null;
   const f={kind:'stop',name:'',pos:null,mk:null};stopF.push(f);return f;
 }
-function put(name){
-  name=name.trim();if(!name)return;
+let finding=false;
+async function put(name){
+  name=name.trim();if(!name||busy||finding)return;finding=true;note='';$('#search').disabled=true;$('#qs').textContent='找一下在哪裡…';
+  await Promise.race([commit(dest,name),wait(2500)]);finding=false;ask.value=name;ask.blur();search();return;
   if(step===2&&stopF.some(s=>s.name===name)){note=`已經加過「${short(name)}」了`;ask.value='';draw();ask.focus();return}
   note='';
   const f=slot();if(!f)return;
@@ -1100,7 +1127,7 @@ function draw(){
   $('#ok').hidden=one;$('#ok').disabled=!ask.value.trim();
   $('#chips').hidden=!one&&full;
   $('#chips').innerHTML=(one?CONFIG.destSuggest:CONFIG.stopSuggest).filter(s=>!used.includes(s)).map(s=>`<button data-n="${esc(s)}">${one?'':'＋ '}${esc(s)}</button>`).join('');
-  $('#search').disabled=one&&!ask.value.trim();$('#search').textContent=one?'下一步':stopF.length?'搜尋路線':'先不停，直接搜尋';
+  $('#search').disabled=one&&!ask.value.trim();$('#search').textContent='搜尋路線';
 }
 ask.oninput=()=>{const n=ask.value.length;if(n>=16){note=`${n} / 20 字`;$('#qs').textContent=note}else if(note){note='';const v=ask.value;draw();ask.value=v}$('#ok').disabled=!ask.value.trim();$('#search').disabled=step===1&&!ask.value.trim()};
 ask.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)put(ask.value)};
@@ -1114,7 +1141,7 @@ if(map)map.panBy([0,$('#form').offsetHeight/2],{animate:false});
 if(window.visualViewport)visualViewport.addEventListener('resize',()=>{
   const k=innerHeight-visualViewport.height-visualViewport.offsetTop;document.documentElement.style.setProperty('--kb',(k>80?k:0)+'px')});
 function edit(){
-  $('#sheet').classList.remove('on','closed','open');$('#sheet').innerHTML='';$('#form').hidden=false;$('#q').focus({preventScroll:true});$('#sum').hidden=true;
+  $('#sheet').classList.remove('on','closed','open');$('#sheet').innerHTML='';$('#form').hidden=false;draw();ask.value=dest.name;$('#search').disabled=!dest.name;$('#q').focus({preventScroll:true});$('#sum').hidden=true;
   tries.forEach(t=>t.remove());tries=[];
 }
 $('#sum').onclick=()=>{if(!busy)edit()};
@@ -1135,10 +1162,9 @@ const DEAD=(()=>{
   let st='';for(let x=60;x<350;x+=44)st+=`<polygon fill="var(--k)" points="${x},76 ${x+22},76 ${x+4},52 ${x-18},52"/>`;
   return`<svg class="dead" viewBox="0 0 390 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><clipPath id="gt"><rect x="62" y="52" width="266" height="24"/></clipPath></defs>
   <g class="far">${far}</g><g class="near">${near}</g><g class="gate"><path d="M86 46v66M304 46v66" stroke="var(--ink)" stroke-width="7"/><rect x="62" y="52" width="266" height="24" fill="var(--snow)"/><g clip-path="url(#gt)">${st}</g><rect x="62" y="52" width="266" height="24" fill="none" stroke="var(--ink)" stroke-width="3"/></g></svg>`})();
-$('#search').onclick=async()=>{
+$('#search').onclick=()=>put(ask.value);
+async function search(){
   if(busy)return;
-  if(step===1){put(ask.value);return}
-  if(ask.value.trim())put(ask.value);
   busy=true;document.activeElement.blur();
   fetch(MODEL,{priority:'low'}).catch(()=>{}); // 手勢辨識的檔案先慢慢下載，等相機開好才啟動
   if(document.fonts)document.fonts.load('24px "Cubic 11"',dest.name+stopF.map(s=>s.name).join('')+'第一二三站?公里').catch(()=>{}); // 路牌要用的字先載好
@@ -1156,15 +1182,15 @@ $('#search').onclick=async()=>{
     for(let k=0;k<4;k++){const m=$('#sheet .modes').children[k];m.className='on';await tryRoute(k);m.className='ng';m.lastChild.data='×'}
   }else await wait(1500);
   $('#sheet').classList.add('closed');
-  $('#sheet').innerHTML=`<h2 tabindex="-1">找不到路線</h2><p class="no">預計抵達時間<b>沒有預計</b></p><p class="trace">${esc(CONFIG.trace)}</p>${DEAD}<button class="go" id="start">${esc(CONFIG.goText)}</button>`;
+  $('#sheet').innerHTML=`<h2 tabindex="-1">找不到路線</h2><p class="no">預計抵達時間<b>沒有預計</b></p>${CONFIG.trace?`<p class="trace">${esc(CONFIG.trace)}</p>`:''}${DEAD}<button class="go" id="start">${esc(CONFIG.goText)}</button>`;
   $('#start').onclick=depart;$('#sheet h2').focus({preventScroll:true});
   $('#sheet .dead').onclick=e=>{ // 敲敲看，路障會晃
     const g=$('#sheet .gate');if(busy||!e.target.closest('.gate'))return;
     g.classList.remove('bump');void g.getBoundingClientRect();g.classList.add('bump');beep(170,.12,.2);if(navigator.vibrate)navigator.vibrate(20)};
-  beep(300,.3);say('找不到路線。預計抵達時間，沒有預計。'+CONFIG.trace);traces();
+  beep(300,.3);say('找不到路線。預計抵達時間，沒有預計。'+CONFIG.trace);if(CONFIG.trace)traces();
   if(navigator.vibrate)navigator.vibrate(80);
   busy=false;
-};
+}
 // 三個停靠站的位置，在地圖上亮起來
 async function traces(){
   if(!map)return;
@@ -1349,7 +1375,7 @@ async function depart(){
   if(busy)return;busy=true;$('#start').disabled=true;
   const t1=performance.now();$('#sheet').classList.add('open');
   startAudio();loadClips();beep(110,.2,.35,.3);beep(660,.2,.1,.45);
-  userStops=stopF.filter(s=>s.name);
+  userStops=[];
   // iPhone 規定：動作感應、有聲影片都要在「按下去的當下」先取得許可
   const D=window.DeviceOrientationEvent;
   const ask=D&&D.requestPermission?D.requestPermission().catch(()=>'denied'):Promise.resolve();
@@ -1387,7 +1413,7 @@ function mood(k){
 }
 function her(t){announce(t);const h=$('#her');h.hidden=!t;h.textContent=t||''} // 抓住照片時，你寫的那句話
 function hint(a,b){const h=$('#hint');if(!a&&b){a=b;b=''}if(!a){h.hidden=true;return}announce(a+(b?'。'+b:''));h.innerHTML=esc(a)+(b?`<small>${esc(b)}</small>`:'');h.hidden=false}
-const stationName=k=>userStops[k]?userStops[k].name:'第'+'一二三四五六七八九'[k]+'站';
+const stationName=k=>stopOf(k)?stopOf(k).name:k?'第'+'一二三四五六七八九'[k]+'站':'路上';
 let lastNav=null,titleT=0;
 const need=()=>Math.min(CONFIG.collect,1+CONFIG.stations[station].photos.length)+items.filter(i=>i.mine&&i.k===station).length; // 每放一張自己的照片，就多停一張
 
@@ -1403,7 +1429,7 @@ function nextStation(){
   if(!station)road.yaw=base.yaw;
   road.yawTo=base.yaw;road.advTo=station*STEP;
   const S=CONFIG.stations[station],[tx,snd]=lineOf(S.voice||'');mood(station);
-  lastNav=[0,`第 ${station+1} 站・${S.title||stationName(station)}`,[tx.replace(/\{站\}/g,stationName(station)),snd],Math.min(station,2)];
+  lastNav=[0,`第 ${station+1} 站・${S.title||stationName(station)}`,[fillIn(tx.replace(/\{站\}/g,stationName(station))),snd],Math.min(station,2)];
   nav(...lastNav);
   loadPhotos(station);loadPhotos(station+1);
   const land=W>H,sp=land?LAND:SPOTS;
@@ -1429,6 +1455,43 @@ function teach(){
   if(handOK&&camOK)hint(mirror?'對著鏡頭捏住照片，往前丟':'捏住照片，往前丟','也可以用手指：按住往前丟，點一下放大');
   else hint(...HOW.throw);
 }
+
+/* ═════════ 停靠站是在路上才出現的 ═════════
+   第一站（往目的地的路上）走完 → 突然想去別的地方，自己新增一個 → 變成第二站
+   第二站走完 → 不知道為什麼又被新增了一個 → 變成第三站
+   第三站走完 → 還要去原本的地方嗎 */
+const stopOf=k=>k?userStops[k-1]:null,fillIn=t=>t.replace(/\{目的地\}/g,dest.name);
+const routeNames=()=>{const a=['你的位置',...userStops.map(s=>s.name)];if(a[a.length-1]!==dest.name)a.push(dest.name);return a};
+function addStop(name){
+  const n=userStops.length,f={kind:'stop',name:'',pos:null,mk:null},o=origin,d=dest.pos;userStops.push(f);let p=null;
+  if(d){const t=[.36,.7][n]||.5,s=(n%2?-1:1)*.34;p=[o[0]+(d[0]-o[0])*t+(d[1]-o[1])*s,o[1]+(d[1]-o[1])*t-(d[0]-o[0])*s]} // 放在往目的地的路旁邊
+  setField(f,name,p);return f;
+}
+const cardBox=$('#stopCard'),leftStops=()=>CONFIG.stopSuggest.filter(n=>n!==dest.name&&!userStops.some(s=>s.name===n));
+function cardShow(tag,title,text,html){
+  const it=got[got.length-1];$('#stTag').textContent=tag;$('#stH').textContent=title;$('#stP').textContent=text||'';$('#stP').hidden=!text;$('#stImg').style.backgroundImage=it&&it.thumb?`url(${it.thumb})`:'';$('#stBody').innerHTML=html;
+  cardBox.hidden=false;beep(620,.1,.1);beep(930,.16,.1,.09);if(navigator.vibrate)navigator.vibrate(20);$('#stH').focus({preventScroll:true});
+}
+function cardHide(){cardBox.hidden=true;if(document.activeElement)document.activeElement.blur();if(keys)$('#arH').focus({preventScroll:true})}
+function goOn(){road.advTo=(station+1)*STEP;setTimeout(nextStation,350)}
+function wantStop(){ // 自己想到的
+  cardShow('＋ 新增停靠站',CONFIG.stopAsk,'',`<div id="stChips">${leftStops().slice(0,4).map(n=>`<button class="sm" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div><div id="stRow"><input id="stIn" name="stop" type="text" maxlength="12" autocomplete="off" enterkeyhint="done" aria-label="自己寫一個停靠站" placeholder="自己寫"><button class="sm" id="stAdd" disabled>加入</button></div><button id="stSkip">沒有，直接去${esc(short(dest.name))}</button>`);
+  const pick=n=>{n=n.trim();if(!n)return;addStop(n);cardHide();nav(90,'',`已新增停靠站：${n}。`,1);setTimeout(goOn,1700)};
+  $('#stChips').onclick=e=>{const b=e.target.closest('button');if(b)pick(b.dataset.n)};
+  const i=$('#stIn');i.oninput=()=>$('#stAdd').disabled=!i.value.trim();i.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)pick(i.value)};$('#stAdd').onclick=()=>pick(i.value);
+  $('#stSkip').onclick=()=>gotStop(); // 說不要，還是會被加一個
+}
+function gotStop(){ // 突然被新增的
+  const l=leftStops(),n=l.length?l[Math.floor(Math.random()*l.length)]:'路邊';addStop(n);say(`已新增停靠站：${n}。`,1);
+  cardShow('＋ 已新增停靠站',n,CONFIG.stopSudden,`<button class="go" id="stGo">${esc(CONFIG.goText)}</button>`);$('#stGo').onclick=()=>{cardHide();goOn()};
+}
+function changeDest(){ // 最後：還要去原本的地方嗎
+  const L=[...new Set(userStops.map(s=>s.name))].reverse();say(fillIn(CONFIG.destAgain),1);
+  cardShow('更改目的地',fillIn(CONFIG.destAgain),'',`<div id="stList">${L.map(n=>`<button class="sm" data-n="${esc(n)}">改成去${esc(n)}</button>`).join('')}<button class="sm" data-n="">還是去${esc(short(dest.name))}</button></div>`);
+  $('#stList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=userStops.find(s=>s.name===b.dataset.n);cardHide();
+    if(f){dest.was=dest.name;dest.wasPos=dest.pos;setField(dest,'',null);dest.name=f.name;dest.pos=f.pos;nav(0,'',`已更改目的地：${f.name}。`,2);setTimeout(finale,2300)}else finale()};
+}
+trap(cardBox);
 
 /* ═════════ 三站三種玩法 ═════════
    throw 按住往前丟　rub 把躁點擦掉，照片露出來　fall 照片跟著雨掉下來，接住它 */
@@ -1736,8 +1799,8 @@ function drawRoad(now,dt){
   rx.globalAlpha=1;
   // 目的地的牌子永遠在前面，走再久都一樣遠；觀眾填的停靠站，變成那一站的路牌
   const end=mode==='road';road.wide+=((end?1:0)-road.wide)*(1-Math.exp(-dt*3));
-  sign(road.adv+(end?13:8.5),end?1.3:.95,dest.name.slice(0,8),true,end?3.2:2.75,'?'.repeat(clamp(station+1,1,3))+' 公里');
-  for(let k=Math.min(station,CONFIG.stations.length-1);k>=0;k--){const d=k*STEP+4.3;sign(d,(k%2&&road.wide>.5?.95:-.6-road.wide*.35)-bend(d),stationName(k).slice(0,7),false,.48+road.wide*.35)}
+  sign(road.adv+(end?13:8.5),end?1.3:.95,dest.name.slice(0,8),true,end?3.2:2.75,dest.was?'0 公里':'?'.repeat(clamp(station+1,1,3))+' 公里');
+  for(let k=Math.min(station,CONFIG.stations.length-1);k>=1;k--){const d=k*STEP+4.3;sign(d,(k%2&&road.wide>.5?.95:-.6-road.wide*.35)-bend(d),stationName(k).slice(0,7),false,.48+road.wide*.35)}
 }
 
 /* ═════════ 灰色的世界：手指圈起來的地方變成藍色 ═════════ */
@@ -1771,7 +1834,7 @@ function gritty(s,w,h,con,noise,soft){
 }
 function backdrop(it,calm){const s=it.video||it.src;try{return gritty(s,Math.ceil(W/2.500),Math.ceil(H/2.500),calm?.7:1.35,calm?.1:.22,calm?64:44)}catch(e){return null}}
 /* ═════════ 結尾：照片散在桌上。拖開、拿起來、翻到背面看介紹。有開相機時也能用手捏住拖 ═════════ */
-const placeOf=it=>{const u=userStops[it.k];return'第'+'一二三四五六七八九'[it.k]+'站'+(u?'　'+u.name:'')};
+const placeOf=it=>{const u=stopOf(it.k)||(it.k?null:{name:'路上'});return'第'+'一二三四五六七八九'[it.k]+'站'+(u?'　'+u.name:'')};
 const titleOf=it=>it.name||(it.isVideo?'影片':'照片 '+it.j);
 // 桌面：觀眾最後停下來的那張照片放得很大、很模糊，壓成暗灰，再撒一層顆粒
 function dustTable(){
@@ -1803,7 +1866,7 @@ function pile(){
   if(wind)wind.gain.linearRampToValueAtTime(.06,audio.currentTime+1.5);
   const D=$('#pile'),box=$('#cards');D.hidden=false;$('#ar').inert=true;dustTable();driftIcons();
   // 壓在底下的紀錄
-  $('#log').innerHTML=`<h1 tabindex="-1">${['你的位置',...userStops.map(s=>s.name),dest.name].map(esc).join(' → ')}</h1><p>預計抵達：沒有預計</p>`+CONFIG.stations.map((S,k)=>`<h2><canvas width="16" height="16" data-w="${k%3}" aria-hidden="true"></canvas>${esc(placeOf({k}))}</h2><ul>`+
+  $('#log').innerHTML=`<h1 tabindex="-1">${routeNames().map(esc).join(' → ')}</h1><p>預計抵達：沒有預計</p>`+CONFIG.stations.map((S,k)=>`<h2><canvas width="16" height="16" data-w="${k%3}" aria-hidden="true"></canvas>${esc(placeOf({k}))}</h2><ul>`+
     items.filter(i=>i.k===k).sort((a,b)=>got.includes(b)-got.includes(a)).map(i=>`<li${got.includes(i)?' class="on"':''}><b>${got.includes(i)?i.at:'路過'}</b><span>${esc(titleOf(i))}${i.intro?'。'+esc(i.intro):''}</span></li>`).join('')+'</ul>').join('');
   $('#log').querySelectorAll('canvas').forEach(c=>stamp(c.getContext('2d'),['star','cloud','rain'][c.dataset.w],8,8,14,c.dataset.w==='0'));
   const lg=$('#log');lg.classList.remove('tight');if(lg.scrollHeight>lg.clientHeight+2)lg.classList.add('tight');
@@ -1968,7 +2031,7 @@ function compose(){
   // 下面的字
   const Y=h-foot+(film?22:40),TX=m-(film?0:4);x.textBaseline='middle';x.textAlign='left';if(fStyle===0){x.fillStyle=bg;x.fillRect(0,Y-6,w,h-Y+6)}
   x.fillStyle=fg;x.font='72px "Cubic 11"';x.fillText('沒有預計',TX,Y+44);x.font='24px "Cubic 11"';const d=new Date();
-  x.fillText(cutText(x,['你的位置',...userStops.map(s=>s.name),dest.name].join(' → '),w-m*2-150),TX,Y+104);x.fillText([d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('.'),TX,Y+138);
+  x.fillText(cutText(x,routeNames().join(' → '),w-m*2-150),TX,Y+104);x.fillText([d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('.'),TX,Y+138);
   sticker(x,fSeed%2?'patch':'kitty',w-m-60,Y+66,film?8:10,.08,false);
   return c;
 }
@@ -2108,7 +2171,10 @@ function colArm(s){const b=$('#reelGo');clearTimeout(colT);b.classList.remove('a
 /* ═════════ 說明短片：灰塵裡浮出引言 → 貼近打字 → 加停靠站 → 三站的照片並排，挖出來的圓形編號變成一句話 → 收成四格
    文字在最上面的 CONFIG.film ═════════ */
 let inT=0,inOn=false,inStop=false,inP=[],inW=0,inH=0,inLast=0,inN=-1,inU=1,inGrain=null;
-const SEG=[7.1,5.2,4.6,4.6,4.8,7.6],CH=SEG.map((_,i)=>SEG.slice(0,i).reduce((a,b)=>a+b,0)),F_PRO=6.900,F_HOLD=4.500,F_HAT=CH[1]+1.150, // 六段，每段幾秒；F_PRO 是開場白，F_HOLD 是「找不到路線」之後停下來的那幾秒
+const SEG=[4.300,5.2,4.6,4.6,7.500,7.6],CH=SEG.map((_,i)=>SEG.slice(0,i).reduce((a,b)=>a+b,0)),
+  // 停多久看字數：最後一個字浮出來之後，再留一點時間讀
+  F_READ=(S,gap,rest)=>{const L=S.split('\n');return .35+(L.length-1)*gap+[...L[L.length-1]].length*.055+.95+rest},F_TX=CONFIG.film||{open:'',lost:''},F_PAGES=[F_TX.lost,F_TX.ask].filter(Boolean).map(t=>[t,F_READ(t,.6,1.500)]),
+  F_PRO=F_READ(F_TX.open,.95,1)+1.400,F_HOLD=F_PAGES.reduce((a,p)=>a+p[1]+.75,0)+.7,F_HAT=CH[1]+1.150, // 六段，每段幾秒；F_PRO 是開場白，F_HOLD 是「找不到路線」之後停下來的那幾秒
   F_NAV=[0,F_PRO,F_PRO+CH[1],...[2,3,4,5].map(i=>F_PRO+F_HOLD+CH[i])],IN_END=F_PRO+F_HOLD+CH[5]+SEG[5],F_NS=F_NAV.map((a,i)=>(F_NAV[i+1]||IN_END)-a),F_NL=F_NAV.length-1,
   F_BG='#383c3f',F_LT='#f1f3f3';
 // 灰塵：一格一格的顆粒，level 越高越密
@@ -2152,8 +2218,8 @@ function mapBg(x,C,w,h){ // 灰階地圖
 // 地圖的搜尋框：打目的地 → 展開 → 一站一站加進去
 function panel(x,T,w,h){
   const S0=CONFIG.stopSuggest,names=[0,1,2].map(i=>S0[i]||stationName(i)),dst=CONFIG.destSuggest[0]||'畢業',t1=T-CH[1],bye=go(t1,2.300,.8);
-  const small=h<360,rh=small?32:46,bw=Math.min(w-32,440),X=(w-bw)/2,op=go(T,1.700,.65),ins=[0,1,2].map(i=>go(T,2.700+i*1.050,.5)),rows=op+ins.reduce((a,b)=>a+b,0),bt=small?40:52,pad=small?6:12,res=go(t1,.05,.5);
-  const H0=rh+pad*2,H1=H0+rh*rows+(rh+bt+pad*.6)*op,Y=mix(h*.42-H0/2,(h-(H0+rh*4+rh+bt+pad*.6))/2,op),off=bye*(h*.9),dots=[];
+  const small=h<360,rh=small?32:46,bw=Math.min(w-32,440),X=(w-bw)/2,op=go(T,1.700,.65),ins=[0,0,0],rows=op+ins.reduce((a,b)=>a+b,0),bt=small?40:52,pad=small?6:12,res=go(t1,.05,.5);
+  const H0=rh+pad*2,H1=H0+rh*rows+(rh*res+bt+pad*.6)*op,Y=mix(h*.42-H0/2,(h-(H0+rh*2+bt+pad*.6))/2,op),off=bye*(h*.9),dots=[];
   x.save();x.translate(0,off);x.globalAlpha=1;x.fillStyle='#111';x.fillRect(X-2,Y-2,bw+4,H1+4);x.fillStyle='#fff';x.fillRect(X,Y,bw,H1);x.beginPath();x.rect(X,Y,bw,H1);x.clip();
   const ty=(s,a,cx,cy,ph)=>{const L=[...s],n=clamp(Math.floor((T-a)/.16)+1,0,L.length);F12(x,2);x.textAlign='left';x.textBaseline='middle';let q=cx;if(T<a&&ph){x.fillStyle='#8a8f92';x.fillText(ph,cx,cy)}else for(let i=0;i<n;i++){const m=x.measureText(L[i]).width,f=1-clamp((T-a-i*.16)/.5,0,1);if(f>0){x.fillStyle=CONFIG.blue;x.globalAlpha=f;x.fillRect(q-1,cy-15,m+2,30);x.globalAlpha=1}x.fillStyle='#111';x.fillText(L[i],q,cy);q+=m}
     if(T>a-.5&&T<a+L.length*.16+.35&&(T*2|0)%2===0||T>a&&T<a+L.length*.16){x.fillStyle='#111';x.fillRect(q+2,cy-13,2.500,26)}};
@@ -2166,11 +2232,11 @@ function panel(x,T,w,h){
   if(op<1){x.globalAlpha=1-op;x.strokeStyle='#111';x.lineWidth=3;x.beginPath();x.arc(ix-3,yd-3,8,0,7);x.moveTo(ix+3,yd+3);x.lineTo(ix+10,yd+10);x.stroke()}x.globalAlpha=op;x.fillStyle='#111';x.fillRect(ix-6,yd-6,12,12);x.globalAlpha=1;
   if(op>.02){x.fillStyle='#e3e6e7';x.fillRect(tx0,yd-rh/2,bw-74,1)}ty(dst,.75,tx0,yd,CONFIG.askDest);
   const ya=yd+rh*.98,yb=Y+H1-pad-bt;
-  if(op>0){const ap=clamp((op-.6)/.4,0,1);x.globalAlpha=ap*(1-res);const hit=[0,1,2].some(i=>T>2.620+i*1.050&&T<2.800+i*1.050);if(hit){x.fillStyle=CONFIG.blue;x.fillRect(X+14,ya-rh*.42,bw-28,rh*.84)}x.strokeStyle='#111';x.lineWidth=2;x.strokeRect(ix-8,ya-8,16,16);x.fillStyle='#111';x.fillRect(ix-5,ya-1,10,2);x.fillRect(ix-1,ya-5,2,10);F12(x,2);x.fillText('新增停靠站',tx0,ya);
+  if(op>0){const ap=clamp((op-.6)/.4,0,1);x.globalAlpha=ap*(1-res);
     x.globalAlpha=res;x.fillStyle='#fff';x.fillRect(X+4,ya-rh*.45,bw-8,rh*.9);x.fillStyle='#111';F12(x,2);x.fillText('找不到路線',X+16,ya);F12(x,1.5);x.fillStyle='#5b6063';x.textAlign='right';x.fillText('沒有預計',X+bw-16,ya+2);x.globalAlpha=ap;
-    const p1=T>6.450&&T<6.650,p2=t1>2.050&&t1<2.280,d=p1||p2?3:0;x.fillStyle='#111';x.fillRect(X+12,yb+d-2,bw-24,bt+4-d);x.fillStyle=d?'#fff':CONFIG.blue;x.fillRect(X+14,yb+d,bw-28,bt-d);F12(x,2);x.textAlign='center';x.fillStyle='#111';x.globalAlpha=ap*(1-res);x.fillText('搜尋路線',w/2,yb+d+bt/2);x.globalAlpha=res;x.fillText(CONFIG.goText,w/2,yb+d+bt/2)}
+    const p1=T>3.550&&T<3.750,p2=t1>2.050&&t1<2.280,d=p1||p2?3:0;x.fillStyle='#111';x.fillRect(X+12,yb+d-2,bw-24,bt+4-d);x.fillStyle=d?'#fff':CONFIG.blue;x.fillRect(X+14,yb+d,bw-28,bt-d);F12(x,2);x.textAlign='center';x.fillStyle='#111';x.globalAlpha=ap*(1-res);x.fillText('搜尋路線',w/2,yb+d+bt/2);x.globalAlpha=res;x.fillText(CONFIG.goText,w/2,yb+d+bt/2)}
   x.restore();
-  const m=go(T,2.050,.6),m2=go(T,5.700,.6),m3=go(t1,.1,.4)*(1-go(t1,1.200,.7)),hx=mix(mix(X+bw+60,X+bw*.62,m),X+bw*.7,m2)+m3*30,hy=mix(mix(h+30,ya+6,m),yb+bt*.62,m2)+m3*26;if(T>2.050&&bye<.4)puck(x,hx,hy,(T>2.620&&T<4.950&&[0,1,2].some(i=>T>2.620+i*1.050&&T<2.780+i*1.050))||(T>6.450&&T<6.650)||(t1>2.050&&t1<2.300));
+  const m=go(T,2.400,.8),m3=go(t1,.1,.4)*(1-go(t1,1.200,.7)),hx=mix(X+bw+60,X+bw*.7,m)+m3*30,hy=mix(h+30,yb+bt*.62,m)+m3*26;if(T>2.050&&bye<.4)puck(x,hx,hy,(T>3.550&&T<3.750)||(t1>2.050&&t1<2.300));
   return dots;
 }
 // 每一站的天氣：星星、雲、雨，只在那一站的照片上
@@ -2202,7 +2268,9 @@ function film(x,T,w,h,U){
     const n=clamp(Math.floor(Math.min(w/7.500,h*.17)/12),3,8),f=n*12,q=out(tt,.1,.7)*(1-bye),bx=(X,Y,ww)=>{x.fillStyle='#fff';x.fillRect(X-f*.22,Y-f*.68,ww+f*.44,f*1.360);x.strokeStyle='#111';x.lineWidth=1.500;x.strokeRect(X-f*.22,Y-f*.68,ww+f*.44,f*1.360)};F12(x,n);const lw=x.measureText('沒有').width,xa=w/2-lw*1.050,xb=w/2-lw*.25;x.globalAlpha=q;bx(xa,h/2-f*.7,lw);lines(x,'沒有',xa,h/2-f*.7,n,tt-.15);bx(xb,h/2+f*.72,lw);lines(x,'預計',xb,h/2+f*.72,n,tt-.4);
     const sx=xb+lw+f*.22,sy=h/2+f*.04;x.fillStyle='#111';x.fillRect(sx,sy-1,f*1.360+2,f*1.360+2);x.fillStyle=CONFIG.blue;x.fillRect(sx+1.500,sy+.500,f*1.360-1.500,f*1.360-1);F12(x,n);x.fillStyle='#111';x.textAlign='center';x.textBaseline='middle';x.fillText('→',sx+f*.7,sy+f*.68);x.globalAlpha=1;F12(x,2);fxDust(x,'預計抵達時間：',land?xa-f*.22:20,h/2-f*1.380-20,2,tt-.5,CH[2]-CH[1]-3.300)}
   // 路其實還在展開
-  {const t=T-CH[2],L=F.road.split('\n'),n=clamp(Math.floor(Math.min(w/(land?26:15),(h-top)/6)/12),2,4),y0=top+(h-top)*.46-(L.length-1)*n*9;L.forEach((l,i)=>fxDust(x,l,cw*1.500+(land?i*n*18-cw*.2:i*n*12-cw*.28),y0+i*n*18,n,t-.55-i*.35,3.500-i*.35))}
+  if(F.road){const t=T-CH[2],L=F.road.split('\n'),n=Math.max(1,Math.min(clamp(Math.floor(Math.min(w/(land?26:15),(h-top)/6)/12),2,4),Math.floor((w*(land?.54:.56)-20)/(Math.max(...L.map(l=>[...l].length))*12+18*L.length-18)*2)/2)),y0=top+(h-top)*.46-(L.length-1)*n*9;L.forEach((l,i)=>fxDust(x,l,cw*1.500+(land?i*n*18-cw*.2:i*n*12-cw*.28),y0+i*n*18,n,t-.55-i*.35,3.500-i*.35))}
+  // 下一欄還空著的時候，突然冒出「新增停靠站」
+  for(let k=1;k<3;k++){const t=T-CH[k+2],q=out(t,-1.700,.5)*(1-go(t,.1,.4));if(q<=0)continue;const nm=CONFIG.stopSuggest[k-1]||'海邊',W0=Math.min(cw-14,200),H0=small?74:96,X=(k+.5)*cw-W0/2,Y=top+(h-top)*.42-H0/2+(1-q)*24;x.globalAlpha=q;x.fillStyle='#111';x.fillRect(X-2,Y-2,W0+4,H0+4);x.fillStyle='#fff';x.fillRect(X,Y,W0,H0);x.fillStyle=CONFIG.blue;x.fillRect(X,Y,W0,small?28:34);F12(x,1.3333);x.textAlign='center';x.textBaseline='middle';x.fillStyle='#111';x.fillText(W0>130?'＋ 新增停靠站':'新增停靠站',X+W0/2,Y+(small?14:17));F12(x,2);x.fillText(nm,X+W0/2,Y+(small?51:65));x.globalAlpha=1}
   // 四格的位置
   const cellW=land?Math.min((w-120)/4.350,h*.36*1.330):Math.min(w*.4,h*.128*1.330),cellH=cellW/1.330,gap=8,SX=land?w/2-(cellW*4+gap*3)/2:w/2-cellW/2,SY=land?h*(small?.34:.33):h*.29,cell=i=>land?[SX+i*(cellW+gap),SY,cellW,cellH]:[SX,SY+i*(cellH+gap),cellW,cellH];
   const fr=go(bt,4.400,.5);if(fr>0){const f=14*fr,W1=(land?cellW*4+gap*3:cellW)+f*2,H1=(land?cellH:cellH*4+gap*3)+f*2;x.fillStyle='#111';x.fillRect(SX-f-2,SY-f-2,W1+4,H1+4);x.fillStyle=CONFIG.blue;x.fillRect(SX-f,SY-f,W1,H1)}
@@ -2224,6 +2292,9 @@ function film(x,T,w,h,U){
     if(lift<.5&&shutH<.98){x.fillStyle=F_BG;x.beginPath();x.arc(hx,hy,rr*(1-shutH),0,7);x.fill();x.strokeStyle=F_LT;x.lineWidth=1.500;x.stroke()}
     x.save();x.beginPath();x.arc(X,Y,rr,0,7);x.clip();x.translate(X-hx,Y-hy);pic(x,pi(k),c[0],c[1],c[2]+.5,c[3],1.050);x.restore();x.strokeStyle=F_LT;x.lineWidth=2;x.beginPath();x.arc(X,Y,rr,0,7);x.stroke();
     const wt=t-(1.900+j*.5),n=land?(h>420?2.500:2):w<360?1.500:2,ly=Y-rr-(land?15:17);if(q>.4){x.textAlign='center';x.textBaseline='middle';if(wt<0){F12(x,1.3333);x.fillStyle=F_LT;x.globalAlpha=(1-lift)*clamp((q-.4)*3,0,1);x.fillText(`(${i+1})`,X-rr*.8,Y-rr*.95)}else{x.globalAlpha=1-lift;const s=F.lines[k][j];F12(x,n);const W0=x.measureText(s).width,g=1-clamp(wt/.9,0,1);x.fillStyle=F_BG;x.globalAlpha=(1-lift)*.78;x.fillRect(X-W0/2-4,ly-n*7,W0+8,n*14);x.globalAlpha=1-lift;if(g>0){x.fillStyle=CONFIG.blue;x.globalAlpha=(1-lift)*g*.55;x.fillRect(X-W0/2-4,ly-n*7,(W0+8)*out(wt,0,.35),n*14);x.globalAlpha=1-lift}fxDust(x,s,X,ly,n,wt,1e9,'center')}}x.globalAlpha=1}
+  // 走到最後，更改了目的地
+  {const t=T-CH[4],q=go(t,4.700,.5)*(1-go(t,6.950,.5));if(q>0){x.fillStyle=`rgb(24 27 29/${.6*q})`;x.fillRect(0,0,w,h);const W0=Math.min(w-48,420),H0=small?112:140,X=(w-W0)/2,Y=(h-H0)/2+(1-q)*40,a=CONFIG.destSuggest[0]||'畢業',b=CONFIG.stopSuggest[0]||'海邊',y=Y+(small?72:90);x.globalAlpha=q;x.fillStyle='#111';x.fillRect(X-2,Y-2,W0+4,H0+4);x.fillStyle='#fff';x.fillRect(X,Y,W0,H0);x.fillStyle=CONFIG.blue;x.fillRect(X,Y,W0,small?32:40);F12(x,2);x.textAlign='left';x.textBaseline='middle';x.fillStyle='#111';x.fillText('更改目的地',X+18,Y+(small?16:20));
+    F12(x,3);const aw=x.measureText(a).width,s=go(t,5.300,.5);x.fillStyle=s>.5?'#767676':'#111';x.fillText(a,X+20,y);x.fillStyle='#111';x.fillRect(X+14,y-1.500,(aw+12)*s,3);if(t>5.700){F12(x,2);x.fillText('→',X+aw+40,y);fxDust(x,b,X+aw+78,y,3,t-5.750,1e9,'left','#111')}x.globalAlpha=1}}
   // 最後一格留給觀眾
   if(bt>0){const c=cell(3),q=go(bt,.45,.85),b=box4([c[0]+(land?w*.4:0),c[1]+(land?0:h*.4),c[2],c[3]],c,q),hit=bt>2.150&&bt<2.350,on=bt>2.300,gone=1-go(bt,3.100,.45);
     if(on)pic(x,7,...b);else{x.fillStyle='#fff';x.fillRect(...b);const p=pix('snap'),k=Math.max(2,Math.round(cellH/34));x.imageSmoothingEnabled=false;x.drawImage(p,Math.round(b[0]+b[2]/2-p.width*k/2),Math.round(b[1]+b[3]/2-p.height*k/2),p.width*k,p.height*k)}x.strokeStyle='#111';x.lineWidth=1.500;x.strokeRect(...b);
@@ -2237,25 +2308,26 @@ function film(x,T,w,h,U){
 // 開場白和停下來的那幾秒：畫面被灰塵蓋住，只剩字和一個還在繞的點
 const fxLoop=(u,cx,cy,a,b)=>[cx+a*Math.sin(u*1.100+.4)+a*.28*Math.sin(u*2.700),cy+b*Math.sin(u*1.900)+b*.3*Math.cos(u*3.100)];
 function fxWander(x,u,span,cx,cy,a,b,al){x.fillStyle=F_LT;for(let i=0;i<span;i++){const v=u-i*.085;if(v<0)break;const p=fxLoop(v,cx,cy,a,b);x.globalAlpha=al*.7*(1-i/span);x.fillRect(p[0]-1.500|0,p[1]-1.500|0,3,3)}x.globalAlpha=al;puck(x,...fxLoop(u,cx,cy,a,b),false,8);x.globalAlpha=1}
-function fxWords(x,S,t,end,w,h,U,gap){
-  const land=w>h*1.150,L=S.split('\n'),mx=Math.max(...L.map(l=>[...l].length)),n=clamp(Math.floor(Math.min(w*(land?.6:.88)/(mx+.5),h/(land?8:10))/12),1,4),lh=n*12*1.620,X=land?w*.1:Math.max(20,(w-mx*n*12)/2),y0=(land?h*.5:h*.43)-(L.length-1)*lh/2,al=clamp(t*1.500,0,1)*(1-clamp((t-end)/.6,0,1));
-  fxWander(x,t+2,46,land?w*.8:w*.6,land?h*.5:h*.8,land?w*.1:w*.24,land?h*.24:h*.09,al);
+function fxWords(x,S,t,end,w,h,gap){
+  const land=w>h*1.150,room=land?w*.6:w-44,most=Math.floor(room/18),L=S.split('\n').flatMap(l=>{const c=[...l],p=Math.ceil(c.length/most);if(p<2)return[l];const m=Math.ceil(c.length/p),o=[];for(let i=0;i<c.length;i+=m)o.push(c.slice(i,i+m).join(''));return o}), // 太長的一行才會折
+    mx=Math.max(...L.map(l=>[...l].length)),n0=Math.min(room/mx,h/(land?8:10))/12,n=n0<2?Math.max(1,Math.floor(n0*2)/2):Math.min(4,Math.floor(n0)),lh=n*12*1.620,X=land?w*.1:Math.max(20,(w-mx*n*12)/2),y0=(land?h*.5:h*.43)-(L.length-1)*lh/2;
   L.forEach((l,i)=>fxDust(x,l,X,y0+i*lh,n,t-.35-i*gap,end-.35-i*gap+i*.08))}
+const fxDot=(x,t,w,h,al)=>{const land=w>h*1.150;fxWander(x,t+2,46,land?w*.8:w*.6,land?h*.5:h*.8,land?w*.1:w*.24,land?h*.24:h*.09,clamp(al,0,1))};
 function fxScene(x,U,w,h){
   const v=U-F_PRO,T=v<F_HAT?v:v<F_HAT+F_HOLD?F_HAT:v-F_HOLD,F=CONFIG.film,cover=k=>{if(k<=0)return;x.fillStyle=k>=1?F_BG:fxTile(4,k);x.fillRect(0,0,w,h)};
   if(v>-1)film(x,Math.max(0,T),w,h,U);
   const pro=v<0?1-go(v,-1,1):0,hu=v-F_HAT,mid=hu>0&&hu<F_HOLD?go(hu,.05,.75)*(1-go(hu,F_HOLD-.8,.75)):0;
-  if(pro>0){cover(pro);if(pro>=1){fxGray(x,U,w,h);fxWind(x,U,w,h,1)}fxWords(x,F.open,U,F_PRO-1.500,w,h,U,.95)}
-  if(mid>0){cover(mid);if(mid>=1){fxGray(x,U,w,h);fxWind(x,U,w,h,1)}fxWords(x,F.lost,hu-.35,F_HOLD-1.500,w,h,U,.6)}
+  if(pro>0){cover(pro);if(pro>=1){fxGray(x,U,w,h);fxWind(x,U,w,h,1)}fxDot(x,U,w,h,Math.min(U*1.500,1-(U-F_PRO+1.500)/.6));fxWords(x,F.open,U,F_PRO-1.500,w,h,.95)}
+  if(mid>0){cover(mid);if(mid>=1){fxGray(x,U,w,h);fxWind(x,U,w,h,1)}fxDot(x,hu,w,h,Math.min((hu-.35)*1.500,(F_HOLD-.9-hu)/.6));let a=.35;for(const[t,d]of F_PAGES){if(hu>a&&hu<a+d+1.600)fxWords(x,t,hu-a,d,w,h,.6);a+=d+.75}}
 }
 function inFit(){const c=$('#inArt'),d=Math.min(2,devicePixelRatio||1);inW=c.clientWidth;inH=c.clientHeight;inU=Math.min(inW,inH);c.width=Math.round(inW*d);c.height=Math.round(inH*d);
   const g=document.createElement('canvas');g.width=g.height=256;const x=g.getContext('2d');for(let i=0;i<2600;i++){x.fillStyle=i%2?'rgb(8 9 10/.34)':i%14?'rgb(255 255 255/.085)':'rgb(255 255 255/.3)';x.fillRect((Math.random()*128|0)*2,(Math.random()*128|0)*2,2,2)}inGrain=c.getContext('2d').createPattern(g,'repeat')}
 function inDraw(){const c=$('#inArt'),x=c.getContext('2d'),k=c.width/Math.max(1,inW);x.setTransform(k,0,0,k,0,0);x.globalAlpha=1;x.save();fxScene(x,inT,inW,inH);x.restore()}
-const inTell=()=>{const F=CONFIG.film,s=k=>[`第 ${k+1} 站`,(F.lines[k]||[]).slice(0,2).join('')+'。'+(F.lines[k]||[]).slice(2).join('：')];return[['沒有預計',F.open.replace(/\n/g,'')],['輸入目的地','輸入想去的地方，再新增停靠站。會用到相機和聲音。'],['找不到路線',F.lost.replace(/\n/g,'')+'預計抵達時間：沒有預計。按「仍要出發」。'],s(0),s(1),s(2),['拍我的照片',(F.mine+F.strip+F.note).replace(/\n/g,'')]]};
+const inTell=()=>{const F=CONFIG.film,s=k=>[`第 ${k+1} 站`,(F.lines[k]||[]).slice(0,2).join('')+'。'+(F.lines[k]||[]).slice(2).join('：')];return[['沒有預計',F.open.replace(/\n/g,'')],['輸入目的地','輸入想去的地方，按下搜尋路線。會用到相機和聲音。'],['找不到路線',(F.lost+(F.ask?'。'+F.ask+'？':'')).replace(/\n/g,'')+'預計抵達時間：沒有預計。按「仍要出發」。'],s(0),['新增停靠站',s(1).join('。')],['新增停靠站',s(2).join('。')+'。走到最後，可以更改目的地。'],['拍我的照片',(F.mine+F.strip+F.note).replace(/\n/g,'')]]};
 function inMark(quiet){ // 走到第幾段
   let n=0;while(n<F_NL&&inT>=F_NAV[n+1])n++;if(n!==inN){inN=n;const[a,b]=inTell()[n];$('#inTx').innerHTML=`<h1 id="inH" tabindex="-1">${esc(a)}</h1><p>${esc(b)}</p>`;$('#inDots').innerHTML=F_NAV.map((_,i)=>`<i class="${i<n?'done':i===n?'on':''}"></i>`).join('');$('#inNext').textContent=n===F_NL?'開始':'下一步';if(quiet)announce(a+'。'+b);else $('#inH').focus({preventScroll:true})}
   const e=$('#inDots').children[n];if(e)e.style.setProperty('--p',RM()?1:clamp((inT-F_NAV[n])/F_NS[n],0,1))}
-const IN_STILL=[F_PRO-1.700,F_PRO+6.300,F_PRO+F_HAT+2.900,F_PRO+F_HOLD+CH[2]+3.500,F_PRO+F_HOLD+CH[3]+4.100,F_PRO+F_HOLD+CH[4]+3.500,IN_END];
+const IN_STILL=[F_PRO-1.700,F_PRO+3.200,F_PRO+F_HAT+.35+(F_PAGES[0]||[0,0])[1]-.1,F_PRO+F_HOLD+CH[2]+3.500,F_PRO+F_HOLD+CH[3]+4.100,F_PRO+F_HOLD+CH[4]+3.500,IN_END];
 function inLoop(now){if(!inOn)return;requestAnimationFrame(inLoop);const dt=Math.min(.05,(now-inLast)/1000);inLast=now;if(inStop)return;inT=inT>=IN_END?inT+dt:Math.min(IN_END,inT+dt);inMark(true);inDraw()}
 const inHold=on=>{inStop=on;const b=$('#inPause');b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'繼續播放':'暫停')};
 function inGo(n){if(n>F_NL)return inClose();n=Math.max(0,n);inHold(false);inT=RM()?IN_STILL[n]:F_NAV[n];if(!RM()&&n===F_NL)inT+=.01;inMark();inDraw()}
@@ -2372,18 +2444,18 @@ function land(it,now){
 function leave(){
   if(mode!=='play')return;if(adding||inStation<need())return;mode='pass';hint('');addSync();
   items.filter(i=>i.state==='float'||i.state==='in').forEach(i=>{missed++;i.state='away';i.el.removeAttribute('tabindex');i.grabbed=false;i.tf=performance.now();i.vy=wrap(i.yaw-base.yaw)<0?-.9:.9});
-  if(station>=CONFIG.stations.length-1){finale();return}
+  if(station>=CONFIG.stations.length-1){setTimeout(changeDest,900);return}
   const[a,b,v]=CONFIG.doubts[station%CONFIG.doubts.length],d=$('#doubt'),g=$('#again2');
   nav(180,a,v||a+'。'+b,station+1>1?2:1);
   clearTimeout(titleT);$('#etaT').textContent='計算中…';announce(b);d.innerHTML=`<b>${esc(b)}</b>`;d.hidden=false;
-  setTimeout(()=>{d.hidden=true;$('#etaT').textContent='沒有預計';g.textContent=CONFIG.goText;g.hidden=false;if(keys)g.focus()},1750);
+  setTimeout(()=>{d.hidden=true;$('#etaT').textContent='沒有預計';station?gotStop():wantStop()},1750);
   g.onclick=()=>{g.hidden=true;if(keys)$('#arH').focus({preventScroll:true});beep(520,.1);beep(780,.16,.12,.09);road.advTo=(station+1)*STEP;setTimeout(nextStation,350)};
 }
 
 /* ═════════ 結尾：回頭看見整條路 → 回到地圖 ═════════ */
 function finale(){
   mode='road';road.t=performance.now();road.advTo=-.9;road.yawTo=aim(W/2,H/2).yaw;
-  nav(0,'路還在往前',CONFIG.endVoice,2);
+  nav(0,'路還在往前',dest.was?fillIn(CONFIG.arriveVoice):CONFIG.endVoice,2);
   setTimeout(pile,3000);
 }
 function curve(p,m=10){ // 把點連成平滑的曲線
@@ -2408,10 +2480,11 @@ async function showMap(){
     const D=dest.pos,dy=D[0]-origin[0],dx=D[1]-origin[1],L0=Math.hypot(dx,dy)||.02;
     const at=(t,s)=>[origin[0]+dy*t+dx*s,origin[1]+dx*t-dy*s];
     pts=got.map((it,i)=>{
-      const u=userStops[it.k],n=i/Math.max(1,got.length-1);
+      const u=stopOf(it.k),n=i/Math.max(1,got.length-1);
       return u?near(u.pos,L0*.04,L0*.13):at(.08+n*.62+rnd(-.05,.05),(i%2?1:-1)*rnd(.18,.36));
     });
-    map.fitBounds([origin,D,...pts],{paddingTopLeft:[48,90],paddingBottomRight:[48,Math.min(530,H*.66)],maxZoom:15.4,animate:false});
+    if(dest.wasPos)tries.push(L.marker(dest.wasPos,{icon:icon(`<div class="pin s"></div><span class="old">${esc(dest.was)}</span>`),interactive:false,keyboard:false}).addTo(map),L.polyline([origin,dest.wasPos],{color:'#8d9396',weight:2,dashArray:'2 8',interactive:false}).addTo(map));
+    map.fitBounds([origin,D,...pts,...(dest.wasPos?[dest.wasPos]:[])],{paddingTopLeft:[48,90],paddingBottomRight:[48,Math.min(530,H*.66)],maxZoom:15.4,animate:false});
     // 把太靠近的照片推開，才不會疊在一起
     const px=pts.map(p=>map.latLngToContainerPoint(p)),fix=[map.latLngToContainerPoint(origin),map.latLngToContainerPoint(D)];
     for(let n=0;n<80;n++)px.forEach((a,i)=>[...px,...fix].forEach((b,j)=>{
@@ -2421,12 +2494,12 @@ async function showMap(){
     }));
     px.forEach((q,i)=>{const g=map.containerPointToLatLng(q);pts[i]=[g.lat,g.lng]});
     const l=pts[pts.length-1]||origin;
-    go=curve([origin,...pts],8);tail=curve([pts[pts.length-2]||origin,l,[l[0]+(D[0]-l[0])*.35+dx*.1,l[1]+(D[1]-l[1])*.35-dy*.1],[l[0]+(D[0]-l[0])*.72,l[1]+(D[1]-l[1])*.72]],8).slice(8);
+    go=curve([origin,...pts,...(dest.was?[D]:[])],8);tail=dest.was?[]:curve([pts[pts.length-2]||origin,l,[l[0]+(D[0]-l[0])*.35+dx*.1,l[1]+(D[1]-l[1])*.35-dy*.1],[l[0]+(D[0]-l[0])*.72,l[1]+(D[1]-l[1])*.72]],8).slice(8);
   }
   const S=$('#sheet');S.className='panel end';
   S.innerHTML=`<div class="ticket"><div class="top"><h2 tabindex="-1">${esc(CONFIG.endLine)}</h2><canvas id="wx" role="img" width="58" height="16" aria-label="一路上的天氣：星星、雲、下雨"></canvas></div>
     <div class="film" aria-hidden="true">${got.map(i=>`<span style="background-image:url(${i.thumb})"></span>`).join('')}</div>
-    <div class="leg"><small>尚未抵達</small><small>預計抵達時間</small><b>${esc(dest.name)}</b><b>沒有預計</b></div>
+    <div class="leg">${dest.was?`<small>原本要去</small><small>已抵達</small><b class="old">${esc(dest.was)}</b><b>${esc(dest.name)}</b>`:`<small>尚未抵達</small><small>預計抵達時間</small><b>${esc(dest.name)}</b><b>沒有預計</b>`}</div>
     <p class="count">停靠 ${got.length} 個地方，路過 ${missed} 個。</p>
     </div>
     <div id="endBtns"><button class="sm2" id="four2">四格照片</button><button class="go" id="again">${esc(CONFIG.againText)}</button></div>`;
