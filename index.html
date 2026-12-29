@@ -19,6 +19,14 @@ const CONFIG={
   // 地圖一開始的位置 [緯度, 經度]，可換成展場的位置
   center:[23.6925,120.5355],
 
+  // 開頭的說明頁：[標題, 說明, 小字]。整段改成 intro:[] 就不會出現
+  intro:[
+    ['沒有預計','輸入想去的地方，地圖會找不到路線，\n也不知道什麼時候會到。\n不過還是可以出發。','會用到相機和聲音。'],
+    ['1　輸入目的地','也可以加幾個中途想停的地方。\n找不到路線的時候，按「仍要出發」。',''],
+    ['2　打開相機，經過三站','路上會冒出照片，每一站玩法不同：\n丟出去、擦出來、接住。\n點一下可以放大看。',''],
+    ['3　放進自己的照片','每一站都可以拍照，或從相簿選。\n走完之後，挑四張做成四格照片。','可以存到自己的裝置，不會上傳。'],
+  ],
+
   // 第一題：目的地
   askDest:'你想去哪裡？',
   destSuggest:['畢業','還沒想好'],
@@ -67,6 +75,7 @@ const CONFIG={
   photoFull:'fit',    // 點照片放大：'fit' 整張都看得到，旁邊是同一張照片的灰階；'fill' 直接裁切填滿
 
   goText:'仍要出發',   // 主按鈕的字
+  saveAll:false,      // 放大照片時的「存下來」：false 只能存觀眾自己的，true 連你的照片也可以存
   mineMax:5,          // 觀眾每一站最多可以放幾張自己的照片
   againText:'重新出發', // 結尾按鈕的字
   collect:2,          // 每一站丟出幾張就往下走
@@ -558,6 +567,43 @@ html,body{background:var(--w)}
 @media (max-height:480px){#note{height:58px;margin-bottom:var(--s2)}#noteCard .go{height:48px;line-height:45px}}
 /* 小圖飄在照片前面，純裝飾；下面剛好是文字時先淡掉 */
 #drift{z-index:0}#drift i{transition:opacity .35s}#drift i.off{opacity:0}
+
+/* ───── 說明頁 ───── */
+#intro{position:fixed;z-index:30;inset:0;background:#e4e6e7;color:var(--k);display:grid;grid-template-rows:1fr auto;overflow:hidden;touch-action:none;transition:opacity .35s}
+#intro.out{opacity:0;pointer-events:none}#intro[hidden],#four[hidden]{display:none}
+#inDust{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+#inBox{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s5);min-height:0;padding:calc(24px + var(--top)) 24px 8px}
+#inArt{flex:none;image-rendering:pixelated;background:var(--w);box-shadow:0 0 0 1.5px var(--k)}
+#inTx{width:100%;max-width:360px;min-height:9em}
+#inTx h1{font-size:var(--t-l);line-height:1.4}#inTx.first h1{font-size:var(--t-xl)}
+#inTx p{margin-top:var(--s2);font-size:var(--t-m);line-height:1.65;white-space:pre-line}
+#inTx small{display:block;margin-top:var(--s3);font-size:var(--t-s);color:#4d5255}
+#inBar{position:relative;display:flex;align-items:center;justify-content:space-between;gap:var(--s3);padding:12px 24px calc(20px + var(--bot))}
+#inSkip{height:48px;padding:0 var(--s2);margin-left:calc(var(--s2)*-1);background:none;border:0;font-size:var(--t-m);color:var(--k);white-space:nowrap}
+#inDots{display:flex;gap:10px}#inDots i{width:10px;height:10px;border:var(--bd);background:var(--w)}#inDots i.on{background:var(--blue)}
+#inNext{white-space:nowrap;width:auto;min-width:132px;padding:0 var(--s4)}
+#helpBtn{position:absolute;z-index:9;right:16px;top:calc(16px + var(--top));height:48px;padding:0 var(--s4);background:var(--w);border:var(--bd);font-size:var(--t-m)}
+#form[hidden]~#helpBtn{display:none}
+@media (orientation:landscape){#inBox{flex-direction:row;gap:clamp(24px,5vw,72px)}#inTx{min-height:0;max-width:420px}#inBar{padding:8px 40px calc(20px + var(--bot))}}
+@media (max-width:374px){#inNext{min-width:96px;padding:0 var(--s2);font-size:var(--t-m)}#inDots{gap:6px}#inBox{gap:var(--s4)}}
+/* ───── 四格照片 ───── */
+#fourBtn{flex:none;height:60px;padding:0 var(--s4);background:var(--w);border:var(--bd);font-size:var(--t-m)}
+@media (orientation:portrait){#fourBtn{position:absolute;right:24px;bottom:calc(100% + 12px);height:48px}}
+#endBtns{display:flex}#endBtns>*{flex:1;width:auto}#endBtns .sm2{height:60px;background:var(--w);border:var(--bd);border-right:0;font-size:var(--t-m)}
+#four{position:fixed;z-index:45;inset:0;background:#e4e6e7;color:var(--k);display:flex;flex-direction:column;gap:12px;padding:calc(16px + var(--top)) 24px calc(16px + var(--bot))}
+#fourPv{flex:1;min-height:0;display:grid;place-items:center}
+#fourPv>*{display:block;max-width:100%;max-height:100%;min-height:0;box-shadow:0 0 0 1.5px var(--k);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+#fourSide{flex:none;display:flex;flex-direction:column;gap:10px;min-width:0}
+#four h2{font-size:var(--t-l);line-height:1.3}#fourMsg{font-size:var(--t-s);line-height:1.5;min-height:1.5em}
+#fourTray{display:flex;gap:10px;overflow-x:auto;padding:4px;touch-action:pan-x;scrollbar-width:thin}
+#fourTray button{position:relative;flex:none;width:64px;height:64px;padding:0;border:var(--bd);background:var(--mist) center/cover}
+#fourTray b{position:absolute;right:-5px;top:-5px;width:24px;height:24px;border:var(--bd);background:var(--blue);font-size:var(--t-s);line-height:20px;text-align:center}
+#fourTray button[aria-pressed=true]{box-shadow:0 0 0 3px var(--blue),0 0 0 4.5px var(--k)}
+#fourOpt{display:flex;gap:10px}#fourOpt button,#fourX{flex:1;height:48px;padding:0 var(--s2);background:var(--w);border:var(--bd);font-size:var(--t-m)}
+#fourGo{display:flex;gap:10px}#fourGo .go{flex:2;width:auto}#fourX{height:60px}
+@media (orientation:landscape){#four{flex-direction:row;gap:40px;padding:24px 40px}#fourSide{width:min(420px,46vw);justify-content:center}
+  #fourTray{flex-wrap:wrap;overflow:hidden auto;max-height:min(244px,38vh);touch-action:pan-y}}
+@media (max-height:480px){#four h2{display:none}#fourSide{gap:6px}#fourTray button{width:52px;height:52px}#fourX,#fourGo .go{height:48px;line-height:45px}}
 </style>
 </head>
 <body>
@@ -574,6 +620,7 @@ html,body{background:var(--w)}
     <div id="chips"></div>
     <button class="cta" id="search"></button>
   </section>
+  <button id="helpBtn">說明</button>
   <section class="panel" id="sheet"></section>
 </main>
 
@@ -623,15 +670,26 @@ html,body{background:var(--w)}
 <!-- 結尾：散在桌上的照片 -->
 <main id="pile" hidden>
   <canvas id="dust" aria-hidden="true"></canvas><div id="log"></div><div id="cards"></div><div id="drift" aria-hidden="true"></div>
-  <div id="pileF"><p id="pileT" role="status"></p><button id="mute2" aria-label="關閉聲音"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="on" d="M16.500 8.500a5 5 0 010 7M19 6a8.500 8.500 0 010 12"/><path class="no" d="M17 9.500l5 5M22 9.500l-5 5"/></svg></button><button class="go" id="pileGo">回到地圖</button></div>
+  <div id="pileF"><p id="pileT" role="status"></p><button id="mute2" aria-label="關閉聲音"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="on" d="M16.500 8.500a5 5 0 010 7M19 6a8.500 8.500 0 010 12"/><path class="no" d="M17 9.500l5 5M22 9.500l-5 5"/></svg></button><button id="fourBtn">做成四格照片</button><button class="go" id="pileGo">回到地圖</button></div>
   <div id="look" role="dialog" aria-modal="true" aria-labelledby="lookN" hidden>
     <div id="lookP"><div id="lookC"><div id="lookA"></div><div id="lookB"><h2 id="lookN"></h2><p id="lookM"></p><p id="lookI"></p></div></div></div>
-    <div id="lookBar"><button class="sm" id="lookF">翻到背面</button><button class="sm" id="lookS">移到旁邊</button><button class="sm" id="lookX">放回去</button></div>
+    <div id="lookBar"><button class="sm" id="lookF">翻到背面</button><button class="sm" id="lookS">移到旁邊</button><button class="sm" id="lookD">存下來</button><button class="sm" id="lookX">放回去</button></div>
   </div>
   <div id="cur" hidden></div>
 </main>
 <div id="sr" role="status" aria-live="polite"></div>
 <div id="wipe" hidden><canvas></canvas><div></div></div>
+
+<div id="intro" role="dialog" aria-modal="true" aria-labelledby="inH" hidden>
+  <canvas id="inDust" aria-hidden="true"></canvas>
+  <div id="inBox"><canvas id="inArt" aria-hidden="true"></canvas><div id="inTx"></div></div>
+  <div id="inBar"><button id="inSkip"></button><div id="inDots" aria-hidden="true"></div><button class="go" id="inNext"></button></div>
+</div>
+<div id="four" role="dialog" aria-modal="true" aria-labelledby="fourH" hidden>
+  <div id="fourPv"></div>
+  <div id="fourSide"><h2 id="fourH" tabindex="-1">四格照片</h2><p id="fourMsg" role="status"></p><div id="fourTray" role="group" aria-label="選四張照片"></div>
+    <div id="fourOpt"><button id="fourWay"></button><button id="fourBg"></button></div><div id="fourGo"><button id="fourX">返回</button><button class="go" id="fourSave">存下來</button></div></div>
+</div>
 
 <div class="page" id="qr" hidden><div class="in">
   <div id="code"></div>
@@ -1325,7 +1383,7 @@ function noteSave(){if(!pend)return;const c=pend;pend=null;addMine(c,$('#note').
 $('#noteOK').onclick=()=>{noteSave();addClose();acts=0;setTimeout(teach,500)};
 const MINE_L=[[0,3],[-.24,5],[.24,5],[-.38,4],[.38,4]],MINE_P=[[0,2],[-9,-7],[9,9],[-9,9],[8,-10]];
 function addMine(c,text){
-  const n=mineN(),it=makeItem(station,90+n,'','你的照片'+(n?' '+(n+1):''),text||'沒有寫介紹。',false),s=(W>H?MINE_L:MINE_P)[n%5];it.mine=true;it.said=text;it.src=c;it.pic.prepend(c);it.el.tabIndex=0;size(it,c.width/c.height);fog(it);
+  const n=mineN(),it=makeItem(station,90+n,'','你的照片'+(n?' '+(n+1):''),text||'沒有寫介紹。',false),s=(W>H?MINE_L:MINE_P)[n%5];it.mine=true;it.made=new Date().toTimeString().slice(0,5);it.said=text;it.src=c;it.pic.prepend(c);it.el.tabIndex=0;size(it,c.width/c.height);fog(it);
   Object.assign(it,{state:'in',born:performance.now(),yaw:base.yaw+(W>H?sideways(s[0]):s[0]*RAD),pitch:base.pitch+s[1]*RAD,vy:0,vp:0,home:2.6,dist:.9,hold:0,seed:Math.random()*9,lean:rnd(-.05,.05),world:.66*bigger()});
   if(playOf(station)==='rub')cover(it);if(playOf(station)==='fall'&&!RM()){it.state='float';it.dist=it.home;dropIn(it,topP()-.1+n*.2)}
   clearTimeout(oddT);odd('');announce('你的照片放進來了');
@@ -1637,6 +1695,7 @@ const flip=(d=-1)=>face((Math.round(turn/180)+d)*180,true);
 function look(p){
   if(opened)return;opened=p;const L=$('#look'),pic=$('#lookP'),it=p.it,m=p.el.firstChild,r=p.el.getBoundingClientRect();
   $('#lookN').textContent=titleOf(it);$('#lookM').textContent=placeOf(it)+'　'+(got.includes(it)?it.at+' 停靠':'路過，沒有停下來');
+  $('#lookD').hidden=!(it.mine||CONFIG.saveAll);$('#lookD').textContent='存下來';
   $('#lookI').textContent=it.intro||'還沒寫介紹';$('#lookI').className=it.intro?'':'none';
   const mh=H-(W<360?170:130),w=Math.min(W-48,mh*it.ratio,W>H?W*.7:1e9);pic.style.width=w+'px';pic.style.height=w/it.ratio+'px';$('#lookB').style.setProperty('--bh',mh+'px');$('#lookB').scrollTop=0;
   $('#lookA').replaceChildren(m);p.el.style.visibility='hidden';L.hidden=false;['#log','#cards','#pileF'].forEach(q=>$(q).inert=true);face(0,true);
@@ -1680,6 +1739,117 @@ function pileHand(on,x,y){
   else if(fl&&fl.id==='hand')flUp(true);
 }
 $('#pileGo').onclick=async()=>{lookOff();$('#pileGo').disabled=true;showMap();await wait(120);$('#pile').classList.add('out');await wait(550);$('#pile').hidden=true;items.forEach(i=>{if(i.video)i.video.pause()})};
+
+/* ═════════ 四格照片：挑四張，存成一張圖。全部在觀眾的裝置裡完成，不會上傳 ═════════ */
+let fPick=[],fList=null,fBg=0,fWide=false,fBlob=null,fUrl='',fRun=0,fBack=null;
+const FBG=[['白色','#ffffff','#111'],['深灰','#2f3336','#fff'],['藍色',CONFIG.blue,'#111']];
+const dims=s=>[s.videoWidth||s.naturalWidth||s.width||0,s.videoHeight||s.naturalHeight||s.height||0];
+function still(it){ // 影片停在當下那一格
+  if(it.still)return it.still;const s=it.video||it.src;if(!s)return null;const[w,h]=dims(s);if(!w||(it.video&&s.readyState<2))return null;
+  const z=Math.min(1,1200/Math.max(w,h)),c=document.createElement('canvas');c.width=w*z;c.height=h*z;c.getContext('2d').drawImage(s,0,0,c.width,c.height);return it.still=c;
+}
+function fourOpen(){
+  fBack=document.activeElement;const all=[...items.filter(i=>i.mine),...got.filter(i=>!i.mine),...items.filter(i=>!i.mine&&!got.includes(i))].filter(still);
+  if(!fList){const real=all.filter(i=>!i.fakeCtx);fList=real.length>3?real:all;fPick=fList.slice(0,4)} // 還沒放檔案的示意圖不列進來
+  // 先放觀眾自己的，再放他停下來看過的
+  $('#fourTray').innerHTML=fList.map((it,i)=>`<button data-i="${i}" aria-label="${esc(placeOf(it))}　${esc(titleOf(it))}"></button>`).join('');
+  [...$('#fourTray').children].forEach((b,i)=>{const t=thumbOf(fList[i]);if(t)b.style.backgroundImage=`url(${t})`});
+  ['#pile','#pMap'].forEach(q=>$(q).inert=true);$('#four').hidden=false;fourDraw();$('#fourH').focus({preventScroll:true});
+}
+function fourClose(){if($('#four').hidden)return;$('#four').hidden=true;['#pile','#pMap'].forEach(q=>$(q).inert=false);if(fBack&&fBack.isConnected)fBack.focus({preventScroll:true})}
+const fMsg=t=>{$('#fourMsg').textContent=t};
+const cutText=(x,s,w)=>{if(x.measureText(s).width<=w)return s;let a=[...s];while(a.length&&x.measureText(a.join('')+'…').width>w)a.pop();return a.join('')+'…'};
+async function fourDraw(){
+  const me=++fRun;fBlob=null;$('#fourSave').disabled=true;
+  [...$('#fourTray').children].forEach((b,i)=>{const n=fPick.indexOf(fList[i]);b.setAttribute('aria-pressed',n>=0);b.innerHTML=n>=0?`<b>${n+1}</b>`:''});
+  $('#fourBg').textContent='底色：'+FBG[fBg][0];$('#fourWay').textContent=fWide?'排法：方形':'排法：直條';
+  fMsg(fPick.length<4?`還差 ${4-fPick.length} 張，點下面的照片放進去。`:'點照片可以拿掉，再換一張。');
+  try{await document.fonts.load('48px "Cubic 11"','沒有預計')}catch(e){}
+  if(me!==fRun)return;
+  const[,bg,fg]=FBG[fBg],cols=fWide?2:1,rows=4/cols,cw=600,ch=450,g=24,m=48,cap=fPick.some(i=>i.said)?68:0,foot=210,c=document.createElement('canvas');
+  c.width=m*2+cw*cols+g*(cols-1);c.height=m+(ch+cap+g)*rows+foot;const x=c.getContext('2d'),w=c.width,h=c.height;x.fillStyle=bg;x.fillRect(0,0,w,h);
+  for(let i=0;i<w*h/900;i++){x.fillStyle=i%3?(fBg===1?'rgb(255 255 255/.16)':'rgb(0 0 0/.12)'):'rgb(127 127 127/.25)';x.fillRect(Math.random()*w/4<<2,Math.random()*h/4<<2,4,4)} // 一點點躁點，照片上面沒有
+  x.textBaseline='middle';
+  for(let i=0;i<4;i++){
+    const X=m+(i%cols)*(cw+g),Y=m+(i/cols|0)*(ch+cap+g),it=fPick[i];x.fillStyle='#111';x.fillRect(X-4,Y-4,cw+8,ch+8);
+    if(!it){x.fillStyle='#c9cdcf';x.fillRect(X,Y,cw,ch);x.fillStyle='#111';x.font='96px "Cubic 11"';x.textAlign='center';x.fillText('?',X+cw/2,Y+ch/2);continue}
+    const s=still(it),k=Math.max(cw/s.width,ch/s.height),sw=cw/k,sh=ch/k;x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(s,(s.width-sw)/2,(s.height-sh)*.38,sw,sh,X,Y,cw,ch);
+    x.textAlign='left';x.font='36px "Cubic 11"';const at=it.at||it.made;if(at){const q=x.measureText(at).width+28;x.fillStyle='#111';x.fillRect(X,Y+ch-56,q+4,56);x.fillStyle=CONFIG.blue;x.fillRect(X,Y+ch-52,q,52);x.fillStyle='#111';x.fillText(at,X+14,Y+ch-26)}
+    if(it.said){x.fillStyle=fg;x.font='24px "Cubic 11"';const s=[...it.said.replace(/\s+/g,' ')];let n=0;while(n<s.length&&x.measureText(s.slice(0,n+1).join('')).width<=cw)n++;x.fillText(s.slice(0,n).join(''),X,Y+ch+24);if(n<s.length)x.fillText(cutText(x,s.slice(n).join(''),cw),X,Y+ch+54)}
+    const L=SKY[it.k%3],a=stampBig(L[(i*2)%L.length],i%2===0);x.imageSmoothingEnabled=false;x.drawImage(a,X+((fWide?i%2===0:i%2)?-22:cw-a.width+22),Y-22); // 角落貼那一站的天氣
+  }
+  const Y=h-foot-6;x.fillStyle=fg;x.textAlign='left';x.font='72px "Cubic 11"';x.fillText('沒有預計',m,Y+54);
+  x.font='36px "Cubic 11"';const d=new Date();x.fillText(cutText(x,['你的位置',...userStops.map(s=>s.name),dest.name].join(' → '),w-m*2),m,Y+118);x.fillText([d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('.'),m,Y+166);
+  const bad=()=>{$('#fourPv').replaceChildren(c);fMsg('直接打開檔案時不能存圖，放到 GitHub 上就可以。')};
+  try{c.toBlob(b=>{if(me!==fRun)return;if(!b)return bad();fBlob=b;if(fUrl)URL.revokeObjectURL(fUrl);fUrl=URL.createObjectURL(b);const i=new Image();i.alt='四格照片預覽';i.src=fUrl;$('#fourPv').replaceChildren(i);$('#fourSave').disabled=fPick.length<4},'image/jpeg',.92)}catch(e){bad()}
+}
+const stampBig=(n,b)=>{const p=pix(n,b),c=document.createElement('canvas');c.width=p.width*6;c.height=p.height*6;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(p,0,0,c.width,c.height);return c};
+// 存圖：手機開「分享」，裡面有「儲存影像」；電腦直接下載
+async function saveBlob(b,name,say){
+  const f=new File([b],name,{type:'image/jpeg'});
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),20000);say('圖片下載了。沒有看到的話，長按圖片也可以儲存。');
+}
+const stampName=()=>{const d=new Date();return[d.getMonth()+1,d.getDate(),d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,'0')).join('')};
+$('#fourTray').onclick=e=>{const b=e.target.closest('button');if(!b)return;const it=fList[b.dataset.i],n=fPick.indexOf(it);if(n>=0)fPick.splice(n,1);else if(fPick.length<4)fPick.push(it);else{fMsg('已經四張了，先點掉一張。');return}beep(n>=0?420:700,.05);fourDraw()};
+$('#fourBg').onclick=()=>{fBg=(fBg+1)%3;fourDraw()};$('#fourWay').onclick=()=>{fWide=!fWide;fourDraw()};
+$('#fourSave').onclick=()=>{if(fBlob)saveBlob(fBlob,`沒有預計-四格-${stampName()}.jpg`,fMsg)};
+$('#fourX').onclick=fourClose;$('#fourBtn').onclick=fourOpen;trap($('#four'));addEventListener('keydown',e=>{if(e.key==='Escape')fourClose()});
+// 放大看的時候，把這一張存下來
+$('#lookD').onclick=()=>{const it=opened&&opened.it,c=it&&still(it),b=$('#lookD');if(!c)return;try{c.toBlob(q=>{if(q)saveBlob(q,`沒有預計-${stampName()}.jpg`,()=>{b.textContent='下載了';announce('圖片下載了')})},'image/jpeg',.94)}catch(e){b.textContent='不能存'}};
+
+/* ═════════ 說明頁：一頁講一件事，可以略過。文字在最上面的 CONFIG.intro ═════════ */
+let inN=-1,inT=0,inOn=false,inK=2;
+const IW=168,IH=116;
+// 說明圖用的小照片：n 是裡面畫的東西
+function mini(x,n,cx,cy,w,h){x.fillStyle='#111';x.fillRect(cx-w/2-3|0,cy-h/2-3|0,w+6,h+6);x.fillStyle='#fff';x.fillRect(cx-w/2-2|0,cy-h/2-2|0,w+4,h+4);x.fillStyle='#c9cdcf';x.fillRect(cx-w/2|0,cy-h/2|0,w,h);x.fillStyle='#8d9396';x.fillRect(cx-w/2|0,cy+h/5|0,w,Math.ceil(h*.3));stamp(x,n,cx|0,cy-1|0,14)}
+const box=(x,X,Y,w,h,c='#fff')=>{x.fillStyle='#111';x.fillRect(X,Y,w,h);x.fillStyle=c;x.fillRect(X+1,Y+1,w-2,h-2)};
+const tx=(x,s,X,Y,c='#111',a='left')=>{x.fillStyle=c;x.font='12px "Cubic 11"';x.textAlign=a;x.textBaseline='middle';x.fillText(s,X,Y)};
+const dotAt=(x,X,Y)=>{x.fillStyle='#111';x.beginPath();x.arc(X|0,Y|0,6,0,7);x.fill();x.fillStyle=CONFIG.blue;x.beginPath();x.arc(X|0,Y|0,4.500,0,7);x.fill()};
+const roads=x=>{x.fillStyle='#eceeef';x.fillRect(0,0,IW,IH);x.strokeStyle='#fff';x.lineWidth=5;for(const r of[[0,30,168,18],[0,84,168,96],[34,0,22,116],[92,0,104,116],[146,0,138,116]]){x.beginPath();x.moveTo(r[0],r[1]);x.lineTo(r[2],r[3]);x.stroke()}x.fillStyle='#d5d9db';x.fillRect(44,36,34,22);x.fillRect(112,58,20,18)};
+const SCENES=[
+  (x,t)=>{ // 路線繞來繞去，沒有接到目的地
+    roads(x);const P=[];for(let i=0;i<=60;i++){const u=i/60;P.push([18+u*96+Math.sin(u*9)*10,92-u*52+Math.sin(u*13)*15])}
+    const n=Math.min(60,(t%7)*13|0);for(let i=0;i<n;i++){x.fillStyle='#111';x.fillRect(P[i][0]-3|0,P[i][1]-3|0,6,6)}for(let i=0;i<n;i++){x.fillStyle=CONFIG.blue;x.fillRect(P[i][0]-2|0,P[i][1]-2|0,4,4)}
+    box(x,132,16,18,18);tx(x,'?',138,26);x.fillStyle='#111';x.fillRect(140,34,2,8);
+    if(n>=60)for(let i=0;i<3;i++){x.fillStyle='#111';x.fillRect(P[60][0]+7+i*7|0,P[60][1]-1|0,3,3)}
+    dotAt(x,P[n][0],P[n][1]);stamp(x,'cloud',64,22+Math.sin(t)*2,14);stamp(x,'star',30,50+Math.sin(t*1.3)*2,14,true);stamp(x,'rain',128,96+Math.sin(t*.9)*2,14)},
+  (x,t)=>{ // 打字 → 找不到路線 → 仍要出發
+    roads(x);const u=t%7,w=CONFIG.destSuggest[0]||'海邊',n=Math.min(w.length,Math.max(0,(u-.6)/.4|0));
+    if(u<2.6){box(x,16,38,136,38);tx(x,CONFIG.askDest,24,49);x.fillStyle='#111';x.fillRect(24,69,120,1);tx(x,w.slice(0,n),24,62);if(t%1<.5){x.fillStyle='#111';x.fillRect(25+n*12,57,1,10)}}
+    else{box(x,16,22,136,74);tx(x,'找不到路線',24,35);tx(x,'預計抵達：沒有預計',24,51,'#666');const p=u>5.3&&u<5.6;box(x,24,65,120,22,p?'#fff':CONFIG.blue);tx(x,CONFIG.goText,84,76,'#111','center');if(u>3.8){const k=ease((u-3.8)/1.2);dotAt(x,150-k*36,112-k*30)}}},
+  (x,t)=>{ // 三種玩法並排
+    x.fillStyle='#d9dcde';x.fillRect(0,0,IW,IH);for(let i=0;i<3;i++){const c=28+i*56,pl=playOf(i),u=(t+i*.7)%3.4;if(i){x.fillStyle='#111';x.fillRect(i*56,0,1,92)}
+      x.save();x.beginPath();x.rect(i*56+(i?1:0),0,55,92);x.clip();const s=['star','cloud','drop'][i%3];
+      if(pl==='throw'){const k=clamp((u-1.2)/.9,0,1),z=1-k*.75;x.globalAlpha=1-k*.6;mini(x,s,c,58-k*46,Math.round(34*z),Math.round(26*z));x.globalAlpha=1;if(u<1.8)dotAt(x,c+8,66-clamp((u-1.1)/.5,0,1)*26)}
+      else if(pl==='rub'){mini(x,s,c,46,38,32);const k=clamp((u-.4)/2,0,1);for(let a=0;a<19;a++)for(let b=0;b<16;b++)if(b/16+seed2(a,b)*.25>k*1.3){const g=130+seed2(a+3,b)*110|0;x.fillStyle=`rgb(${g},${g},${g})`;x.fillRect(c-19+a*2,30+b*2,2,2)}if(u<2.5)dotAt(x,c+Math.sin(u*9)*17,31+k*30)}
+      else{const y=-22+u*44,hit=y>54;mini(x,s,c,hit?54:y,30,24);if(u>.8)dotAt(x,c+4,hit?60:78-clamp(u-.9,0,1)*14);for(let r=0;r<5;r++){x.fillStyle='#666';x.fillRect(i*56+6+r*11,(t*50+r*37)%100|0,1,5)}}
+      x.restore();x.fillStyle='#fff';x.fillRect(i*56,92,56,24);tx(x,{throw:'丟',rub:'擦',fall:'接'}[pl],c-6,105)}x.fillStyle='#111';x.fillRect(0,92,IW,1);x.fillRect(56,92,1,24);x.fillRect(112,92,1,24)},
+  (x,t)=>{ // 拍一張 → 變成四格
+    x.fillStyle='#33383b';x.fillRect(0,0,IW,IH);const u=t%5.6,n=Math.min(4,u/1.1|0),f=u%1.1,go=n<4;x.fillStyle='#c9cdcf';x.fillRect(12,20,88,62);x.fillStyle='#8d9396';x.fillRect(12,62,88,20);
+    stamp(x,['star','cat','cloud','umb'][n%4],56,48,28);stamp(x,'spark',28,30+(t*14)%44,14);stamp(x,'spark',86,26+(t*14+22)%44,14,true);
+    x.fillStyle=CONFIG.blue;for(const[a,b,p,q]of[[22,28,1,1],[90,28,-1,1],[22,74,1,-1],[90,74,-1,-1]]){x.fillRect(p>0?a:a-12,b-(q<0?3:0),12,3);x.fillRect(p>0?a:a-3,q>0?b:b-12,3,12)}
+    if(go&&f>.8&&f<.95){x.fillStyle='#fff';x.fillRect(12,20,88,62)}dotAt(x,56,99);
+    box(x,118,6,38,104);for(let i=0;i<4;i++){x.fillStyle='#d9dcde';x.fillRect(122,10+i*22,30,19);if(i<n){x.fillStyle='#8d9396';x.fillRect(122,23+i*22,30,6);stamp(x,['star','cat','cloud','umb'][i],137,19+i*22,14)}}x.fillStyle='#111';x.fillRect(126,101,22,2)}
+];
+function inFit(){const land=W>H,k=devicePixelRatio||1,m=land?Math.min((W*.5-40)/IW,(H-150)/IH):Math.min((W-48)/IW,(H-(H<620?330:370))/IH);inK=Math.max(1,Math.floor(clamp(m,1,4)*k)/k);const c=$('#inArt');c.width=IW;c.height=IH;c.style.width=IW*inK+'px';c.style.height=IH*inK+'px';
+  const d=$('#inDust'),w=d.width=Math.ceil(W/2),h=d.height=Math.ceil(H/2),x=d.getContext('2d'),g=x.createImageData(w,h),p=new Uint32Array(g.data.buffer);for(let i=0;i<p.length;i++){const q=Math.random();p[i]=q>.965?0x26000000:q<.03?0x66ffffff:0}x.putImageData(g,0,0)}
+function inLoop(now){if(!inOn)return;const x=$('#inArt').getContext('2d');x.imageSmoothingEnabled=false;SCENES[inN%4](x,RM()?[6,4.6,1.700,4.900][inN%4]:(now-inT)/1000);if(!RM())requestAnimationFrame(inLoop)}
+function inGo(n){
+  const L=CONFIG.intro;if(n>=L.length)return inClose();n=Math.max(0,n);if(n===inN)return;inN=n;inT=performance.now();const[a,b,c]=L[n];
+  $('#inTx').className=n?'':'first';$('#inTx').innerHTML=`<h1 id="inH" tabindex="-1">${esc(a)}</h1><p>${esc(b)}</p>${c?`<small>${esc(c)}</small>`:''}`;
+  $('#inDots').innerHTML=L.map((_,i)=>`<i${i===n?' class="on"':''}></i>`).join('');$('#inNext').textContent=n===L.length-1?'開始':'下一步';$('#inSkip').textContent=n?'上一步':'略過說明';
+  $('#inH').focus({preventScroll:true});if(RM())inLoop(0);
+}
+function inOpen(){if(!CONFIG.intro.length)return;inOn=true;inN=-1;const e=$('#intro');e.classList.remove('out');e.hidden=false;$('#pMap').inert=true;inFit();inGo(0);if(!RM())requestAnimationFrame(inLoop);if(document.fonts)document.fonts.load('12px "Cubic 11"','沒有預計').then(()=>{if(inOn&&RM())inLoop(0)}).catch(()=>{})}
+function inClose(){if(!inOn)return;inOn=false;$('#pMap').inert=false;$('#intro').classList.add('out');setTimeout(()=>{if(!inOn)$('#intro').hidden=true},360);$('#q').focus({preventScroll:true})}
+$('#inNext').onclick=()=>inGo(inN+1);$('#inSkip').onclick=()=>inN?inGo(inN-1):inClose();$('#helpBtn').onclick=inOpen;trap($('#intro'));
+{let w=0,s=null;const e=$('#intro');
+  e.addEventListener('wheel',v=>{const n=performance.now();if(n-w<650||Math.abs(v.deltaY)<8)return;w=n;const d=v.deltaY>0?1:-1;if(d<0||inN<CONFIG.intro.length-1)inGo(inN+d)},{passive:true}); // 滾輪不會不小心滾過頭直接開始
+  e.addEventListener('pointerdown',v=>{s=v.target.closest('button')?null:[v.clientX,v.clientY]});
+  e.addEventListener('pointerup',v=>{if(!s)return;const x=v.clientX-s[0],y=v.clientY-s[1],d=Math.abs(x)>Math.abs(y)?x:y;s=null;if(Math.abs(d)>40&&(d>0||inN<CONFIG.intro.length-1))inGo(inN+(d<0?1:-1))});
+  addEventListener('keydown',v=>{if(!inOn)return;if(v.key==='Escape')inClose();else if(/Arrow(Right|Down)/.test(v.key)){if(inN<CONFIG.intro.length-1)inGo(inN+1)}else if(/Arrow(Left|Up)/.test(v.key))inGo(inN-1)});
+  addEventListener('resize',()=>{if(inOn){inFit();if(RM())inLoop(0)}})}
 
 /* ═════════ 每一格畫面 ═════════ */
 let last=0;
@@ -1841,8 +2011,8 @@ async function showMap(){
     <div class="leg"><small>尚未抵達</small><small>預計抵達時間</small><b>${esc(dest.name)}</b><b>沒有預計</b></div>
     <p class="count">停靠 ${got.length} 個地方，路過 ${missed} 個。</p>
     </div>
-    <button class="go" id="again">${esc(CONFIG.againText)}</button>`;
-  await wait(60);P.classList.remove('leave');S.classList.add('on');$('#again').onclick=()=>location.reload();$('#sheet h2').focus({preventScroll:true});
+    <div id="endBtns"><button class="sm2" id="four2">四格照片</button><button class="go" id="again">${esc(CONFIG.againText)}</button></div>`;
+  await wait(60);P.classList.remove('leave');S.classList.add('on');$('#again').onclick=()=>location.reload();$('#four2').onclick=fourOpen;$('#sheet h2').focus({preventScroll:true});
   {const x=$('#wx').getContext('2d');['star','cloud','rain'].forEach((n,i)=>stamp(x,n,8+i*20,8,14,!i))}
   await wait(650);$('#ar').hidden=true;
   if(map){
@@ -1866,7 +2036,7 @@ if(QR){
   s.onerror=()=>{$('#code').innerHTML=`<p>${esc(location.origin+location.pathname)}</p>`};
   document.head.appendChild(s);
 }else{
-  build();
+  build();inOpen();
   if(/FBAN|FBAV|Instagram|MicroMessenger/i.test(navigator.userAgent)){$('#warn').hidden=false;$('#warn button').onclick=()=>$('#warn').hidden=true}
 }
 </script>
