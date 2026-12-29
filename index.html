@@ -270,7 +270,7 @@ textarea.field{padding-block:var(--space-2);width:100%}
 #hint{color:var(--color-ink);font-weight:900;line-height:1.45;animation:fade .3s}
 #hint small{display:block;font-size:var(--text-sm);font-weight:500;color:var(--color-ink-muted)}
 #her{font:900 28px/1.45 var(--font-ui);text-align:center;animation:fade .35s}
-#side{position:absolute;z-index:4;top:46%;font-weight:900;padding:var(--space-3) var(--space-4);animation:nudge .6s infinite alternate}
+#side{position:absolute;z-index:4;top:46%;font-weight:900;padding:var(--space-3) var(--space-4);animation:nudge 1.2s 4 alternate}
 #side.l{left:0;border-radius:0 var(--radius) var(--radius) 0}#side.r{right:0;border-radius:var(--radius) 0 0 var(--radius)}
 #foot{position:absolute;z-index:4;left:0;right:0;bottom:0;display:flex;align-items:center;gap:var(--space-4)}
 #foot .eta{flex:none;font:900 var(--text-lg)/1.25 var(--font-ui)}
@@ -383,7 +383,7 @@ html,body{background:var(--color-surface)}
 #code{background:var(--color-surface);border:var(--border)}
 #warn{background:var(--color-surface);color:var(--color-ink);border-top:var(--border)}
 /* ───── 顆粒取代斜線、照片滿版、藍色方塊轉場 ───── */
-#mist{background:var(--pattern-grain) 0 0/256px;opacity:.5;-webkit-mask:none;mask:none;image-rendering:pixelated}
+#mist{background:var(--pattern-grain) 0 0/256px;opacity:.3;-webkit-mask:none;mask:none;image-rendering:pixelated}
 #pMap,#map,.leaflet-container,#ar.nocam,#qr{image-rendering:pixelated}
 #back{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
 .it.full{background:none;outline:0;will-change:auto}.it.full::after,.it.full figcaption{display:none}
@@ -481,9 +481,8 @@ html,body{background:var(--color-surface)}
 /* 桌面上慢慢飄過的小圖，在文字和照片後面 */
 #drift{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 #drift i{position:absolute;left:0;animation:drift var(--d) linear var(--s) infinite}
-#drift canvas{display:block;image-rendering:pixelated;animation:bob 5s ease-in-out var(--s) infinite alternate}
+#drift canvas{display:block;image-rendering:pixelated;}
 @keyframes drift{from{transform:translateX(calc(100vw + 60px))}to{transform:translateX(-60px)}}
-@keyframes bob{from{transform:translateY(-7px)}to{transform:translateY(7px)}}
 /* ───── 三種玩法、放自己的照片 ───── */
 .it .pic .cov{position:absolute;inset:0;image-rendering:pixelated;filter:none!important;transition:opacity .35s}
 .it .pic .cov.gone{opacity:0}
@@ -593,7 +592,7 @@ html,body{background:var(--color-surface)}
 .cgrip>div{display:grid;grid-template-columns:minmax(0,1fr)}.cgrip>div[hidden]{display:none}
 .cgrip .btn-primary,.cgrip .btn-outline{width:100%;min-width:0;padding:0 var(--space-1);white-space:nowrap}.cgrip .btn-primary{display:flex;align-items:center;justify-content:center}.cgrip .btn-primary[hidden]{display:none}.cgrip .btn-primary canvas{image-rendering:pixelated}
 .cgrip .btn-outline{background:var(--color-surface);font-size:var(--text-md)}.crow{display:flex}.crow>*{flex:1 1 0}
-.btn-primary.call{animation:nudge 1.8s steps(2) infinite}
+.btn-primary.call{animation:nudge 1.8s steps(2) 3}
 /* 做到第幾步 */
 .csteps{flex:none;display:flex;gap:var(--space-1);margin:0;padding:0;list-style:none;font-size:var(--text-sm);line-height:24px}
 .csteps li{padding:0 var(--space-2) 2px;color:var(--color-ink-muted)}
@@ -610,14 +609,14 @@ html,body{background:var(--color-surface)}
 #frame::after{content:"";position:absolute;z-index:3;inset:0;background:var(--color-device);transform:scaleY(0)}#frame.click::after{animation:blade .24s linear}
 @keyframes blade{0%,100%{transform:scaleY(0)}40%,60%{transform:scaleY(1)}}
 /* 握把：拍照 */
-.seg{display:flex}.seg button{flex:1;padding:0;background:var(--color-surface);border:var(--border);font-size:var(--text-md)}.seg button+button{border-left:0}.seg button[aria-pressed=true]{background:var(--color-primary)}
+.seg{display:flex}.seg button{flex:1;padding:0;background:var(--color-surface);border:var(--border);font-size:var(--text-md)}.seg button+button{border-left:0}.seg button[aria-pressed=true]{background:var(--color-surface-hover);box-shadow:inset 0 -4px 0 var(--color-ink)}
 #shut{display:flex;align-items:center;justify-content:center;gap:var(--space-4);font-size:var(--text-md)}#snapT{width:6em;line-height:1.35}
 #snap{--p:0;flex:none;width:84px;height:84px;padding:0;display:grid;place-items:center;border:4px solid var(--color-ink);border-radius:50%;background:var(--color-primary)}
 #snap:active{transform:translateY(4px)}#snap canvas{pointer-events:none;image-rendering:pixelated}
 #snap.rec{background:conic-gradient(var(--color-ink) calc(var(--p)*1turn),var(--color-primary) 0)}#snap.rec canvas{display:none}#snap.rec::after{content:"";width:28px;height:28px;background:var(--color-surface);border:3px solid var(--color-ink)}
 #keys{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
 .key{height:66px;padding:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:var(--text-sm);line-height:20px;white-space:nowrap}.key[hidden]{display:none}
-.key b{width:44px;height:42px;display:grid;place-items:center;border:var(--border);background:var(--color-surface)}.key[aria-pressed=true] b{background:var(--color-primary)}.key canvas{image-rendering:pixelated}
+.key b{width:44px;height:42px;display:grid;place-items:center;border:var(--border);background:var(--color-surface)}.key[aria-pressed=true] b{background:var(--color-surface-hover);box-shadow:inset 0 -4px 0 var(--color-ink)}.key canvas{image-rendering:pixelated}
 #shoot.nocam #camMode,#shoot.nocam #shut,#shoot.nocam #keys{display:none}#shoot:not(.nocam) #pickBig{display:none}#shoot.busy #camMode,#shoot.busy #keys,#shoot.busy .cx{visibility:hidden}
 /* 握把：寫介紹、取名字 */
 #gNote label{display:flex;justify-content:space-between;font-size:var(--text-md)}#gNote small{font-size:var(--text-sm);color:var(--color-ink-muted)}
@@ -716,7 +715,7 @@ html,body{background:var(--color-surface)}
 #stRail li::before{content:"";position:absolute;z-index:1;left:0;top:2px;width:12px;height:12px;border:var(--border);border-radius:50%;background:var(--color-surface)}
 #stRail li:not(:last-child)::after{content:"";position:absolute;left:12px;right:0;top:8px;border-top:2px dotted var(--color-ink)}
 #stRail li.done::before{background:var(--color-ink)}#stRail li.done:not(:last-child)::after{border-top-style:solid}
-#stRail li.new{color:var(--color-ink)}#stRail li.new::before{left:-1px;top:0;width:16px;height:16px;background:var(--color-primary)}#stRail li.ask::before{animation:ask 1s steps(2) infinite}@keyframes ask{50%{opacity:.25}}
+#stRail li.new{color:var(--color-ink)}#stRail li.new::before{left:-1px;top:0;width:16px;height:16px;background:var(--color-primary)}#stRail li.ask::before{animation:ask 1s steps(2) 3}@keyframes ask{50%{opacity:.25}}
 #stRail li.dest::before{border-radius:0;background:var(--color-ink)}#stRail li.dest{color:var(--color-ink)}
 #stTag{display:none}
 #stTop{padding:0;align-items:flex-start}#stImg{width:88px;height:88px}#stTop>div:last-child{align-self:center}#stP{margin-top:var(--space-1)}
@@ -829,19 +828,22 @@ html,body{background:var(--color-surface)}
 
 /* ═════ 5 讓人記住的地方：只有四個，都跟「路」有關 ═════ */
 /* 更改目的地：一條路把原本的名字劃掉 */
-#doubt.swap{gap:0;align-content:center;background:var(--scrim-light);--fs:clamp(34px,min(calc(82vw/var(--n,2)),24vh),150px)}
+#doubt.swap{gap:0;align-content:center;background:var(--scrim-light);--fs:clamp(20px,min(calc(88vw/(var(--n,2) + .7)),24vh),150px)}
 #doubt.swap span{position:relative;font-size:var(--fs);line-height:1.25;white-space:nowrap;color:var(--color-ink);-webkit-text-stroke:10px var(--color-surface);paint-order:stroke fill}
 #doubt.swap .was{color:var(--color-ink-muted)}#doubt.swap .was::after{content:"";position:absolute;left:-.35em;right:-.35em;top:48%;height:.15em;background:var(--color-primary);border:solid var(--color-ink);border-width:3px 0;animation:pave .5s .4s steps(10) both}@keyframes pave{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 #doubt.swap .now{animation:arrive .32s 1.05s steps(6) both}@keyframes arrive{from{transform:translateY(-45%);opacity:0}}
-/* 突然多出來的站，自己擠進路線 */
-#stRail li.new:not(.ask){animation:squeeze .55s .25s steps(9) both}@keyframes squeeze{from{flex-grow:.001;opacity:0}}
+/* 突然多出來的站，自己從上面插進路線 */
+#stRail li.new:not(.ask){animation:squeeze .45s .3s steps(7) both}@keyframes squeeze{from{transform:translateY(-100%);opacity:0}}
 /* 再算一次 */
-#eta{padding:0;border:0;background:none;color:inherit;text-align:left}#eta:hover #etaT,#eta:focus-visible #etaT{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+#eta{padding:0;border:0;background:none;color:inherit;text-align:left}#eta:disabled{cursor:default}#eta:enabled:hover #etaT,#eta:enabled:focus-visible #etaT{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+/* 字變長也不推擠旁邊的照片 */
+@media (orientation:portrait){#etaT{display:block;width:4em;white-space:nowrap}#etaT.long{width:calc(4em/.6);font-size:.6em;line-height:calc(1.25em/.6)}}
 /* 觀眾自己的路線 */
 #mine{display:grid;gap:var(--space-1);margin:0 0 var(--space-4)}#mine canvas{display:block;width:100%;height:84px}#mine figcaption{font-size:var(--text-sm);color:var(--color-ink-muted)}
 .ticket .film{margin-bottom:var(--space-3)}
 @media (orientation:landscape){.ticket{min-height:0}.ticket>*{flex:none}#mine{flex:1 1 0;max-height:200px;min-height:48px;grid-template-rows:minmax(0,1fr) auto}#mine canvas{height:100%;min-height:0}}
 @media (max-height:480px),(orientation:portrait) and (max-height:640px){#mine canvas{height:48px}#mine figcaption{display:none}#mine{margin-bottom:var(--space-2)}}
+@media (max-height:350px) and (orientation:landscape){.ticket .film{display:none}}
 @media (prefers-reduced-motion:reduce){#doubt.swap .was::after,#doubt.swap .now,#stRail li.new:not(.ask){animation:none}}
 </style>
 </head>
@@ -880,7 +882,7 @@ html,body{background:var(--color-surface)}
   <div id="hint" hidden></div>
   <div id="her" hidden></div>
   <div id="odd" hidden aria-hidden="true"></div>
-  <div id="doubt" hidden></div>
+  <div id="doubt" aria-hidden="true" hidden></div>
   <div id="task" hidden></div>
   <button id="addBtn" hidden><span></span></button>
   <input type="file" id="addFile" accept="image/*,video/*" aria-label="從相簿選" tabindex="-1" hidden>
@@ -902,7 +904,7 @@ html,body{background:var(--color-surface)}
   <div class="dialog" id="camCard" role="dialog" aria-modal="true" aria-labelledby="camH" aria-describedby="camMsg" hidden><div class="dialog-card"><h2 id="camH">相機沒有打開</h2><div id="camMsg"></div><button class="btn btn-primary" id="camTry">再試一次</button><button class="btn btn-link" id="camSkip">先不用相機</button></div></div>
   <button class="btn btn-primary" id="again2" hidden></button>
   <div id="foot">
-    <button class="eta" id="eta"><small>預計抵達</small><span id="etaT">沒有預計</span></button>
+    <button class="eta" id="eta"><small>預計抵達</small><span id="etaT">沒有預計</span><span class="srh" id="etaS">，再算一次</span></button>
     <div id="track"><span class="rest"></span><span class="q">?</span></div>
   </div>
 </main>
@@ -1024,10 +1026,10 @@ const dust=(X,Y,d,c=165)=>RN[((Y>>1)&255)<<8|((X>>1)&255)]<d?c:0; // 顆粒：d 
 function mistURL(cut,grid){
   const n=600,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),d=x.createImageData(n,n),p=d.data;
   for(let Y=0,i=0;Y<n;Y++)for(let X=0;X<n;X++,i+=4){
-    const a=X>>1,b=Y>>1,m=vnoise(a/75,b/75,4)*.65+vnoise(a/30,b/30,10)*.35-cut,v=dust(X,Y,clamp(m*1.1,0,.3));if(v){p[i]=p[i+1]=p[i+2]=v;p[i+3]=255}
+    const a=X>>1,b=Y>>1,m=vnoise(a/75,b/75,4)*.65+vnoise(a/30,b/30,10)*.35-cut,v=dust(X,Y,clamp(m*.7,0,.16));if(v){p[i]=p[i+1]=p[i+2]=v;p[i+3]=255}
   }
   x.putImageData(d,0,0);
-  if(grid)for(let a=0;a<10;a++)for(let b=0;b<10;b++)if(seed2(a+3,b+7)>.86)stamp(x,ORDER[(a*5+b*3)%16],a*60+30,b*60+30,28,seed2(a,b)>.8);
+  if(grid)for(let a=0;a<10;a++)for(let b=0;b<10;b++)if(seed2(a+3,b+7)>.94)stamp(x,ORDER[(a*5+b*3)%16],a*60+30,b*60+30,28,seed2(a,b)>.8);
   return`url(${c.toDataURL()})`;
 }
 document.documentElement.style.setProperty('--pattern-paper',mistURL(.45,true));
@@ -1083,14 +1085,14 @@ function startAudio(){
   let l=0;for(let i=0;i<n;i++){l=l*.97+(Math.random()*2-1)*.03;d[i]=l*4*Math.min(1,i/4000,(n-i)/4000)}
   const s=audio.createBufferSource();s.buffer=buf;s.loop=true;
   const f=audio.createBiquadFilter();f.type='lowpass';f.frequency.value=520;
-  const g=wind=audio.createGain();g.gain.value=.1;
-  const o=audio.createOscillator(),og=audio.createGain();o.frequency.value=.13;og.gain.value=.08;
+  const g=wind=audio.createGain();g.gain.value=.05;
+  const o=audio.createOscillator(),og=audio.createGain();o.frequency.value=.13;og.gain.value=.03;
   o.connect(og).connect(g.gain);o.start();s.connect(f).connect(g).connect(master);s.start();
 }
 function beep(f,d=.14,v=.12,delay=0){
   if(!audio)return;
   const t=audio.currentTime+delay,o=audio.createOscillator(),g=audio.createGain();
-  o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(v*.6,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
   o.connect(g).connect(master);o.start(t);o.stop(t+d);
 }
 $('#mute').onclick=$('#mute2').onclick=()=>{
@@ -1135,7 +1137,7 @@ if(window.L&&!QR){
   // 天氣小圖，跟著地圖一起走
   const GR=L.GridLayer.extend({createTile(c){
     const t=document.createElement('canvas');t.width=t.height=TN;const x=t.getContext('2d');
-    for(let a=0;a<4;a++)for(let b=0;b<4;b++){const h=seed2(c.x*4+a,c.y*4+b);if(h>.9)stamp(x,ORDER[Math.floor(h*1e4)%16],a*128+64,b*128+64,56,h>.985)}
+    for(let a=0;a<4;a++)for(let b=0;b<4;b++){const h=seed2(c.x*4+a,c.y*4+b);if(h>.95)stamp(x,ORDER[Math.floor(h*1e4)%16],a*128+64,b*128+64,56,h>.985)}
     return t}});
   new GR({maxZoom:19}).addTo(map);
   L.control.attribution({position:'topright'}).addTo(map);
@@ -1590,9 +1592,10 @@ function gotStop(){ // 突然被新增的
   const l=leftStops(),n=l.length?l[Math.floor(Math.random()*l.length)]:'路邊';addStop(n);say(`已新增停靠站：${n}。`,1);
   cardShow('＋ 已新增停靠站',n,CONFIG.stopSudden,`<button class="btn btn-primary" id="stGo">${esc(CONFIG.goText)}</button>`,true,'got');$('#stGo').onclick=()=>{cardHide();goOn()};
 }
+if(!CONFIG.etaAgain){$('#eta').disabled=true;$('#etaS').remove()}
 let etaN=0;$('#eta').onclick=()=>{ // 有人不死心，再算一次
-  const e=$('#etaT');if(!CONFIG.etaAgain||mode!=='play'||e.textContent!=='沒有預計')return;const me=++etaN,put=t=>{if(me===etaN&&mode==='play')e.textContent=t};put('計算中…');for(let i=0;i<4;i++)beep(520+i*60,.05,.06,i*.17);
-  setTimeout(()=>{put(CONFIG.etaAgain);announce(CONFIG.etaAgain);beep(300,.18,.09)},850);setTimeout(()=>{if(me===etaN)e.textContent=mode==='play'||e.textContent===CONFIG.etaAgain?'沒有預計':e.textContent},2900)};
+  const e=$('#etaT');if(!CONFIG.etaAgain||mode!=='play'||e.textContent!=='沒有預計')return;const me=++etaN,put=t=>{if(me===etaN&&mode==='play'){e.textContent=t;e.classList.toggle('long',[...t].length>4)}};put('計算中…');announce('計算中…');for(let i=0;i<4;i++)beep(520+i*60,.05,.06,i*.17);
+  setTimeout(()=>{put(CONFIG.etaAgain);announce(CONFIG.etaAgain);beep(300,.18,.09)},850);setTimeout(()=>{if(me===etaN&&(mode==='play'||e.textContent===CONFIG.etaAgain))e.textContent='沒有預計',e.classList.remove('long')},2900)};
 function swapDest(a,b){ // 一條路劃過去，換成新的名字
   a=short(a);b=short(b);const d=$('#doubt');d.className='swap';d.style.setProperty('--n',Math.max(2,[...a].length,[...b].length));d.innerHTML=`<span class="was">${esc(a)}</span><span class="now">${esc(b)}</span>`;d.hidden=false;
   if(RM())return;for(let i=0;i<5;i++)beep(150+i*12,.07,.09,.42+i*.09);beep(130,.16,.25,1.12);beep(880,.3,.09,1.14);if(navigator.vibrate)setTimeout(()=>navigator.vibrate(35),1120)}
@@ -1600,7 +1603,10 @@ function changeDest(){ // 最後：還要去原本的地方嗎
   const L=[...new Set(userStops.map(s=>s.name))].reverse();say(fillIn(CONFIG.destAgain),1);
   cardShow('更改目的地',fillIn(CONFIG.destAgain),CONFIG.destNow,`<div id="stList">${L.map(n=>`<button class="btn btn-outline" data-n="${esc(n)}"><i style="background-image:url(${(userStops.find(s=>s.name===n)||{}).pic||''})"></i>改成去${esc(n)}</button>`).join('')}<button class="btn btn-outline" data-n="">還是去${esc(short(dest.name))}</button></div>`,false,'change');
   $('#stList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=userStops.find(s=>s.name===b.dataset.n);cardHide();
-    if(f){dest.was=dest.name;dest.wasPos=dest.pos;setField(dest,'',null);dest.name=f.name;dest.pos=f.pos;nav(0,'',`已更改目的地：${f.name}。`,2);swapDest(dest.was,f.name);setTimeout(()=>{const d=$('#doubt');d.hidden=true;d.className='';finale()},2700)}else finale()};
+    if(f){dest.was=dest.name;dest.wasPos=dest.pos;setField(dest,'',null);dest.name=f.name;dest.pos=f.pos;nav(0,'',`已更改目的地：${f.name}。`,2);swapDest(dest.was,f.name);
+      let over=false;const t0=performance.now(),key=e=>{if(!e.repeat&&['Escape','Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();skip()}},skip=()=>{if(performance.now()-t0>600)done()}, // 剛按完選項的 0.6 秒內不算，免得誤觸
+      done=()=>{if(over)return;over=true;clearTimeout(tm);removeEventListener('pointerdown',skip,true);removeEventListener('keydown',key,true);const d=$('#doubt');d.hidden=true;d.className='';finale()},tm=setTimeout(done,2700);
+      addEventListener('pointerdown',skip,true);addEventListener('keydown',key,true)}else finale()};
 }
 trap(cardBox);
 
@@ -1955,10 +1961,10 @@ function drawRoad(now,dt){
   // 還沒走到的地方：地上一路寫著字
   // 天空：每一站換一種天氣。點得到，會跳一下
   const wx=clamp(station,0,2),set=SKY[wx];if(wx!==sky.wx){sky.wx=wx;sky.t=now}sky.p.length=0;
-  for(let i=0;i<16;i++){const yw=road.yaw+(i-7.500)*.2+(RM()?0:Math.sin(now/4000+i)*.02),q=project(dir(yw,.16+.42*seed2(i,3)).map(v=>v*6)),pop=ease((now-sky.t-i*35)/260);if(!q||!pop)continue;
+  for(let i=0;i<9;i++){const yw=road.yaw+(i-4)*.36+(RM()?0:Math.sin(now/7000+i)*.012),q=project(dir(yw,.16+.42*seed2(i,3)).map(v=>v*6)),pop=ease((now-sky.t-i*35)/260);if(!q||!pop)continue;
     const h=(now-(sky.hit[i]||-9e3))/500,y=q.y-(h<1?Math.sin(h*3.14)*30:0);stamp(gx,set[i%set.length],q.x,y,clamp(F*.055,28,44)*pop,i%6===4);sky.p.push([i,q.x,q.y])}
-  if(wx===2&&!RM())for(let i=0;i<34;i++){ // 第三站下雨
-    const v=.5+seed2(i,9)*.5,y=((now*v*.55+seed2(i,1)*H*1.3)%(H*1.1))-20,X=(seed2(i,5)*W*1.1-y*.12+W)%W,L=8+10*v;gx.fillStyle=PAPER;gx.fillRect(X-1,y-1,5,L+2);gx.fillStyle=i%3?INK:CONFIG.blue;gx.fillRect(X,y,3,L)}
+  if(wx===2&&!RM())for(let i=0;i<16;i++){ // 第三站下雨
+    const v=.5+seed2(i,9)*.5,y=((now*v*.32+seed2(i,1)*H*1.3)%(H*1.1))-20,X=(seed2(i,5)*W*1.1-y*.12+W)%W,L=8+10*v;gx.fillStyle=PAPER;gx.fillRect(X-1,y-1,5,L+2);gx.fillStyle=i%3?INK:CONFIG.blue;gx.fillRect(X,y,3,L)}
   const T='沒有預計';rx.textAlign='center';rx.textBaseline='middle';rx.fillStyle=SNOW;
   for(let i=Math.ceil((road.len+.35)/.42);i*.42<road.adv+8;i++){
     const d=i*.42,p=onRoad(d,0);if(depth(p)<.6)continue;const q=project(p);
@@ -1967,7 +1973,7 @@ function drawRoad(now,dt){
   }
   // 走過的地方：很多條細細的藍光疊在一起
   rx.fillStyle=CONFIG.blue;
-  const ST=.14,fl=now/900;
+  const ST=.14,fl=now/2200;
   for(const[o,w,al,ph,ink]of TRAIL){
     rx.fillStyle=ink?INK:CONFIG.blue;
     for(let d=d0;d<road.len;d+=ST){
@@ -2026,7 +2032,7 @@ function dustTable(){
   x.putImageData(d,0,0);
 }
 // 小圖：數量跟著畫面大小，上下平均散開
-const DRIFT=1; // 想多一點改 1.5，少一點改 .6，不要就改 0
+const DRIFT=.6; // 想多一點改 1，不要就改 0
 setInterval(()=>{ // 小圖下面如果剛好是露出來的文字，就先淡掉
   if(mode!=='pile'||opened||rOn)return;const T=[...$('#log').querySelectorAll('h1,p,h2,li')].map(e=>e.getBoundingClientRect());
   for(const e of $('#drift').children){const r=e.getBoundingClientRect(),over=T.some(t=>r.left<t.right&&r.right>t.left&&r.top<t.bottom+4&&r.bottom>t.top-4),q=over&&document.elementFromPoint(clamp(r.left+r.width/2,0,W-1),clamp(r.top+r.height/2,0,H-1));e.classList.toggle('off',!!over&&!(q&&q.closest('.card')))}
@@ -2034,7 +2040,7 @@ setInterval(()=>{ // 小圖下面如果剛好是露出來的文字，就先淡�
 function driftIcons(){
   const box=$('#drift'),n=Math.round(clamp(W*H/40000,9,16)*DRIFT),set=['star','cloud','spark','rain','moon','spark','cloud','drop','star','umb','spark','sun','bolt'];box.innerHTML='';
   for(let i=0;i<n;i++){
-    const e=document.createElement('i'),a=pix(set[i%set.length],i%6===3||i%set.length===0),c=document.createElement('canvas'),k=i%3?2:3,t=rnd(70,130),at=((i*.618)%1); // 橫向錯開
+    const e=document.createElement('i'),a=pix(set[i%set.length],i%6===3||i%set.length===0),c=document.createElement('canvas'),k=i%3?2:3,t=rnd(130,200),at=((i*.618)%1); // 橫向錯開
     c.width=a.width;c.height=a.height;c.getContext('2d').drawImage(a,0,0);c.style.width=a.width*k+'px';
     e.style.cssText=`top:${((i+.5)/n*(H-150)+rnd(-10,10)).toFixed()}px;--d:${t.toFixed()}s;--s:${(-t*at).toFixed(1)}s`;if(RM())e.style.left=at*92+'%';
     e.append(c);box.append(e);
@@ -2640,7 +2646,7 @@ function leave(){
   if(station>=CONFIG.stations.length-1){setTimeout(changeDest,900);return}
   const[a,b,v]=CONFIG.doubts[station%CONFIG.doubts.length],d=$('#doubt'),g=$('#again2');
   nav(180,a,v||a+'。'+b,station+1>1?2:1);
-  clearTimeout(titleT);$('#etaT').textContent='計算中…';announce(b);d.innerHTML=`<b>${esc(b)}</b>`;d.hidden=false;
+  clearTimeout(titleT);$('#etaT').textContent='計算中…';$('#etaT').classList.remove('long');announce(b);d.innerHTML=`<b>${esc(b)}</b>`;d.hidden=false;
   setTimeout(()=>{d.hidden=true;$('#etaT').textContent='沒有預計';station?gotStop():wantStop()},1750);
   g.onclick=()=>{g.hidden=true;if(keys)$('#arH').focus({preventScroll:true});beep(520,.1);beep(780,.16,.12,.09);road.advTo=(station+1)*STEP;setTimeout(nextStation,350)};
 }
@@ -2666,6 +2672,15 @@ async function showMap(){
   const st=$('#cam').srcObject;if(st)st.getTracks().forEach(t=>t.stop());
   const P=$('#pMap');$('#sum').hidden=true;$('#sheet').classList.remove('on');
   P.hidden=false;tries.forEach(t=>t.remove());
+  const S=$('#sheet');S.className='panel end';
+  S.innerHTML=`<div class="ticket"><div class="top"><h2 tabindex="-1">${esc(CONFIG.endLine)}</h2><canvas id="wx" role="img" width="58" height="16" aria-label="一路上的天氣：星星、雲、下雨"></canvas></div>
+    <div class="film" aria-hidden="true">${got.map(i=>`<span style="background-image:url(${i.thumb})"></span>`).join('')}</div>
+    <figure id="mine"><canvas role="img" aria-label="停靠 ${got.length} 個地方連成的路線"></canvas>${CONFIG.routeLine?`<figcaption>${esc(CONFIG.routeLine)}</figcaption>`:''}</figure>
+    <div class="leg">${dest.was?`<small>原本要去</small><small>已抵達</small><b class="old">${esc(dest.was)}</b><b>${esc(dest.name)}</b>`:`<small>尚未抵達</small><small>預計抵達時間</small><b>${esc(dest.name)}</b><b>沒有預計</b>`}</div>
+    <p class="count">停靠 ${got.length} 個地方，路過 ${missed} 個。</p>
+    </div>
+    <div id="endBtns"><button class="btn btn-outline sm2" id="four2">拍貼</button><button class="btn btn-primary" id="again">${esc(CONFIG.againText)}</button></div>`;
+  const low=()=>S.offsetHeight||Math.min(500,H*.62); // 直式時，面板蓋住地圖下面多少
   let pts=[],go=[],tail=[];
   if(map){
     map.invalidateSize();
@@ -2677,29 +2692,26 @@ async function showMap(){
       return u?near(u.pos,L0*.04,L0*.13):at(.08+n*.62+rnd(-.05,.05),(i%2?1:-1)*rnd(.18,.36));
     });
     if(dest.wasPos)tries.push(L.marker(dest.wasPos,{icon:icon(`<div class="pin s"></div><span class="old">${esc(dest.was)}</span>`),interactive:false,keyboard:false}).addTo(map),L.polyline([origin,dest.wasPos],{color:'#8d9396',weight:2,dashArray:'2 8',interactive:false}).addTo(map));
-    map.fitBounds([origin,D,...pts,...(dest.wasPos?[dest.wasPos]:[])],{paddingTopLeft:W>H?[dockW()+70,70]:[48,90],paddingBottomRight:W>H?[70,60]:[48,Math.min(530,H*.66)],maxZoom:15.4,animate:false});
+    const fit=()=>map.fitBounds([origin,D,...pts,...(dest.wasPos?[dest.wasPos]:[])],{paddingTopLeft:W>H?[dockW()+70,70]:[48,Math.min(90,(H-low())*.36)],paddingBottomRight:W>H?[70,60]:[48,low()+32],maxZoom:15.4,animate:false});fit();
+    let fitT=0;addEventListener('resize',()=>{clearTimeout(fitT);fitT=setTimeout(()=>{map.invalidateSize({animate:false});fit()},200)}); // 轉方向後路線還在畫面裡
     // 把太靠近的照片推開，才不會疊在一起
     const px=pts.map(p=>map.latLngToContainerPoint(p)),fix=[map.latLngToContainerPoint(origin),map.latLngToContainerPoint(D)];
     for(let n=0;n<80;n++)px.forEach((a,i)=>[...px,...fix].forEach((b,j)=>{
       if(i===j)return;let x=a.x-b.x,y=a.y-b.y,d=Math.hypot(x,y);if(d>=70)return;
       if(d<1){x=Math.cos(i*2);y=Math.sin(i*2);d=1}
-      a.x=clamp(a.x+x/d*4,W>H?dockW()+44:36,W-36);a.y=clamp(a.y+y/d*4,W>H?50:84,W>H?H-44:Math.max(200,H-520));
+      a.x=clamp(a.x+x/d*4,W>H?dockW()+44:36,W-36);a.y=clamp(a.y+y/d*4,W>H?50:Math.min(84,(H-low())*.3),W>H?H-44:H-low()-26);
     }));
     px.forEach((q,i)=>{const g=map.containerPointToLatLng(q);pts[i]=[g.lat,g.lng]});
     const l=pts[pts.length-1]||origin;
     go=curve([origin,...pts,...(dest.was?[D]:[])],8);tail=dest.was?[]:curve([pts[pts.length-2]||origin,l,[l[0]+(D[0]-l[0])*.35+dx*.1,l[1]+(D[1]-l[1])*.35-dy*.1],[l[0]+(D[0]-l[0])*.72,l[1]+(D[1]-l[1])*.72]],8).slice(8);
   }
-  const S=$('#sheet');S.className='panel end';
-  S.innerHTML=`<div class="ticket"><div class="top"><h2 tabindex="-1">${esc(CONFIG.endLine)}</h2><canvas id="wx" role="img" width="58" height="16" aria-label="一路上的天氣：星星、雲、下雨"></canvas></div>
-    <div class="film" aria-hidden="true">${got.map(i=>`<span style="background-image:url(${i.thumb})"></span>`).join('')}</div>
-    <figure id="mine"><canvas role="img" aria-label="${esc(CONFIG.routeLine)}"></canvas><figcaption>${esc(CONFIG.routeLine)}</figcaption></figure>
-    <div class="leg">${dest.was?`<small>原本要去</small><small>已抵達</small><b class="old">${esc(dest.was)}</b><b>${esc(dest.name)}</b>`:`<small>尚未抵達</small><small>預計抵達時間</small><b>${esc(dest.name)}</b><b>沒有預計</b>`}</div>
-    <p class="count">停靠 ${got.length} 個地方，路過 ${missed} 個。</p>
-    </div>
-    <div id="endBtns"><button class="btn btn-outline sm2" id="four2">拍貼</button><button class="btn btn-primary" id="again">${esc(CONFIG.againText)}</button></div>`;
   await wait(60);P.classList.remove('leave');S.classList.add('on');$('#again').onclick=()=>location.reload();$('#four2').onclick=fourOpen;camIcon('#four2',2);if(fSaved)$('#endBtns').classList.add('saved');$('#sheet h2').focus({preventScroll:true});
   {const x=$('#wx').getContext('2d');['star','cloud','rain'].forEach((n,i)=>stamp(x,n,8+i*20,8,14,!i))}
-  {const c=$('#mine canvas'),w=c.clientWidth,h=c.clientHeight,d=Math.min(2,devicePixelRatio||1),x=c.getContext('2d');c.width=w*d;c.height=h*d;const t0=performance.now()+500,step=t=>{if(!c.isConnected)return;const p=RM()?1:clamp((t-t0)/1700,0,1);x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);if(p>0)drawRoute(x,12,12,w-24,h-24,clamp(h*.09,6,11),{p,dots:true});if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+  {const c=$('#mine canvas'),x=c.getContext('2d'),t0=performance.now()+500;let w=0,h=0,d=1,p=0;
+    const draw=()=>{x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);if(p>0)drawRoute(x,12,12,w-24,h-24,clamp(h*.09,6,11),{p,dots:true})},
+    size=()=>{if(!c.clientWidth||(c.clientWidth===w&&c.clientHeight===h))return;w=c.clientWidth;h=c.clientHeight;d=Math.min(2,devicePixelRatio||1);c.width=w*d;c.height=h*d;draw()},
+    step=t=>{if(!c.isConnected)return;p=RM()?1:clamp((t-t0)/1700,0,1);draw();if(p<1)requestAnimationFrame(step)};
+    size();new ResizeObserver(size).observe(c);requestAnimationFrame(step)} // 手機轉方向就照新的大小重畫
   await wait(650);$('#ar').hidden=true;
   if(map){
     const o={interactive:false,lineCap:'round',lineJoin:'round'};
