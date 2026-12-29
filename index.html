@@ -44,6 +44,14 @@ const CONFIG={
   stopSudden:'不知道什麼時候加進來的。',
   // 第三站走完，問要不要改。{目的地} 會換成觀眾一開始輸入的地方
   destAgain:'還要去{目的地}嗎？',
+  // 出發前的小卡，告訴觀眾這一趟要做什麼。不要就留空 []
+  trip:['看到照片，就往前丟，會鋪成路。','被什麼吸引了，就拍下來，會多一個停靠站。','走完之後，相機會印出四格照片。'],
+  // 第一站走完：先問被什麼吸引，拍到的東西會變成下一個停靠站
+  lureAsk:'你被什麼吸引了？',
+  lureText:'把它拍下來，就會變成下一個停靠站。',
+  camStop:'被什麼吸引了？拍下來，變成停靠站。',  // 打開相機時，相機說的話
+  camFree:'看到什麼就拍下來，也會鋪成路。',
+  clipMax:6,          // 錄影最長幾秒（沒有聲音）
   // 停靠站的選項，突然被新增的也從這裡抽
   stopSuggest:['海邊','回家','租屋處','吃火鍋'],
 
@@ -89,7 +97,6 @@ const CONFIG={
   photoFull:'fit',    // 點照片放大：'fit' 整張都看得到，旁邊是同一張照片的灰階；'fill' 直接裁切填滿
 
   goText:'仍要出發',   // 主按鈕的字
-  inviteAt:1,         // 第幾站主動問觀眾要不要放一張自己的照片，0 就不問
   fourWords:['咦？','又分心了','哇阿','好吧。','仍要出發','沒有預計'], // 四格照片上的字貼紙，隨機出現
   saveAll:false,      // 放大照片時的「存下來」：false 只能存觀眾自己的，true 連你的照片也可以存
   collectAfter:9,     // 照片桌放著幾秒就自己收進相機；有人在玩會重新算，0 就要自己按
@@ -133,7 +140,6 @@ h1,h2,p{margin:0}
 .cta:disabled{background:var(--ground);color:var(--sub)}
 .go{background:var(--go);color:var(--ink)}
 .go:active{background:var(--go-press)}
-
 /* ───── 地圖 ───── */
 #pMap{background:var(--ground);transition:transform .7s cubic-bezier(.6,0,.9,.5),opacity .55s .1s}
 #pMap.leave{transform:scale(2.6);opacity:0;pointer-events:none}
@@ -227,7 +233,6 @@ h1,h2,p{margin:0}
 .count,.credit{text-wrap:balance}
 .credit{font:500 18px/1.5 var(--f);margin-top:var(--s2)}
 #sheet.end .go{margin-top:var(--s3)}
-
 /* ───── AR ───── */
 #ar{background:linear-gradient(#58707a,#a8b8b2 52%,#4b5652);overflow:clip;touch-action:none;color:var(--snow);animation:fade .6s}
 @keyframes fade{from{opacity:0}}
@@ -278,8 +283,6 @@ h1,h2,p{margin:0}
 #doubt{position:absolute;z-index:5;inset:0;display:grid;place-items:center;pointer-events:none}
 #doubt b{font:900 clamp(60px,21vw,140px)/1.15 var(--f);text-align:center;padding:0 20px 8vh;text-wrap:balance;text-shadow:0 2px 6px rgb(8 20 14/.7),0 6px 40px rgb(8 20 14/.7);animation:thru 1.9s both}
 @keyframes thru{0%{transform:scale(.1);opacity:0}25%{transform:scale(.85);opacity:1;animation-timing-function:linear}72%{transform:scale(1.02);opacity:1;animation-timing-function:cubic-bezier(.7,0,1,.6)}100%{transform:scale(5);opacity:0}}
-
-
 /* ───── 展示用 QR 頁（網址後面加 ?qr）───── */
 #qr{z-index:50;background:var(--sign);color:var(--snow);padding:3vmin;display:grid}
 #qr .in{border:5px solid var(--snow);border-radius:18px;display:flex;flex-wrap:wrap-reverse;gap:6vmin 7vw;align-items:center;justify-content:center;align-content:center;padding:4vmin}
@@ -290,7 +293,6 @@ h1,h2,p{margin:0}
 #warn{position:fixed;z-index:60;inset:auto 0 0;background:var(--paper);border-top:5px solid var(--red);padding:var(--s4) 22px calc(var(--s4) + var(--bot))}
 @media (max-height:700px){#sheet .modes{margin-top:var(--s3)}.ticket h2{font-size:46px!important}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-
 /* ═══════════ 白紙、斜線、一個藍 ═══════════ 深淺都用斜線畫，黑色只給字和小圖示，藍色只給「可以按的」和「走過的」 */
 @font-face{font-family:"Cubic 11";src:url("https://cdn.jsdelivr.net/gh/ACh-K/Cubic-11@main/fonts/web/Cubic_11.woff2") format("woff2");font-display:swap}
 :root{--blue:#99ffff;--k:#111;--g:#666;--line:#d9d9d9;--mid:#bdbdbd;--w:#fff;
@@ -396,7 +398,6 @@ html,body{background:var(--w)}
 #qr .in{border:0;border-radius:0}#qr h1{background:var(--w)}#qr p{background:var(--w)}
 #code{background:var(--w);border:var(--bd)}
 #warn{background:var(--w);color:var(--k);border-top:var(--bd)}
-
 /* ───── 顆粒取代斜線、照片滿版、藍色方塊轉場 ───── */
 #mist{background:var(--grain) 0 0/256px;opacity:.5;-webkit-mask:none;mask:none;image-rendering:pixelated}
 #pMap,#map,.leaflet-container,#ar.nocam,#qr{image-rendering:pixelated}
@@ -415,13 +416,11 @@ html,body{background:var(--w)}
 .ticket .top canvas{height:32px;image-rendering:pixelated}
 .mk .was i{filter:none}
 .ticket .top h2{white-space:nowrap}.ticket .top canvas{min-width:0;height:auto;width:min(116px,36%)}
-
 /* ───── 跑馬燈、轉場、放大照片的背景 ───── */
 #back{image-rendering:pixelated;background:#777}
 #wipe b{font-size:var(--t-big);white-space:normal}#wipe small{font-size:var(--t-m);color:var(--g)}
 #wipe.on{background:var(--w) var(--hatch) 50% 50%/600px;image-rendering:pixelated}#wipe.on div>*{background:var(--w);padding:2px 12px}
 #doubt b{font-size:clamp(72px,min(24vw,26vh),144px)}
-
 /* ───── 結尾：散在桌上的照片 ───── */
 #pile{position:fixed;inset:0;z-index:30;background:#ececec;color:var(--k);overflow:hidden;touch-action:none;transition:opacity .45s}
 #pile.out{opacity:0;pointer-events:none}
@@ -440,7 +439,6 @@ html,body{background:var(--w)}
 .card>*,#lookP>*{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
 #pileF{position:absolute;z-index:1;left:0;right:0;bottom:0;display:flex;align-items:center;gap:var(--s4);padding:var(--s3) 24px calc(var(--s3) + var(--bot));background:var(--w);border-top:var(--bd)}
 #pileT{flex:1;min-width:0;font-size:var(--t-m);line-height:1.35}
-#pileGo{flex:none;width:auto;padding:0 var(--s5)}
 #look{position:absolute;z-index:2;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s5);padding:24px;background:rgb(236 236 236/.94);animation:fade .2s;cursor:pointer}
 #lookP{flex:none;background:var(--mist);box-shadow:0 0 0 1.5px var(--k)}
 #lookB{width:100%;max-width:520px;min-height:0;overflow-y:auto;touch-action:pan-y}
@@ -449,7 +447,6 @@ html,body{background:var(--w)}
 #lookX{height:48px;padding:0 var(--s4);background:var(--w);border:var(--bd);font-size:var(--t-m)}
 @media (orientation:landscape){#look{flex-direction:row;gap:40px}#lookB{width:auto;flex:0 1 360px}#log{columns:2;column-gap:48px}#log h3,#log ul{break-inside:avoid}#log h3{break-after:avoid}}
 #pileT span{display:inline-block}
-
 /* ───── 上線檢查：橫放、長地名、鍵盤、提示 ───── */
 [tabindex="-1"]:focus{outline:none}
 #sr,.srh{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -468,7 +465,6 @@ html,body{background:var(--w)}
 @media (hover:hover){.cta:hover:not(:disabled),.go:hover{background:var(--go-press)}#chips button:hover,.sm:hover{background:#eee}.card:hover{box-shadow:0 0 0 3px var(--k)}}
 @media (max-height:480px){.dead{height:76px;margin-top:var(--s2)}.panel{max-height:calc(100% - var(--kb))}#sheet h2{font-size:var(--t-l)}.no{margin-top:var(--s2);padding-top:var(--s2)}
   .ticket{padding-top:var(--s4)}.ticket h2{font-size:var(--t-xl)!important}.film{margin:var(--s3) 0 var(--s2)}.film span{aspect-ratio:auto;height:44px}.leg{padding-bottom:var(--s2)}.count{padding-top:var(--s2)}}
-
 /* ───── 結尾：拿起來、翻到背面 ───── */
 #log h1{margin:0;font-size:var(--t-l);line-height:1.35;color:var(--k)}#log h2{display:flex;align-items:center;gap:var(--s2);margin:var(--s4) 0 var(--s1);font-size:var(--t-m)}#log h2 canvas{width:32px;height:32px;image-rendering:pixelated}
 #pileF{gap:var(--s3)}#mute2{flex:none;width:48px;height:48px;display:grid;place-items:center}#mute2.off .on,#mute2:not(.off) .no{display:none}
@@ -489,8 +485,7 @@ html,body{background:var(--w)}
 .it.full:focus-visible{outline:0;box-shadow:none}
 #log li b{align-self:flex-start}
 #pileT span{white-space:nowrap}
-@media (max-width:374px){#pileF{gap:var(--s1);padding-left:16px;padding-right:16px}#pileT{font-size:var(--t-s)}#pileGo{padding:0 var(--s3)}}
-
+@media (max-width:374px){#pileF{gap:var(--s1);padding-left:16px;padding-right:16px}#pileT{font-size:var(--t-s)}}
 /* ───── 結尾的桌面：暗灰顆粒，字的後面留一塊乾淨的底 ───── */
 #pile{background:#3b3e41}
 #dust{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
@@ -502,7 +497,6 @@ html,body{background:var(--w)}
 @media (hover:hover){.card:hover{box-shadow:0 0 0 6px var(--w),0 0 0 7.5px var(--k)}}
 .card:focus-visible{outline:4px solid var(--blue);outline-offset:6px}
 #look{background:rgb(40 43 45/.9)}#lookBar :focus-visible{outline-color:var(--blue)}
-
 #log ul{width:fit-content;max-width:100%;background:#303336;margin-left:-8px;padding:2px 0 4px}#log li{background:none;margin-left:0}#log h2{margin-bottom:0}#log h1{margin-bottom:0}
 @media (max-height:600px){#log ul{padding:0}#log h1,#log>p,#log h2,#log li{padding-top:0;padding-bottom:0}}
 /* 桌面上慢慢飄過的小圖，在文字和照片後面 */
@@ -511,7 +505,6 @@ html,body{background:var(--w)}
 #drift canvas{display:block;image-rendering:pixelated;animation:bob 5s ease-in-out var(--s) infinite alternate}
 @keyframes drift{from{transform:translateX(calc(100vw + 60px))}to{transform:translateX(-60px)}}
 @keyframes bob{from{transform:translateY(-7px)}to{transform:translateY(7px)}}
-
 /* ───── 三種玩法、放自己的照片 ───── */
 .it .pic .cov{position:absolute;inset:0;image-rendering:pixelated;filter:none!important;transition:opacity .35s}
 .it .pic .cov.gone{opacity:0}
@@ -519,75 +512,20 @@ html,body{background:var(--w)}
 #addBtn{position:absolute;z-index:4;left:0;right:0;bottom:calc(96px + var(--bot));margin:auto;width:max-content;height:48px;padding:0 var(--s4);background:var(--w);border:var(--bd);color:var(--k);font-size:var(--t-m)}
 #addBtn:active{background:var(--blue)}
 .viewing #addBtn,.shooting #nav,.shooting #foot,.shooting #stage,.shooting #road,.shooting #hand,.shooting #hint,.shooting #side,.shooting #odd{visibility:hidden}
-#addCard{position:absolute;z-index:8;inset:0;display:grid;place-items:center;padding:24px;background:rgb(255 255 255/.7)}
-#addCard>div{width:100%;max-width:420px;background:var(--w);border:var(--bd);padding:var(--s5) 24px}
-#addCard h2{font-size:var(--t-l);line-height:1.4}#addCard p{margin:var(--s2) 0 var(--s5);color:var(--g);line-height:1.6}
-#addPick{display:block;width:100%;height:60px;margin-top:var(--s3);background:var(--w);border:var(--bd);font-size:var(--t-l)}
-#addNo{display:block;width:100%;height:48px;margin:var(--s2) 0 calc(var(--s3)*-1);text-decoration:underline;text-underline-offset:4px}
 .shooting #cam{filter:none!important}.shooting #mist{display:none}
-#shoot{position:absolute;z-index:8;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s4)}
-#frame{position:relative;flex:none;border:4px solid var(--w);box-shadow:0 0 0 1.5px var(--k),0 0 0 200vmax rgb(20 22 24/.62);display:grid;place-items:center}
-#count{font-size:120px;line-height:1;color:var(--w);-webkit-text-stroke:10px var(--k);paint-order:stroke fill}
-#shoot .bar2{position:relative;display:flex;gap:var(--s3)}#snap{width:auto;padding:0 40px}#snapNo{height:60px}
-@media (max-height:480px){#hint,#her,#odd{bottom:calc(140px + var(--bot))}#addBtn{bottom:calc(84px + var(--bot))}#shoot{flex-direction:row}#shoot .bar2{flex-direction:column}}
+@media (max-height:480px){#hint,#her,#odd{bottom:calc(140px + var(--bot))}#addBtn{bottom:calc(84px + var(--bot))}}
 .colour .it .pic canvas{filter:none}
 #log.tight{line-height:1.22}#log.tight h2{margin-top:var(--s2);font-size:var(--t-s)}#log.tight h2 canvas{width:16px;height:16px}#log.tight ul{padding:0}#log.tight h1,#log.tight>p,#log.tight h2,#log.tight li{padding-top:0;padding-bottom:0}#log.tight li span{-webkit-line-clamp:1}
 @media (orientation:landscape){#addBtn{left:auto;right:24px;margin:0;bottom:calc(92px + var(--bot))}#hint,#her,#odd{bottom:calc(88px + var(--bot))}}
-
 /* ───── 相機 ───── */
-#shoot{gap:0;justify-content:space-between;background:none;color:var(--w)}
-#frame{margin:auto;border:0;box-shadow:none;z-index:0;overflow:hidden}
-#body{position:absolute;z-index:1;inset:0;width:100%;height:100%;pointer-events:none}
-#fall{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
-#count{position:relative;z-index:2}
 /* 觀景窗裡的圓角框線和對焦方塊 */
-#mark{position:absolute;inset:17% 19%;pointer-events:none}
-#mark i{position:absolute;width:26%;max-width:84px;height:26%;max-height:64px;border:0 solid var(--blue);filter:drop-shadow(0 0 1px rgb(20 22 24/.55))}
-#mark i:nth-child(1){left:0;top:0;border-width:7px 0 0 7px;border-top-left-radius:26px}
-#mark i:nth-child(2){right:0;top:0;border-width:7px 7px 0 0;border-top-right-radius:26px}
-#mark i:nth-child(3){left:0;bottom:0;border-width:0 0 7px 7px;border-bottom-left-radius:26px}
-#mark i:nth-child(4){right:0;bottom:0;border-width:0 7px 7px 0;border-bottom-right-radius:26px}
-#mark b{position:absolute;left:50%;top:50%;width:52px;height:38px;margin:-19px 0 0 -26px;border-radius:4px;background:var(--blue);opacity:.42;filter:blur(1.5px)}
-#frame.click #mark b{opacity:.95}
-#frame::before{content:none}
-#frame::after{content:"";position:absolute;z-index:3;inset:0;background:#17191b;transform:scaleY(0)}
-#frame.click::after{animation:blade .24s linear}
 @keyframes blade{0%,100%{transform:scaleY(0)}40%,60%{transform:scaleY(1)}}
-#camTop,#shoot .bar2{position:relative;z-index:2;width:100%;display:flex;align-items:center;justify-content:space-between;padding:0 24px}
-#camTop{height:64px;padding-top:var(--top);font-size:var(--t-m)}
-#camTop i{display:inline-block;width:12px;height:12px;margin-right:8px;background:var(--blue);border-radius:50%}
-#shoot button{color:var(--w)}
-#snapNo{height:48px;background:none;border:0;padding:0 0 0 var(--s4);color:var(--w)}
-#shoot .bar2{height:128px;gap:0;padding:0 16px var(--bot)}
-#snap{width:80px;height:80px;padding:0;display:grid;place-items:center;border:4px solid var(--w);border-radius:50%;background:var(--blue);box-shadow:inset 0 0 0 4px #303437;flex:none}
-#snap:active{background:var(--w)}#snap canvas{pointer-events:none}
-.key{width:52px;height:68px;padding:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:var(--t-s);line-height:20px;white-space:nowrap;flex:none}
-.key[hidden]{display:flex;visibility:hidden}
-.key b{width:44px;height:44px;display:grid;place-items:center;border:2px solid var(--w);border-radius:14px;background:#454a4e}
-.key[aria-pressed=true] b{background:var(--blue)}
-#shoot :focus-visible{outline-color:var(--blue);outline-width:3px}
-#lastPic b{background:#454a4e center/cover}
-#noteCard{position:absolute;z-index:8;inset:0 0 var(--kb);display:grid;place-items:center;padding:16px 24px;background:rgb(255 255 255/.7);overflow-y:auto;touch-action:pan-y}
-#noteCard>div{width:100%;max-width:420px;background:var(--w);border:var(--bd);padding:24px}
-#notePic{height:min(34vh,260px);display:grid;place-items:center;margin-bottom:var(--s4);background:var(--ground)}
-#notePic canvas{max-width:100%;max-height:min(34vh,260px);display:block;border:var(--bd);animation:dev 1.1s steps(9)}
 @keyframes dev{from{filter:grayscale(1) contrast(.2) brightness(1.7)}to{filter:none}}
-#noteCard label{display:flex;justify-content:space-between;font-size:var(--t-m)}#noteCard label small{font-size:var(--t-s);color:var(--g)}
-#note{display:block;width:100%;height:84px;margin:var(--s2) 0 var(--s4);padding:10px 12px;border:var(--bd);border-radius:0;background:var(--w);color:var(--k);font-size:var(--t-m);line-height:1.5;resize:none;outline:0;-webkit-user-select:text;user-select:text}
-#note:focus{box-shadow:0 0 0 1.5px var(--k),0 4px 0 1.5px var(--blue)}#note::placeholder{color:#767676;opacity:1}
-#noteRow{display:flex;gap:var(--s2);margin-top:var(--s2)}#noteRow .sm{flex:1;padding:0}
-@media (orientation:landscape){
-  #shoot{flex-direction:row}#camTop{flex-direction:column;align-items:flex-start;width:150px;height:100%;padding:20px 0 16px 24px}#snapNo{padding:0}
-  #shoot .bar2{width:150px;height:100%;padding:0 16px 0 0;display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"a b" "c c" "d e";align-content:center;justify-items:center;gap:20px 0}
-  #skyKey{grid-area:a}#timeKey{grid-area:b}#snap{grid-area:c}#lastPic{grid-area:d}#flipCam{grid-area:e}
-  #noteCard>div{max-width:760px;display:grid;grid-template-columns:1fr 1fr;gap:0 24px;padding:20px}#notePic{height:100%;margin:0;min-height:0}#notePic canvas{max-height:min(66vh,340px)}}
-@media (max-height:480px){#note{height:58px;margin-bottom:var(--s2)}#noteCard .go{height:48px;line-height:45px}}
 /* 小圖飄在照片前面，純裝飾；下面剛好是文字時先淡掉 */
 #drift{z-index:0}#drift i{transition:opacity .35s}#drift i.off{opacity:0}
-
 /* ───── 說明頁 ───── */
 #intro{position:fixed;z-index:30;inset:0;background:#e4e6e7;color:var(--k);display:grid;grid-template-rows:1fr auto;overflow:hidden;touch-action:none;transition:opacity .35s}
-#intro.out{opacity:0;pointer-events:none}#intro[hidden],#four[hidden]{display:none}
+#intro.out{opacity:0;pointer-events:none}#intro[hidden]{display:none}
 #inDust{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
 #inBox{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s5);min-height:0;padding:calc(24px + var(--top)) 24px 8px}
 #inArt{flex:none;image-rendering:pixelated;background:var(--w);box-shadow:0 0 0 1.5px var(--k)}
@@ -604,120 +542,39 @@ html,body{background:var(--w)}
 @media (orientation:landscape){#inBox{flex-direction:row;gap:clamp(24px,5vw,72px)}#inTx{min-height:0;max-width:420px}#inBar{padding:8px 40px calc(20px + var(--bot))}}
 @media (max-width:374px){#inNext{min-width:96px;padding:0 var(--s2);font-size:var(--t-m)}#inDots{gap:6px}#inBox{gap:var(--s4)}}
 /* ───── 四格照片 ───── */
-#fourBtn{flex:none;height:60px;padding:0 var(--s4);background:var(--w);border:var(--bd);font-size:var(--t-m)}
-@media (orientation:portrait){#fourBtn{position:absolute;right:24px;bottom:calc(100% + 12px);height:48px}}
 #endBtns{display:flex}#endBtns>*{flex:1;width:auto}#endBtns .sm2{height:60px;background:var(--w);border:var(--bd);border-right:0;font-size:var(--t-m)}
-#four{position:fixed;z-index:45;inset:0;background:#e4e6e7;color:var(--k);display:flex;flex-direction:column;gap:12px;padding:calc(16px + var(--top)) 24px calc(16px + var(--bot))}
-#fourPv{flex:1;min-height:0;display:grid;place-items:center}
-#fourPv>*{display:block;max-width:100%;max-height:100%;min-height:0;box-shadow:0 0 0 1.5px var(--k);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
-#fourSide{flex:none;display:flex;flex-direction:column;gap:10px;min-width:0}
-#four h2{font-size:var(--t-l);line-height:1.3}#fourMsg{font-size:var(--t-s);line-height:1.5;min-height:1.5em}
-#fourTray{display:flex;gap:10px;overflow-x:auto;padding:4px;touch-action:pan-x;scrollbar-width:thin}
-#fourTray button{position:relative;flex:none;width:64px;height:64px;padding:0;border:var(--bd);background:var(--mist) center/cover}
-#fourTray b{position:absolute;right:-5px;top:-5px;width:24px;height:24px;border:var(--bd);background:var(--blue);font-size:var(--t-s);line-height:20px;text-align:center}
-#fourTray button[aria-pressed=true]{box-shadow:0 0 0 3px var(--blue),0 0 0 4.5px var(--k)}
-#fourOpt{display:flex;gap:10px}#fourOpt button,#fourX{flex:1;height:48px;padding:0 var(--s2);background:var(--w);border:var(--bd);font-size:var(--t-m)}
-#fourGo{display:flex;gap:10px}#fourGo .go{flex:2;width:auto}#fourX{height:60px}
-@media (orientation:landscape){#four{flex-direction:row;gap:40px;padding:24px 40px}#fourSide{width:min(420px,46vw);justify-content:center}
-  #fourTray{flex-wrap:wrap;overflow:hidden auto;max-height:min(244px,38vh);touch-action:pan-y}}
-@media (max-height:480px){#four h2{display:none}#fourSide{gap:6px}#fourTray button{width:52px;height:52px}#fourX,#fourGo .go{height:48px;line-height:45px}}
-
 /* ───── 拍自己的照片：大顆藍色相機鈕 ───── */
 #addBtn{height:64px;display:flex;align-items:center;gap:12px;padding:0 20px;background:var(--blue);font-size:var(--t-l);box-shadow:0 0 0 4px var(--w),0 0 0 5.5px var(--k)}
-#addBtn[hidden]{display:none}#addBtn:active{background:var(--w)}#addBtn canvas,#fourBtn canvas,#four2 canvas,#addArt canvas,#readyCam canvas{flex:none;image-rendering:pixelated}
+#addBtn[hidden]{display:none}#addBtn:active{background:var(--w)}#addBtn canvas,#four2 canvas{flex:none;image-rendering:pixelated}
 #addBtn.call{animation:nudge 2.4s steps(2) infinite}
 @keyframes nudge{0%,76%,100%{transform:none}80%,92%{transform:translateY(-6px) rotate(-1.5deg)}86%{transform:translateY(0) rotate(1.5deg)}}
 @media (orientation:portrait){#hint,#her,#odd{bottom:calc(182px + var(--bot))}}
-#addCard>div{position:relative}#addArt{display:grid;place-items:center;height:96px;margin-bottom:var(--s3);background:#e4e6e7}#addCard p{white-space:pre-line}
-@media (max-height:480px){#addBtn{height:52px;font-size:var(--t-m);padding:0 14px}#addCard>div{padding:16px 24px}#addArt{display:none}#addCard p{margin-bottom:var(--s3)}}
+@media (max-height:480px){#addBtn{height:52px;font-size:var(--t-m);padding:0 14px}}
 /* ───── 四格照片：明顯的入口 ───── */
-#fourBtn{display:flex;align-items:center;gap:10px;background:var(--blue);font-size:var(--t-m)}#pileGo{background:var(--w);font-size:var(--t-m)}
-@media (orientation:portrait){#fourBtn{height:60px;font-size:var(--t-l);box-shadow:0 0 0 4px var(--w),0 0 0 5.5px var(--k)}}
 #endBtns .sm2{background:var(--blue);display:flex;align-items:center;justify-content:center;gap:8px}#endBtns .go{background:var(--w);font-size:var(--t-m)}
 #endBtns.saved .sm2{background:var(--w)}#endBtns.saved .go{background:var(--blue)}
-#ready{position:absolute;z-index:3;inset:0;display:grid;place-items:center;padding:16px 24px;background:rgb(24 27 29/.72)}#ready[hidden]{display:none}
-#ready>div{width:100%;max-width:380px;background:#e4e6e7;border:var(--bd);padding:20px 24px 24px;text-align:center;animation:pop .3s steps(5)}
 @keyframes pop{from{transform:translateY(40px) scale(.9);opacity:0}}
-#readyCam{position:relative;z-index:1;height:126px}#readyCam canvas{display:block;margin:auto}
-#readyOut{height:min(34vh,290px);margin:-16px auto 16px;overflow:hidden;width:100%}
-#readyOut canvas{display:block;width:150px;margin:0 auto;box-shadow:0 0 0 1.5px var(--k);animation:out 1.7s steps(22) .25s both}
 @keyframes out{from{transform:translateY(-100%)}}
-#ready h2{font-size:var(--t-l);line-height:1.4}#ready p{margin:4px 0 16px;font-size:var(--t-m);line-height:1.5}#readyNo{width:100%;height:48px;margin-top:8px;background:none;border:0;font-size:var(--t-m);color:var(--k)}
-@media (orientation:landscape){#ready>div{max-width:720px;display:grid;grid-template-columns:240px 1fr;gap:0 32px;padding:20px 32px;align-items:center;text-align:left}#readyPic{height:min(74vh,440px);overflow:hidden}#readyOut{height:calc(100% - 110px);margin-bottom:0}#readyNo{text-align:center}}
 /* 版型按鈕 */
-#fourSty{display:flex}#fourSty button{flex:1;height:48px;padding:0;background:var(--w);border:var(--bd);font-size:var(--t-m)}#fourSty button+button{border-left:0}#fourSty button[aria-pressed=true]{background:var(--blue)}
-#fourPv.new img{animation:drop .8s steps(12)}@keyframes drop{from{transform:translateY(-105%)}}#fourPv{overflow:hidden}#fourPv>*{box-shadow:none;outline:1.5px solid var(--k);outline-offset:-1.5px}
-@media (orientation:portrait) and (max-height:700px){#four{gap:8px}#four h2{display:none}#fourSide{gap:7px}#fourTray button{width:52px;height:52px}#fourSty button,#fourOpt button{height:44px}#fourX,#fourGo .go{height:52px;line-height:49px}}
-@media (max-height:480px){#fourTray{max-height:62px;flex-wrap:nowrap;overflow:auto hidden;touch-action:pan-x}#fourSty button,#fourOpt button{height:44px}}
-@media (prefers-reduced-motion:reduce){#addBtn.call,#ready>div,#readyOut canvas,#fourPv.new img{animation:none}}
-@media (orientation:portrait) and (max-height:620px){#readyCam{height:84px}#readyCam canvas{height:84px}#readyOut{height:150px;margin-bottom:12px}#ready>div{padding:12px 20px}#ready p{margin-bottom:10px}}
-
+@keyframes drop{from{transform:translateY(-105%)}}
+@media (prefers-reduced-motion:reduce){#addBtn.call{animation:none}}
 /* ───── 圓盤：一路上的照片收成一圈 ───── */
-#pileGo2,#reelGo{flex:none;width:auto;min-width:148px;height:60px;line-height:57px;padding:0 var(--s5);background:var(--blue)}
+#reelGo{flex:none;width:auto;min-width:148px;height:60px;line-height:57px;padding:0 var(--s5);background:var(--blue)}
 #cards{transition:opacity .3s}#pile.reel #cards{opacity:0;pointer-events:none}#pile.gather #log,#pile.reel #log,#pile.gather #drift,#pile.reel #drift{opacity:0;transition:opacity .3s}#pile.gather #pileF,#pile.reel #pileF{visibility:hidden}
 .card.fly{transition:transform .55s cubic-bezier(.5,0,.3,1)!important}
-#reel{position:absolute;z-index:1;inset:0;color:var(--w);opacity:0;pointer-events:none;transition:opacity .3s}#reel[hidden]{display:none}#pile.reel #reel{opacity:1;pointer-events:auto}
-#rBox{position:absolute;inset:0 0 calc(84px + var(--bot));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:calc(12px + var(--top)) 16px 12px}
-#rView{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
-#rRow{display:flex;align-items:center;gap:12px}
-#rRow button{flex:none;width:48px;height:56px;padding:0;background:var(--w);border:var(--bd);font-size:var(--t-l);color:var(--k)}
-#rPic{flex:none;overflow:hidden;border-radius:26px;background:#111;box-shadow:0 0 0 6px #16181a,0 0 0 7.5px #6a7075}
-#rPic>*{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}#rPic.tick>*{animation:tick .16s steps(3)}
 @keyframes tick{from{transform:translateX(26%);opacity:.3}}
-#rCap{text-align:center;font-size:var(--t-m);line-height:1.4;min-height:2.8em;max-width:360px}#rCap b{display:inline-block;padding:0 7px;margin-right:8px;background:var(--blue);color:var(--k);font-weight:inherit}#rCap span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#disc{position:relative;flex:none;border-radius:50%;touch-action:none;cursor:grab;filter:drop-shadow(0 5px 0 rgb(0 0 0/.35))}#disc:active{cursor:grabbing}
-#disc canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#rRing{will-change:transform}
-#rPin{position:absolute;z-index:2;left:50%;top:-9px;width:26px;height:20px;margin-left:-13px;background:var(--blue);clip-path:polygon(0 0,100% 0,50% 100%);pointer-events:none}
-#reelF{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:12px 24px calc(12px + var(--bot));background:var(--w);border-top:var(--bd)}
-#reelF button{position:static;flex:none;width:auto;height:60px;line-height:normal;padding:0 var(--s4);box-shadow:none;border:var(--bd);font-size:var(--t-m);color:var(--k)}#reelF #rSave,#reelF #pileGo{background:var(--w)}#reelF #fourBtn{background:var(--blue)}
-#rHow{flex:1;min-width:0;color:var(--k);font-size:var(--t-m)}
-@media (orientation:portrait){#rHow{display:none}#reelF{gap:8px;padding-left:16px;padding-right:16px}#reelF button{flex:1 1 0;padding:0 4px;white-space:nowrap}#reelF #fourBtn{flex:1.5 1 0;justify-content:center;gap:6px}}
-@media (orientation:landscape){#rBox{flex-direction:row;gap:clamp(20px,6vw,88px)}}
-@media (max-width:374px){#fourBtn canvas{display:none}}
 /* 出片口：上面是細縫，下面是接盤 */
-#readyPic{position:relative;height:min(46vh,350px);margin:0 auto 16px;width:220px;overflow:hidden;border:var(--bd)}
-#readyMetal,#readyTray{position:absolute;left:0;width:100%}#readyMetal{top:0;height:100%}#readyTray{z-index:3;bottom:0;height:52px}
-#readyOut{position:absolute;z-index:2;left:0;right:0;top:46px;bottom:0;height:auto;margin:0;overflow:hidden;width:auto}
-#readyOut canvas{width:auto;height:calc(100% + 26px);margin:0 auto;transform-origin:50% 100%;transform:rotate(-1.5deg);animation:slot 2.3s .35s both}
 @keyframes slot{0%{transform:translateY(-101%);animation-timing-function:steps(9)}72%{transform:translateY(-16%);animation-timing-function:ease-in}84%{transform:translateY(0)}90%{transform:translateY(-3%) rotate(1deg)}100%{transform:rotate(-1.5deg)}}
-@media (orientation:landscape){#readyPic{height:min(74vh,440px);margin:0}}
-@media (orientation:portrait) and (max-height:620px){#readyPic{height:236px;margin-bottom:10px}#readyOut{height:auto;margin:0}}
-@media (prefers-reduced-motion:reduce){#readyOut canvas,#rPic.tick>*{animation:none}.card.fly{transition:none!important}}
-#disc canvas,#readyOut canvas,#rPic canvas,#fourPv img{image-rendering:auto}
-
+@media (prefers-reduced-motion:reduce){.card.fly{transition:none!important}}
 /* ───── 結尾只有一台相機：圓盤是鏡頭，照片從底下印出來 ───── */
-#noteRow .sm{white-space:nowrap}
 #reelGo{position:relative;overflow:hidden;background:var(--w)}#reelGo span{position:relative}
 #reelGo::before{content:"";position:absolute;inset:0;background:var(--blue);transform-origin:0 50%}
 #reelGo.arm::before{animation:arm var(--arm,8s) linear both}@keyframes arm{from{transform:scaleX(0)}}
-#pile.gather #reel{opacity:1;transition:none}#pile.gather:not(.reel) #cards{z-index:2}#pile.gather:not(.reel) #reelF,#pile.gather:not(.reel) #rView{visibility:hidden}
-#pile.gather:not(.reel) #rBody{animation:rise .42s steps(8)}@keyframes rise{from{transform:translateY(110%)}}
-#rBox{padding:calc(12px + var(--top)) 10px 10px;gap:0;transition:transform .75s steps(15)}
-#rBody{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:44px 22px 62px}
-#rSkin{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
-#rView{position:relative;gap:6px}#disc{filter:none}
-#rPic{border-radius:0;box-shadow:none;background:#111;padding:6px;clip-path:polygon(0 6px,6px 6px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 6px) calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 6px),0 calc(100% - 6px))}
-#rCap{color:var(--k)}#rRow{gap:10px}
-@media (orientation:landscape){#rBody{flex-direction:row;gap:clamp(20px,4vw,60px);padding:44px 34px 62px}}
-#reel.print #rBox{transform:translateY(var(--dy))}#reel.print #reelF{visibility:hidden}#reel.print #rView{visibility:hidden}
-#ready{display:block;padding:0;background:none;color:var(--w)}
-#ready>div{max-width:none;width:auto;display:block;padding:0;border:0;background:none;animation:none}
-#readyOut{position:absolute;z-index:1;left:50%;right:auto;top:calc(var(--y0) - 33px);bottom:auto;width:240px;height:calc(var(--sh) + 19px);margin:0 0 0 -120px;overflow:hidden}
-#readyOut canvas{width:auto;height:calc(100% - 14px);margin:0 auto;box-shadow:none;transform-origin:50% 0;transform:none;animation:print 2.4s .8s both}
+#pile.gather:not(.reel) #cards{z-index:2}
+@keyframes rise{from{transform:translateY(110%)}}
 @keyframes print{0%{transform:translateY(-101%);animation-timing-function:steps(11)}86%{transform:none}92%{transform:translateY(7px)}100%{transform:none}}
-#ready .tx{position:absolute;left:24px;right:24px;bottom:calc(20px + var(--bot));text-align:center;animation:fade .4s 2.6s both}
-#ready h2,#ready p{color:var(--w)}#readyNo{color:var(--w)}
-@media (orientation:landscape){#ready .tx{left:calc(50% + 130px);right:auto;bottom:auto;width:min(300px,calc(50vw - 160px));top:calc((var(--y0) + 100%)/2);transform:translateY(-50%);text-align:left}}
 /* 四格照片編輯頁：同一張桌子、同一個出片口 */
-#four{background:#3b3e41 var(--grain,none) 0 0/256px;color:var(--w)}
-#fourPv{display:flex;flex-direction:column;align-items:center;justify-content:center}
-#fourSlot{position:relative;z-index:0;flex:none;width:min(300px,86%);height:30px;outline:0;background:linear-gradient(#111,#111) 50% 14px/76% 8px no-repeat,#fff;border:4px solid #111;border-top:0;box-shadow:0 0 0 4px #fff;clip-path:inset(0 -8px -8px -8px)}
-#fourPv img,#fourPv canvas{flex:0 1 auto;min-height:0;max-height:calc(100% - 34px);margin-top:-12px;position:relative;z-index:1;outline:0;object-fit:contain}
-#fourPv.wide #fourSlot{width:min(560px,96%)}
-#four h2,#fourMsg{color:var(--w)}#four button{color:var(--k)}
-@media (prefers-reduced-motion:reduce){#rBox{transition:none}#pile.gather #rBody,#readyOut canvas,#ready .tx,#reelGo.arm::before{animation:none!important}}
-@media (orientation:portrait) and (max-height:619px){#rCap{min-height:1.5em;line-height:1.5}#rCap span{display:none}}
-
+@media (prefers-reduced-motion:reduce){#reelGo.arm::before{animation:none!important}}
 /* ───── 說明頁：會自己播的短片 ───── */
 #intro{grid-template-rows:minmax(0,1fr) auto}
 #inBox{gap:0;padding:0;align-items:stretch;justify-content:flex-start;flex-direction:column!important}
@@ -735,7 +592,6 @@ html,body{background:var(--w)}
 @media (max-width:374px){#inBar{gap:6px}#inDots{min-width:48px;gap:3px}#inNext{min-width:96px}}
 #intro{grid-template-columns:minmax(0,1fr)}
 @media (max-width:374px){#inBar{padding-left:16px;padding-right:16px}#inSkip{margin-left:0;padding:0}#inTx{padding-left:20px;padding-right:20px}}
-
 /* ───── 說明短片：一鏡到底，字都在畫面裡 ───── */
 #inTx,#inTx.first{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #inBar{background:var(--w);padding:10px 24px calc(10px + var(--bot))}#inDots{flex-basis:220px}
@@ -747,7 +603,6 @@ html,body{background:var(--w)}
 #inPause i{background:linear-gradient(90deg,#f1f3f3 5px,transparent 5px 9px,#f1f3f3 9px)}#inPause[aria-pressed=true] i{background:#f1f3f3}
 #inDots i,#inDots i.on{background:#4d5357;border:0;height:4px}#inDots i.done{background:var(--blue)}
 #intro :focus-visible{outline-color:var(--blue)}
-
 /* ───── 路上才出現的停靠站 ───── */
 #mapNote{pointer-events:none}
 #stopCard{position:absolute;z-index:8;inset:0 0 var(--kb);display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:16px 24px;background:rgb(255 255 255/.55);overflow-y:auto}
@@ -765,6 +620,98 @@ html,body{background:var(--w)}
 .mk span.old,.leg b.old{text-decoration:line-through;text-decoration-thickness:2px;color:var(--g)}
 @media (max-height:480px){#stopCard>div{max-width:640px}#stBody{padding:12px 24px 16px}#stTop{padding-top:10px}#stImg{width:52px;height:52px}#stChips{grid-template-columns:repeat(4,1fr)}#stList{grid-auto-flow:column;grid-auto-columns:1fr}#stSkip{height:44px;margin-bottom:-8px}}
 @media (prefers-reduced-motion:reduce){#stopCard>div{animation:none}}
+
+/* ═════ 全程同一台相機：左邊（上面）是螢幕，灰色握把上是按鈕，拍照、回看、四格照片都一樣 ═════ */
+.cbox{position:absolute;inset:0 0 var(--kb);display:grid;place-items:center;padding:calc(6px + var(--top)) 8px calc(6px + var(--bot));background:#3b3e41 var(--grain,none) 0 0/256px;color:var(--k)}
+.cbox[hidden]{display:none}
+#shoot{z-index:8}#four{position:fixed;z-index:45;inset:0}#reel{z-index:1;opacity:0;pointer-events:none;background:none}
+#pile.gather #reel,#pile.reel #reel{opacity:1}#pile.reel #reel{pointer-events:auto}#pile.gather:not(.reel) #cards{z-index:2}
+#pile.gather:not(.reel) #rBody{animation:rise .42s steps(8)}@keyframes rise{from{transform:translateY(110%)}}
+.cb{position:relative;width:100%;height:100%;min-height:0;max-width:640px;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);padding:42px 14px 20px}
+.cskin{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+.chead{position:relative;display:flex;align-items:center;gap:12px;min-height:56px;padding:0 4px 8px}
+.cface{flex:none;width:66px;height:42px;image-rendering:pixelated}
+.csay{flex:1;min-width:0;margin:0;font-size:var(--t-m);line-height:1.4;color:var(--k);text-wrap:pretty}
+.cx{flex:none;height:44px;padding:0 14px;background:var(--w);border:var(--bd);font-size:var(--t-m)}
+.cmain{position:relative;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center}
+.cgrip{position:relative;min-height:0;margin:14px 0 0;padding:14px 6px 0;overflow-y:auto;scrollbar-width:thin}
+.cgrip>div{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.cgrip>div[hidden]{display:none}
+.cgrip .go,.cgrip .sm{width:100%;min-width:0;padding:0 4px;white-space:nowrap}.cgrip .go{height:56px;line-height:normal;display:flex;align-items:center;justify-content:center;gap:10px}.cgrip .go[hidden]{display:none}.cgrip .go canvas{image-rendering:pixelated}.cgrip .go:disabled{background:#e9ebec;color:#5c6164}
+.cgrip .sm{background:var(--w);font-size:var(--t-m)}.crow{display:flex;gap:8px}.crow>*{flex:1 1 0}
+.go.call{animation:nudge 1.8s steps(2) infinite}
+/* 做到第幾步 */
+.csteps{flex:none;display:flex;gap:4px;margin:0;padding:0;list-style:none;font-size:var(--t-s);line-height:24px}
+.csteps li{padding:0 8px 2px;color:#5c6164}.csteps li[aria-current]{background:var(--blue);color:var(--k);box-shadow:0 0 0 1.5px var(--k)}
+/* 螢幕 */
+#frame{position:relative;flex:none;background:#24272a;display:grid;place-items:center;overflow:hidden}
+#frame,#fourPv,#rPic{clip-path:polygon(0 8px,4px 8px,4px 4px,8px 4px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px));border:6px solid #111}
+#finder,#notePic,#notePic>*{position:absolute;inset:0;width:100%;height:100%}#notePic{background:#24272a}#notePic>*{object-fit:contain}#notePic>canvas{animation:dev 1.1s steps(9)}
+@keyframes dev{from{filter:grayscale(1) contrast(.2) brightness(1.7)}to{filter:none}}
+#mark{position:absolute;inset:14% 16%;pointer-events:none}
+#mark i{position:absolute;width:32px;height:32px;border:0 solid var(--blue);filter:drop-shadow(0 0 1px rgb(20 22 24/.6))}
+#mark i:nth-child(1){left:0;top:0;border-width:6px 0 0 6px}#mark i:nth-child(2){right:0;top:0;border-width:6px 6px 0 0}#mark i:nth-child(3){left:0;bottom:0;border-width:0 0 6px 6px}#mark i:nth-child(4){right:0;bottom:0;border-width:0 6px 6px 0}
+#count{position:relative;z-index:2;font-size:120px;line-height:1;color:var(--w);-webkit-text-stroke:10px var(--k);paint-order:stroke fill}
+#recT{position:absolute;z-index:2;left:12px;top:12px;padding:0 10px 2px;background:var(--k);color:var(--w);font-size:var(--t-m)}#recT::before{content:"";display:inline-block;width:12px;height:12px;margin-right:8px;background:var(--blue);animation:rec 1s steps(2) infinite}@keyframes rec{50%{opacity:.2}}
+#noCam{position:relative;color:var(--w);text-align:center;padding:16px;font-size:var(--t-m);line-height:1.6}
+#frame::after{content:"";position:absolute;z-index:3;inset:0;background:#17191b;transform:scaleY(0)}#frame.click::after{animation:blade .24s linear}
+@keyframes blade{0%,100%{transform:scaleY(0)}40%,60%{transform:scaleY(1)}}
+/* 握把：拍照 */
+.seg{display:flex}.seg button{flex:1;height:46px;padding:0;background:var(--w);border:var(--bd);font-size:var(--t-m)}.seg button+button{border-left:0}.seg button[aria-pressed=true]{background:var(--blue)}
+#shut{display:flex;align-items:center;justify-content:center;gap:16px;font-size:var(--t-m)}#snapT{width:6em;line-height:1.35}
+#snap{--p:0;flex:none;width:84px;height:84px;padding:0;display:grid;place-items:center;border:4px solid var(--k);border-radius:50%;background:var(--blue);box-shadow:inset 0 0 0 5px var(--w),0 5px 0 #8d9396}
+#snap:active{transform:translateY(4px);box-shadow:inset 0 0 0 5px var(--w),0 1px 0 #8d9396}#snap canvas{pointer-events:none;image-rendering:pixelated}
+#snap.rec{background:conic-gradient(var(--k) calc(var(--p)*1turn),var(--blue) 0)}#snap.rec canvas{display:none}#snap.rec::after{content:"";width:28px;height:28px;background:var(--w);border:3px solid var(--k)}
+#keys{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.key{height:66px;padding:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:var(--t-s);line-height:20px;white-space:nowrap}.key[hidden]{display:none}
+.key b{width:44px;height:42px;display:grid;place-items:center;border:var(--bd);background:var(--w)}.key[aria-pressed=true] b{background:var(--blue)}.key canvas{image-rendering:pixelated}
+#shoot.nocam #camMode,#shoot.nocam #shut,#shoot.nocam #keys{display:none}#shoot:not(.nocam) #pickBig{display:none}#shoot.busy #camMode,#shoot.busy #keys,#shoot.busy .cx{visibility:hidden}
+/* 握把：寫介紹、取名字 */
+#gNote label{display:flex;justify-content:space-between;font-size:var(--t-m)}#gNote small{font-size:var(--t-s);color:#4d5255}
+#note{display:block;width:100%;height:76px;padding:8px 12px;border:var(--bd);border-radius:0;background:var(--w);color:var(--k);font-size:var(--t-m);line-height:1.5;resize:none;outline:0;-webkit-user-select:text;user-select:text}
+#gIn{flex:1.6;min-width:0;height:48px;padding:0 12px;border:var(--bd);border-radius:0;background:var(--w);color:var(--k);font-size:var(--t-m);outline:0;-webkit-user-select:text;user-select:text}
+#note:focus,#gIn:focus{box-shadow:0 0 0 1.5px var(--k),0 4px 0 1.5px var(--blue)}#note::placeholder,#gIn::placeholder{color:#6b6f72;opacity:1}#gAdd:disabled{color:#6b6f72}
+#gChips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#gChips .sm{overflow:hidden;text-overflow:ellipsis}
+/* 回看：圓盤 */
+#rMain{gap:14px;flex-direction:column}
+#disc{position:relative;flex:none;border-radius:50%;touch-action:none;cursor:grab}#disc:active{cursor:grabbing}#disc canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#rRing{will-change:transform}
+#rPin{position:absolute;z-index:2;left:50%;top:-6px;width:26px;height:20px;margin-left:-13px;background:var(--blue);clip-path:polygon(0 0,100% 0,50% 100%);pointer-events:none}
+#rView{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}#rPic{flex:none;overflow:hidden;background:#24272a;color:var(--w);display:grid;place-items:center;font-size:var(--t-m)}#rPic>canvas,#rPic>video{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}#rPic.tick>canvas,#rPic.tick>video{animation:tick .16s steps(3)}
+@keyframes tick{from{transform:translateX(26%);opacity:.3}}
+#rCap{text-align:center;font-size:var(--t-m);line-height:1.4;max-width:100%}#rCap b{display:inline-block;padding:0 7px;margin-right:8px;background:var(--blue);font-weight:inherit}#rCap span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rRow button{flex:1}
+/* 四格照片：挑、裝飾、存 */
+#fourH{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#fourTray{width:100%;max-height:100%;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px;padding:6px;touch-action:pan-y;scrollbar-width:thin}
+#fourTray button{position:relative;aspect-ratio:4/3;padding:0;border:var(--bd);background:var(--mist) center/cover}#fourTray button[aria-pressed=true]{box-shadow:0 0 0 4px var(--blue),0 0 0 5.5px var(--k)}
+#fourTray b{position:absolute;right:-4px;top:-4px;min-width:30px;height:30px;border:var(--bd);background:var(--blue);font-size:var(--t-m);line-height:25px;text-align:center}
+#four4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#four4 span{aspect-ratio:4/3;display:grid;place-items:center;border:var(--bd);background:var(--w) center/cover;font-size:var(--t-m);color:#5c6164}
+#fourPv{width:100%;height:100%;background:#24272a;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+#fourPv[hidden],#fourTray[hidden]{display:none}
+#fourSlot{position:relative;z-index:2;flex:none;width:min(300px,80%);height:16px;background:#111;border:4px solid #d3d7d9;border-top:0}
+#fourPv.wide #fourSlot{width:min(520px,92%)}
+#fourPv>img,#fourPv>canvas{flex:0 1 auto;min-height:0;max-width:94%;max-height:calc(100% - 22px);margin-top:-6px;position:relative;z-index:1;object-fit:contain;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+#four.print #fourPv>img{animation:print 2.2s both}@keyframes print{0%{transform:translateY(-101%);animation-timing-function:steps(11)}86%{transform:none}92%{transform:translateY(7px)}100%{transform:none}}
+.frow{display:grid;grid-template-columns:2.4em 1fr;align-items:center;gap:8px;font-size:var(--t-m)}.frow .seg button{height:44px}
+#fourBg button,#fourBg button[aria-pressed=true]{background:var(--c)}#fourBg button[aria-pressed=true]{box-shadow:inset 0 0 0 3px #111,inset 0 0 0 6px #fff,inset 0 0 0 7.5px #111}
+/* 現在要做什麼 */
+#task{position:absolute;z-index:4;left:10px;right:10px;top:calc(90px + var(--top));margin:auto;width:max-content;max-width:calc(100% - 20px);display:flex;align-items:center;gap:10px;padding:3px 12px 5px;background:var(--w);border:var(--bd);font-size:var(--t-m);line-height:26px;white-space:nowrap}
+#task[hidden]{display:none}#task b{margin-left:-12px;padding:3px 10px 5px 12px;margin-block:-3px -5px;background:var(--blue);border-right:var(--bd);font-weight:inherit}#task i{display:inline-block;width:14px;height:14px;margin-left:4px;border:var(--bd);background:var(--w);vertical-align:-1px}#task i.on{background:var(--k)}
+.viewing #task,.shooting #task{visibility:hidden}#camBtn{top:calc(136px + var(--top))}.shooting #camBtn{visibility:hidden}
+#stTrip{display:grid;gap:12px;margin:0 0 20px;padding:0;list-style:none;font-size:var(--t-m);line-height:1.5}#stTrip li{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center}#stTrip canvas{justify-self:center;image-rendering:pixelated}
+#stBody>.go{display:flex;align-items:center;justify-content:center;gap:10px}#stBody>.go canvas{image-rendering:pixelated}#stBody>.go+.sm{width:100%;margin-top:8px}
+#stList .sm{display:flex;align-items:center;gap:12px;padding:0 10px;text-align:left}#stList i{flex:none;width:40px;height:40px;border:var(--bd);background:var(--mist) center/cover}
+@media (orientation:landscape){
+  .cb{max-width:1180px;max-height:760px;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 296px;padding-right:12px;padding-bottom:32px}
+  .cgrip{grid-column:2;grid-row:1/3;margin:0 0 0 18px;padding:4px 6px 4px 8px;align-content:center;display:grid}
+  #rMain{flex-direction:row;gap:clamp(12px,2.4vw,32px)}#fourTray{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+  #shut{flex-direction:column;gap:10px}#snapT{width:auto}#task{top:calc(88px + var(--top))}}
+@media (orientation:portrait){.csteps li:not([aria-current]){display:none}#reel .csay,#four .csay{font-size:var(--t-m)}#gStop .crow{gap:6px}}
+@media (max-width:374px){.cface{width:44px;height:28px}.chead{gap:8px;min-height:48px}.csay{font-size:var(--t-s)}.cx{padding:0 8px}.cgrip>div{gap:7px}#snap{width:68px;height:68px}#note{height:54px}.cgrip .go{height:48px}.key{height:60px}.key b{height:36px}.cgrip{margin-top:8px;padding-top:10px}#task{font-size:var(--t-s)}#fourTray{grid-template-columns:repeat(3,1fr)}}
+@media (max-height:480px){.cb{padding:36px 12px 28px 14px;grid-template-columns:minmax(0,1fr) 266px}.chead{min-height:44px}.cface{width:44px;height:28px}.cgrip>div{gap:6px}#snap{width:64px;height:64px}#shut{flex-direction:row}.seg button,.frow .seg button{height:38px}.cgrip .go{height:46px}.cgrip .sm,#gIn{height:42px}.key{height:60px}.key b{height:36px}#note{height:52px}#rCap span{display:none}#stTrip{gap:2px;margin-bottom:8px}#stTrip li{line-height:1.3}#stBody>.go{height:48px}}
+@media (max-height:420px) and (orientation:landscape){#hint small{display:none}}
+@media (prefers-reduced-motion:reduce){#pile.gather #rBody,#four.print #fourPv>img,#notePic>canvas,.go.call,#recT::before,#rPic.tick>*{animation:none!important}}
+#shoot :focus-visible,#reel :focus-visible,#four :focus-visible{outline-color:var(--k)}
+@media (orientation:portrait) and (max-height:700px){[data-s="2"]:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}[data-s="2"]>.frow,[data-s="2"]>.go{grid-column:1/3}[data-s="2"]>.sm{order:1}[data-s="2"]>.go{order:2}.frow .seg button{height:38px}}
 </style>
 </head>
 <body>
@@ -804,21 +751,22 @@ html,body{background:var(--w)}
   <div id="her" hidden></div>
   <div id="odd" hidden aria-hidden="true"></div>
   <div id="doubt" hidden></div>
+  <div id="task" hidden></div>
   <button id="addBtn" hidden><span></span></button>
-  <div id="addCard" role="dialog" aria-modal="true" aria-labelledby="addH" aria-describedby="addMsg" hidden><div><div id="addArt" aria-hidden="true"></div><h2 id="addH">放我的照片</h2><p id="addMsg"></p><button class="go" id="addShoot">拍一張</button><button id="addPick">選一張</button><button id="addNo">不放了</button></div></div>
-  <input type="file" id="addFile" accept="image/*" aria-label="選一張照片" tabindex="-1" hidden>
-  <div id="shoot" role="dialog" aria-modal="true" aria-label="相機" hidden>
-    <div id="camTop"><span><i></i><span id="shotN">00 張</span></span><button id="snapNo">關閉</button></div>
-    <div id="frame"><canvas id="fall" aria-hidden="true"></canvas><div id="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div><span id="count" role="status"></span></div>
-    <canvas id="body" aria-hidden="true"></canvas>
-    <div class="bar2"><span class="key" id="lastPic" aria-hidden="true"><b></b>上一張</span><button class="key" id="skyKey"><b></b><span></span></button><button id="snap" aria-label="拍照"></button><button class="key" id="timeKey" aria-pressed="false" aria-label="3 秒，倒數後再拍"><b></b><span>3 秒</span></button><button class="key" id="flipCam"><b></b>換鏡頭</button></div>
-  </div>
-  <div id="noteCard" role="dialog" aria-modal="true" aria-label="寫這張照片的介紹" hidden><div><div id="notePic"></div><div>
-    <label for="note"><span>寫一點介紹</span><small id="noteN">0 / 60</small></label>
-    <textarea id="note" name="note" maxlength="60" autocomplete="off" placeholder="可以不寫"></textarea>
-    <button class="go" id="noteOK">放進去</button>
-    <div id="noteRow"><button class="sm" id="noteRe">重拍</button><button class="sm" id="noteDl">存下來</button><button class="sm" id="noteMore">再拍一張</button></div>
-  </div></div></div>
+  <input type="file" id="addFile" accept="image/*,video/*" aria-label="從相簿選" tabindex="-1" hidden>
+  <div id="shoot" class="cbox" role="dialog" aria-modal="true" aria-label="相機" hidden><div class="cb">
+    <canvas class="cskin" aria-hidden="true"></canvas>
+    <div class="chead"><canvas class="cface" aria-hidden="true"></canvas><p class="csay" id="camSay" role="status"></p><button class="cx" id="snapNo">返回</button></div>
+    <div class="cmain"><div id="frame"><canvas id="finder" aria-hidden="true"></canvas><p id="noCam" hidden>相機沒有打開。<br>可以從相簿選。</p><div id="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="notePic" hidden></div><span id="recT" hidden></span><span id="count" role="status"></span></div></div>
+    <div class="cgrip">
+      <div id="gAim"><div class="seg" id="camMode" role="group" aria-label="拍照或錄影"><button id="mPic" aria-pressed="true">拍照</button><button id="mClip" aria-pressed="false">錄影</button></div>
+        <div id="shut"><button id="snap" aria-label="拍照"></button><span id="snapT" aria-hidden="true"></span></div>
+        <div id="keys"><button class="key" id="skyKey"><b></b><span></span></button><button class="key" id="timeKey" aria-pressed="false" aria-label="3 秒，倒數後再拍"><b></b><span>3 秒</span></button><button class="key" id="pickKey" aria-label="相簿，從相簿選"><b></b>相簿</button><button class="key" id="flipCam"><b></b>換鏡頭</button></div>
+        <button class="go" id="pickBig">從相簿選</button></div>
+      <div id="gNote" hidden><label for="note"><span>寫一點介紹</span><small id="noteN">0 / 60</small></label><textarea id="note" name="note" maxlength="60" autocomplete="off" placeholder="可以不寫"></textarea>
+        <button class="go" id="noteOK">放到路上</button><div class="crow"><button class="sm" id="noteRe">重拍</button><button class="sm" id="noteDl">存下來</button></div></div>
+      <div id="gStop" hidden><div id="gChips" role="group" aria-label="停靠站的名字"></div><div class="crow"><input id="gIn" name="stopname" type="text" maxlength="12" autocomplete="off" enterkeyhint="done" aria-label="自己寫停靠站的名字" placeholder="自己寫"><button class="sm" id="gAdd" disabled>加入</button></div><button class="sm" id="gRe">重拍</button></div>
+    </div></div></div>
   <div id="stopCard" role="dialog" aria-modal="true" aria-labelledby="stH" hidden><div><span id="stTag"></span><div id="stTop"><div id="stImg" aria-hidden="true"></div><div><h2 id="stH" tabindex="-1"></h2><p id="stP"></p></div></div><div id="stBody"></div></div></div>
   <button id="camBtn" hidden>打開相機</button>
   <div id="camCard" role="dialog" aria-modal="true" aria-labelledby="camH" aria-describedby="camMsg" hidden><div><h2 id="camH">相機沒有打開</h2><p id="camMsg"></p><button class="go" id="camTry">再試一次</button><button id="camSkip">先不用相機</button></div></div>
@@ -833,15 +781,11 @@ html,body{background:var(--w)}
 <main id="pile" hidden>
   <canvas id="dust" aria-hidden="true"></canvas><div id="log"></div><div id="cards"></div><div id="drift" aria-hidden="true"></div>
   <div id="pileF"><p id="pileT" role="status"></p><button id="mute2" aria-label="關閉聲音"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path class="on" d="M16.500 8.500a5 5 0 010 7M19 6a8.500 8.500 0 010 12"/><path class="no" d="M17 9.500l5 5M22 9.500l-5 5"/></svg></button><button class="go" id="reelGo"><span>收進相機</span></button></div>
-  <div id="reel" hidden>
-    <div id="rBox"><div id="rBody"><canvas id="rSkin" aria-hidden="true"></canvas><div id="disc"><div id="rPin"></div></div>
-      <div id="rView"><div id="rRow"><button id="rPrev" aria-label="上一張">←</button><div id="rPic" aria-hidden="true"></div><button id="rNext" aria-label="下一張">→</button></div><p id="rCap"></p></div></div></div>
-    <div id="reelF"><p id="rHow">轉轉看圓盤</p><button id="rSave">存圓盤</button><button id="fourBtn">四格照片</button><button id="pileGo">回到地圖</button></div>
-  </div>
-  <div id="ready" role="dialog" aria-modal="true" aria-labelledby="readyH" hidden><div>
-    <div id="readyOut" aria-hidden="true"></div>
-    <div class="tx"><h2 id="readyH">你的四格照片好了</h2><p>換照片、換貼紙，再存下來。</p><button class="go" id="readyGo">打開來看</button><button id="readyNo">先看圓盤</button></div>
-  </div></div>
+  <div id="reel" class="cbox" hidden><div class="cb" id="rBody"><canvas class="cskin" aria-hidden="true"></canvas>
+    <div class="chead"><canvas class="cface" aria-hidden="true"></canvas><p class="csay" id="rSay" role="status"></p><ol class="csteps" aria-label="步驟"><li aria-current="step">1 回看</li><li>2 挑四張</li><li>3 裝飾</li><li>4 存下來</li></ol></div>
+    <div class="cmain" id="rMain"><div id="disc"><div id="rPin"></div></div><div id="rView"><div id="rPic" aria-hidden="true"></div><p id="rCap"></p></div></div>
+    <div class="cgrip"><div><div class="crow" id="rRow"><button class="sm" id="rPrev">← 上一張</button><button class="sm" id="rNext">下一張 →</button></div>
+      <button class="go" id="fourBtn">做四格照片</button><div class="crow"><button class="sm" id="rSave">存圓盤</button><button class="sm" id="pileGo">看地圖</button></div></div></div></div></div>
   <div id="look" role="dialog" aria-modal="true" aria-labelledby="lookN" hidden>
     <div id="lookP"><div id="lookC"><div id="lookA"></div><div id="lookB"><h2 id="lookN"></h2><p id="lookM"></p><p id="lookI"></p></div></div></div>
     <div id="lookBar"><button class="sm" id="lookF">翻到背面</button><button class="sm" id="lookS">移到旁邊</button><button class="sm" id="lookD">存下來</button><button class="sm" id="lookX">放回去</button></div>
@@ -856,11 +800,17 @@ html,body{background:var(--w)}
   <div id="inBox"><canvas id="inArt" aria-hidden="true"></canvas><div id="inTx"></div></div>
   <div id="inBar"><button id="inSkip"></button><div id="inMid"><button id="inPause" aria-label="暫停" aria-pressed="false"><i></i></button><div id="inDots" aria-hidden="true"></div></div><button class="go" id="inNext"></button></div>
 </div>
-<div id="four" role="dialog" aria-modal="true" aria-labelledby="fourH" hidden>
-  <div id="fourPv"><div id="fourSlot" aria-hidden="true"></div><div id="fourImg" hidden></div></div>
-  <div id="fourSide"><h2 id="fourH" tabindex="-1">四格照片</h2><p id="fourMsg" role="status"></p><div id="fourTray" role="group" aria-label="選四張照片"></div>
-    <div id="fourSty" role="group" aria-label="版型"></div><div id="fourOpt"><button id="fourMix">換貼紙</button><button id="fourBg"></button><button id="fourWay"></button></div><div id="fourGo"><button id="fourX">返回</button><button class="go" id="fourSave">存下來</button></div></div>
-</div>
+<div id="four" class="cbox" role="dialog" aria-modal="true" aria-labelledby="fourH" hidden><div class="cb"><canvas class="cskin" aria-hidden="true"></canvas>
+  <div class="chead"><h2 id="fourH" tabindex="-1">四格照片</h2><canvas class="cface" aria-hidden="true"></canvas><p class="csay" id="fourMsg" role="status"></p><ol class="csteps" id="fSteps" aria-label="步驟"><li>1 回看</li><li>2 挑四張</li><li>3 裝飾</li><li>4 存下來</li></ol></div>
+  <div class="cmain"><div id="fourTray" role="group" aria-label="選四張照片"></div><div id="fourPv" hidden><div id="fourSlot" aria-hidden="true"></div></div></div>
+  <div class="cgrip">
+    <div data-s="1"><div id="four4" aria-hidden="true"></div><button class="go" id="fNext">下一步</button><button class="sm" id="fourX">返回</button></div>
+    <div data-s="2" hidden><div class="frow"><span id="l1">樣子</span><div class="seg" id="fourSty" role="group" aria-labelledby="l1"></div></div>
+      <div class="frow"><span id="l2">底色</span><div class="seg" id="fourBg" role="group" aria-labelledby="l2"></div></div>
+      <div class="frow"><span id="l3">排法</span><div class="seg" id="fourWay" role="group" aria-labelledby="l3"><button data-w="">直條</button><button data-w="1">方形</button></div></div>
+      <button class="sm" id="fourMix">換一組貼紙</button><button class="go" id="fPrint">印出來</button><button class="sm" id="fBack1">重選照片</button></div>
+    <div data-s="3" hidden><button class="go" id="fourSave">存下來</button><button class="sm" id="fBack2">再改一下</button><button class="sm" id="fMap">看地圖</button></div>
+  </div></div></div>
 
 <div class="page" id="qr" hidden><div class="in">
   <div id="code"></div>
@@ -906,13 +856,14 @@ const PIX={
   bow:'.##.......##.|#ff##...##ff#|#ffff###ffff#|#fffff#fffff#|#ffff###ffff#|#ff#######ff#|.##.#f#f#.##.|...#ff#ff#...|...##...##...',
   heart:'..##...##..|.#ff#.#ff#.|#ffff#ffff#|#fffffffff#|#fffffffff#|.#fffffff#.|..#fffff#..|...#fff#...|....#f#....|.....#.....',
   flower:'...###.###...|..#fff#fff#..|..#fff#fff#..|.##ff###ff##.|#fff#bbb#fff#|#fff#bbb#fff#|#fff#bbb#fff#|.##ff###ff##.|..#fff#fff#..|..#fff#fff#..|...###.###...',
-  snap:'....######......|...#ffffff#.....|################|#ff##ffffff##bb#|#ffff######ffff#|#fff##bbbb##fff#|#fff#bbffbb#fff#|#fff#bbbbbb#fff#|#fff##bbbb##fff#|#ffff######ffff#|#ffffffffffffff#|################',
+  snap:'..##........##..|.#ff#......#ff#.|################|#ff##ffffff##bb#|#ffff######ffff#|#fff##bbbb##fff#|#fff#bbffbb#fff#|#fff#bbbbbb#fff#|#fff##bbbb##fff#|#ffff######ffff#|#ffffffffffffff#|################',
   eye:'...#####...|.##fffff##.|.#fffffff#.|#fffffffff#|#ffff###ff#|#ffff####f#|#ffff####f#|#fffff##ff#|.#fffffff#.|.##fffff##.|...#####...',
   cone:'...##....|..#ff#...|.#ffff#..|.#fffff#.|#fffffff#|#########|.#b#b#b#.|..#b#b#..|..#b#b#..|...#b#...|....#....',
   cat:'#.......#|##.....##|#f#####f#|#fffffff#|#f#fff#f#|#fffffff#|#ff###ff#|.#ff#ff#.|..#####..',
   fish:'....#####.....|..##fffff##.##|.#fffffffff#f#|#ff#fffffffff#|#ffffffffffff#|.#fffffffff#f#|..##fffff##.##|....#####.....',
   clock:'...#####...|.##fffff##.|.#fff#fff#.|#ffff#ffff#|#ffff#ffff#|#ffff###ff#|#fffffffff#|.#fffffff#.|.##fffff##.|...#####...',
   turn:'...####..#|..#....#.#|.#......##|#.....####|..........|####.....#|##......#.|#.#....#..|#..####...',
+  album:'..###########|..#fffffffff#|###########f#|#fffffffff#f#|#f##ffffff#f#|#f##fff#ff#f#|#fffff###f#f#|#fff######f#f#|#fffffffff###|###########..',
   none:'#.....#|.#...#.|..#.#..|...#...|..#.#..|.#...#.|#.....#',
   drop:'...#...|..#b#..|..#b#..|.#bbb#.|#bbbbb#|#bbbbb#|.#bbb#.|..###..'};
 const pixCache={};
@@ -1393,7 +1344,7 @@ async function depart(){
   busy=false;t0=Date.now();last=performance.now();requestAnimationFrame(loop);
   mood(0);nav(0,'前往：'+dest.name,CONFIG.startVoice);
   if(noCam)await camAsk();else camLive().then(ok=>{if(!ok)camAsk();setTimeout(loadHand,1200)});
-  await wait(1000);
+  await wait(700);await tripCard();
   nextStation();
 }
 // 導航欄：上面小字是現在在哪，下面是導航正在說的話（一個字一個字出現）
@@ -1442,6 +1393,7 @@ function nextStation(){
     const pl=playOf(station);if(pl==='rub'){cover(it);it.home*=.9}
     if(pl==='fall'){it.home=it.isVideo?3.8:3;it.dist=it.home;if(!RM()){it.state='float';dropIn(it,topP()+.12+n*.3)}}
   });
+  if(lure){const l=lure,it=addMine(l.p,l.name,true);lure=null;setTimeout(()=>pave(it),RM()?700:2600)} // 剛剛拍下來的，就是這一站
   addSync();
   const m=CONFIG.distract[station%CONFIG.distract.length]||[];clearTimeout(oddT);
   oddT=setTimeout(()=>{hint('');odd(m[0]);oddT=setTimeout(()=>{odd(m[1]);oddT=setTimeout(()=>{odd('');teach()},1900)},1400)},350);
@@ -1450,7 +1402,7 @@ let oddT=0;
 function odd(t){announce(t);const o=$('#odd');if(!t){o.hidden=true;return}o.innerHTML=`<span>${esc(t)}</span>`;o.hidden=false}
 function teach(){
   if(mode!=='play'||acts||adding||!$('#odd').hidden)return;
-  clearTimeout(tipT);if(!mineN())tipT=setTimeout(()=>{if(mode==='play'&&!acts&&!adding&&!focused&&!mineN())hint('也可以放一張自己的','按藍色的相機')},5200);
+  clearTimeout(tipT);if(!mineN())tipT=setTimeout(()=>{if(mode==='play'&&!acts&&!adding&&!focused&&!mineN())hint('看到什麼，也可以拍下來','按藍色的相機')},5200);
   const pl=playOf(station);if(pl!=='throw'){hint(...(pl==='rub'&&handOK&&camOK?['把照片擦出來','用手指，或對著鏡頭揮手擦']:HOW[pl]));return}
   if(handOK&&camOK)hint(mirror?'對著鏡頭捏住照片，往前丟':'捏住照片，往前丟','也可以用手指：按住往前丟，點一下放大');
   else hint(...HOW.throw);
@@ -1462,24 +1414,33 @@ function teach(){
    第三站走完 → 還要去原本的地方嗎 */
 const stopOf=k=>k?userStops[k-1]:null,fillIn=t=>t.replace(/\{目的地\}/g,dest.name);
 const routeNames=()=>{const a=['你的位置',...userStops.map(s=>s.name)];if(a[a.length-1]!==dest.name)a.push(dest.name);return a};
-function addStop(name){
-  const n=userStops.length,f={kind:'stop',name:'',pos:null,mk:null},o=origin,d=dest.pos;userStops.push(f);let p=null;
+function addStop(name,pic){
+  const n=userStops.length,last=got[got.length-1],f={kind:'stop',name:'',pos:null,mk:null,pic:pic||(last?last.thumb:'')},o=origin,d=dest.pos;userStops.push(f);let p=null;
   if(d){const t=[.36,.7][n]||.5,s=(n%2?-1:1)*.34;p=[o[0]+(d[0]-o[0])*t+(d[1]-o[1])*s,o[1]+(d[1]-o[1])*t-(d[0]-o[0])*s]} // 放在往目的地的路旁邊
   setField(f,name,p);return f;
 }
 const cardBox=$('#stopCard'),leftStops=()=>CONFIG.stopSuggest.filter(n=>n!==dest.name&&!userStops.some(s=>s.name===n));
-function cardShow(tag,title,text,html){
-  const it=got[got.length-1];$('#stTag').textContent=tag;$('#stH').textContent=title;$('#stP').textContent=text||'';$('#stP').hidden=!text;$('#stImg').style.backgroundImage=it&&it.thumb?`url(${it.thumb})`:'';$('#stBody').innerHTML=html;
+function cardShow(tag,title,text,html,img){
+  const it=got[got.length-1];$('#stImg').hidden=img===false;$('#stTag').textContent=tag;$('#stH').textContent=title;$('#stP').textContent=text||'';$('#stP').hidden=!text;$('#stImg').style.backgroundImage=it&&it.thumb?`url(${it.thumb})`:'';$('#stBody').innerHTML=html;
   cardBox.hidden=false;beep(620,.1,.1);beep(930,.16,.1,.09);if(navigator.vibrate)navigator.vibrate(20);$('#stH').focus({preventScroll:true});
 }
 function cardHide(){cardBox.hidden=true;if(document.activeElement)document.activeElement.blur();if(keys)$('#arH').focus({preventScroll:true})}
 function goOn(){road.advTo=(station+1)*STEP;setTimeout(nextStation,350)}
-function wantStop(){ // 自己想到的
-  cardShow('＋ 新增停靠站',CONFIG.stopAsk,'',`<div id="stChips">${leftStops().slice(0,4).map(n=>`<button class="sm" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div><div id="stRow"><input id="stIn" name="stop" type="text" maxlength="12" autocomplete="off" enterkeyhint="done" aria-label="自己寫一個停靠站" placeholder="自己寫"><button class="sm" id="stAdd" disabled>加入</button></div><button id="stSkip">沒有，直接去${esc(short(dest.name))}</button>`);
-  const pick=n=>{n=n.trim();if(!n)return;addStop(n);cardHide();nav(90,'',`已新增停靠站：${n}。`,1);setTimeout(goOn,1700)};
+function tripCard(){ // 出發前：這一趟要做什麼
+  if(!CONFIG.trip.length)return;return new Promise(done=>{
+    cardShow('出發前','這一趟會這樣走','',`<ol id="stTrip">${CONFIG.trip.map((t,i)=>`<li><canvas data-n="${['star','snap','heart'][i%3]}" aria-hidden="true"></canvas><span>${esc(t)}</span></li>`).join('')}</ol><button class="go" id="stGo">好，出發</button>`,false);
+    cardBox.querySelectorAll('canvas').forEach((c,i)=>{const p=pix(c.dataset.n,i!==1);c.width=p.width*2;c.height=p.height*2;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(p,0,0,c.width,c.height)});$('#stGo').onclick=()=>{cardHide();done()}});
+}
+function newStop(n,pic){addStop(n,pic);cardHide();nav(90,'',`已新增停靠站：${n}。`,1);setTimeout(goOn,1700)}
+function wantStop(){ // 被吸引了：拍下來，變成下一個停靠站
+  cardShow('＋ 新增停靠站',CONFIG.lureAsk,CONFIG.lureText,`<button class="go" id="stCam">拍下來</button><button class="sm" id="stPic">用剛剛這張照片</button><button id="stSkip">沒有，直接去${esc(short(dest.name))}</button>`);
+  camIcon('#stCam',2);$('#stCam').onclick=()=>{cardHide();camOpen('stop')};$('#stPic').onclick=nameStop;$('#stSkip').onclick=()=>gotStop(); // 說不要，還是會被加一個
+}
+function nameStop(){ // 用作品裡的照片
+  cardShow('＋ 新增停靠站',CONFIG.stopAsk,'',`<div id="stChips">${leftStops().slice(0,4).map(n=>`<button class="sm" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div><div id="stRow"><input id="stIn" name="stop" type="text" maxlength="12" autocomplete="off" enterkeyhint="done" aria-label="自己寫一個停靠站" placeholder="自己寫"><button class="sm" id="stAdd" disabled>加入</button></div>`);
+  const pick=n=>{n=n.trim();if(n)newStop(n)};
   $('#stChips').onclick=e=>{const b=e.target.closest('button');if(b)pick(b.dataset.n)};
   const i=$('#stIn');i.oninput=()=>$('#stAdd').disabled=!i.value.trim();i.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)pick(i.value)};$('#stAdd').onclick=()=>pick(i.value);
-  $('#stSkip').onclick=()=>gotStop(); // 說不要，還是會被加一個
 }
 function gotStop(){ // 突然被新增的
   const l=leftStops(),n=l.length?l[Math.floor(Math.random()*l.length)]:'路邊';addStop(n);say(`已新增停靠站：${n}。`,1);
@@ -1487,7 +1448,7 @@ function gotStop(){ // 突然被新增的
 }
 function changeDest(){ // 最後：還要去原本的地方嗎
   const L=[...new Set(userStops.map(s=>s.name))].reverse();say(fillIn(CONFIG.destAgain),1);
-  cardShow('更改目的地',fillIn(CONFIG.destAgain),'',`<div id="stList">${L.map(n=>`<button class="sm" data-n="${esc(n)}">改成去${esc(n)}</button>`).join('')}<button class="sm" data-n="">還是去${esc(short(dest.name))}</button></div>`);
+  cardShow('更改目的地',fillIn(CONFIG.destAgain),'',`<div id="stList">${L.map(n=>`<button class="sm" data-n="${esc(n)}"><i style="background-image:url(${(userStops.find(s=>s.name===n)||{}).pic||''})"></i>改成去${esc(n)}</button>`).join('')}<button class="sm" data-n="">還是去${esc(short(dest.name))}</button></div>`);
   $('#stList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=userStops.find(s=>s.name===b.dataset.n);cardHide();
     if(f){dest.was=dest.name;dest.wasPos=dest.pos;setField(dest,'',null);dest.name=f.name;dest.pos=f.pos;nav(0,'',`已更改目的地：${f.name}。`,2);setTimeout(finale,2300)}else finale()};
 }
@@ -1497,8 +1458,7 @@ trap(cardBox);
    throw 按住往前丟　rub 把躁點擦掉，照片露出來　fall 照片跟著雨掉下來，接住它 */
 const playOf=k=>(CONFIG.stations[k]||{}).play||'throw';
 const HOW={throw:['按住照片，往前丟','點一下可以放大'],rub:['把照片擦出來','來回擦，擦乾淨就會往前'],fall:['接住掉下來的照片','點一下可以放大']};
-let acts=0,adding=false,asked=false,tipT=0;
-function invite(){if(mode!=='play'||adding||inStation>=need()||mineN())return;if(focused||[...ptr.values()].some(p=>p.grab||p.rub)){setTimeout(invite,600);return}addOpen('','換你放一張照片')} // 等手放開再問
+let acts=0,adding=false,tipT=0;
 // 擦：照片上蓋一層躁點
 function cover(it){
   if(it.cov)it.cov.remove();const c=document.createElement('canvas'),w=54,h=Math.max(20,Math.round(w/it.ratio));c.width=w;c.height=h;c.className='cov';
@@ -1530,87 +1490,141 @@ function fallStep(it,dt){
   if(it.pitch<base.pitch-Math.atan(H/2/F)-.16)dropIn(it,Math.max(topP(),...items.filter(i=>i!==it&&i.k===station&&i.state==='float').map(i=>i.pitch+.27)));
 }
 
-/* ═════════ 放自己的照片：相機拍，或從相簿選。拍完寫一句介紹。只存在這台裝置的記憶體裡，不會上傳 ═════════ */
-const addBtn=$('#addBtn'),addCard=$('#addCard'),shootBox=$('#shoot'),noteCard=$('#noteCard');
+/* ═════════ 相機本體：每個畫面都是這一台。耳朵、腳、表情都是一格一格畫的 ═════════ */
+function camSkin(cb){
+  const c=cb.querySelector('.cskin'),g=cb.querySelector('.cgrip'),k=4,w=c.width=Math.round(cb.offsetWidth/k),h=c.height=Math.round(cb.offsetHeight/k),x=c.getContext('2d'),T=7,B=h-3,land=W>H;
+  const F=(a,b,q,p,col)=>{x.fillStyle=col;x.fillRect(a,b,q,p)},slab=(a,b,q,p,col,s=4)=>{for(let i=0;i<s;i++)F(a+s-i,b+i,q-(s-i)*2,p-i*2,col);F(a,b+s,q,p-s*2,col)};
+  const ear=(cx,o,col)=>{for(let i=0;i<11+o;i++){const q=1+o+Math.round(i*1.15);F(cx-q,1-o+i,q*2,1,col)}};
+  const mw=land?Math.round(g.offsetLeft/k)-2:w,E=[22,mw-22],Q=[12,w-24]; // 兩隻耳朵、兩隻腳
+  E.forEach(e=>ear(e,1,'#fff'));Q.forEach(q=>slab(q-1,h-8,14,8,'#fff',2));slab(0,T-1,w,B-T+2,'#fff',5);
+  E.forEach(e=>ear(e,0,'#111'));Q.forEach(q=>slab(q,h-8,12,7,'#111',2));slab(1,T,w-2,B-T,'#111',5);
+  E.forEach(e=>{for(let i=2;i<11;i++){const q=Math.round(i*1.15)-1;F(e-q,1+i,q*2,1,i>3&&i<8?CONFIG.blue:'#f3f4f3')}});Q.forEach(q=>F(q+2,h-4,8,2,'#d3d7d9'));
+  slab(3,T+2,w-6,B-T-4,'#f3f4f3',4);E.forEach(e=>F(e-9,T,18,4,'#f3f4f3'));
+  const gx=land?Math.round(g.offsetLeft/k)-2:3,gy=land?T+2:Math.round(g.offsetTop/k);x.save();x.beginPath();x.rect(gx,gy,w,h);x.clip();slab(3,T+2,w-6,B-T-4,'#d3d7d9',4);land?F(gx,gy,1,B-gy-2,'#111'):F(3,gy,w-6,1,'#111');x.restore();
+  for(let i=0;i<w*h/150;i++)F(5+Math.random()*(w-10)|0,T+5+Math.random()*(B-T-10)|0,1,1,i%3?'rgb(0 0 0/.07)':'rgb(255 255 255/.8)');
+}
+const FACE={ // 相機的表情
+  see:['....................','....................','....................','....bb........bb....','....bb........bb....','....bb........bb....','....................','........b..b........','.........bb.........','....................','....................'],
+  yes:['....................','....................','....................','.....b........b.....','....b.b......b.b....','...b...b....b...b...','....................','........b..b........','.........bb.........','....................','....................'],
+  oh:['....................','....................','...bbb........bbb...','...bbb........bbb...','...bbb........bbb...','....................','.........bb.........','........b..b........','.........bb.........','....................','....................']};
+FACE.nap=FACE.see.map((r,i)=>i===3||i===5?r.replace(/b/g,'.'):i===4?'...bbb........bbb...':r);
+function faceDraw(c,n){const x=c.getContext('2d');c.width=22;c.height=14;x.fillStyle='#111';x.fillRect(1,0,20,14);x.fillRect(0,1,22,12);x.fillStyle=CONFIG.blue;FACE[n].forEach((r,Y)=>[...r].forEach((q,X)=>{if(q==='b')x.fillRect(X+1,Y+1,1,1)}))}
+function talk(q,t,n='see'){const b=$(q);b.textContent=t;const f=b.parentNode.querySelector('.cface');f.dataset.n=n;faceDraw(f,n)} // 相機說話：文字和表情一起換
+setInterval(()=>{if(RM())return;document.querySelectorAll('.cface').forEach(f=>{if(!f.dataset.n||!f.getClientRects().length)return;faceDraw(f,'nap');setTimeout(()=>faceDraw(f,f.dataset.n),140)})},3600);
+
+/* ═════════ 觀眾自己拍：拍照、錄影，或從相簿選。拍到的會鋪成路，也會變成停靠站。只存在這台裝置的記憶體裡，不會上傳 ═════════ */
+const addBtn=$('#addBtn'),shootBox=$('#shoot'),finder=$('#finder');
 const mineN=()=>items.filter(i=>i.mine&&i.k===station).length,mineAll=()=>items.filter(i=>i.mine).length;
-function addSync(){addBtn.hidden=!(mode==='play'&&!adding&&inStation<need()&&mineN()<CONFIG.mineMax);addBtn.lastChild.textContent=camOK?(mineN()?'再拍一張':'拍我的照片'):(mineN()?'再放一張':'放我的照片');addBtn.classList.toggle('call',!mineN())}
-camIcon0();
-function camIcon0(){const p=pix('snap'),c=document.createElement('canvas');c.width=p.width*2;c.height=p.height*2;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(p,0,0,c.width,c.height);c.setAttribute('aria-hidden','true');addBtn.prepend(c)}
-function addShow(el){[addCard,shootBox,noteCard].forEach(e=>e.hidden=e!==el);adding=!!el;$('#ar').classList.toggle('shooting',el===shootBox);addSync()}
-function addOpen(msg='',title='放我的照片'){addShow(addCard);$('#addH').textContent=title;$('#addNo').textContent=title==='放我的照片'?'不放了':'先不要';$('#addMsg').textContent=msg||'最後會變成一張四格照片。\n只留在這台裝置裡，不會上傳。';$('#addShoot').hidden=!camOK;hint('');(camOK?$('#addShoot'):$('#addPick')).focus({preventScroll:true})}
-function addClose(){addShow(null);snapping=false;if(camFace!==faceWas){camFace=faceWas;openCam()}if(keys&&!addBtn.hidden)addBtn.focus({preventScroll:true})}
-addBtn.onclick=()=>addOpen();$('#addNo').onclick=()=>addClose();trap(addCard);trap(shootBox);trap(noteCard);
-addEventListener('keydown',e=>{if(e.key==='Escape'&&adding)addClose()});
-$('#addPick').onclick=()=>$('#addFile').click();
-$('#addFile').onchange=e=>{
-  const f=e.target.files[0];e.target.value='';playCam();if(!f)return;const u=URL.createObjectURL(f),m=new Image();
-  m.onload=()=>{noteOpen(m,m.naturalWidth,m.naturalHeight,false);URL.revokeObjectURL(u)};m.onerror=()=>{URL.revokeObjectURL(u);addOpen('這張照片打不開，換一張試試看（JPG 或 PNG）。')};m.src=u;
+let camUse='free',camV='',pend=null,snapping=false,clipOn=false,rec=null,lure=null;const faceWas='environment';
+const TASK={throw:'往前丟照片',rub:'把照片擦出來',fall:'接住照片'};
+function addSync(){
+  const on=mode==='play'&&!adding&&inStation<need();addBtn.hidden=!(on&&mineN()<CONFIG.mineMax);addBtn.lastChild.textContent=camOK?'拍下來':'加照片';addBtn.classList.toggle('call',!mineAll());
+  const t=$('#task');t.hidden=!on;if(on)t.innerHTML=`<b>第 ${station+1} 站</b><span>${TASK[playOf(station)]}</span><span role="img" aria-label="${inStation} / ${need()} 張">${Array.from({length:need()},(_,i)=>`<i${i<inStation?' class="on"':''}></i>`).join('')}</span>`;
+}
+{const p=pix('snap'),c=document.createElement('canvas');c.width=p.width*2;c.height=p.height*2;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(p,0,0,c.width,c.height);c.setAttribute('aria-hidden','true');addBtn.prepend(c)}
+function addShow(on){shootBox.hidden=!on;adding=on;$('#ar').classList.toggle('shooting',on);addSync()}
+const canClip=()=>!!(window.MediaRecorder&&finder.captureStream);
+function camOpen(use){
+  camUse=use;clearTimeout(tipT);clearTimeout(oddT);odd('');hint('');if(shootBox.dataset.k!==''+station){shootBox.dataset.k=station;fallSet=Math.max(0,station)%3} // 每一站先配那一站的天氣
+  $('#flipCam').hidden=true;if(navigator.mediaDevices&&navigator.mediaDevices.enumerateDevices)navigator.mediaDevices.enumerateDevices().then(d=>{$('#flipCam').hidden=d.filter(d=>d.kind==='videoinput').length<2}).catch(()=>{});
+  $('#camMode').hidden=!canClip();addShow(true);skySync();keyIcon('#timeKey b','clock',2);keyIcon('#pickKey b','album',2);keyIcon('#flipCam b','turn',2);clipSet(clipOn&&canClip());camView('aim');
+}
+function camView(v,say){ // aim 對準　note 寫介紹　stop 取停靠站的名字
+  camV=v;const ok=camOK&&!!$('#cam').videoWidth,aim=v==='aim';shootBox.classList.toggle('nocam',!ok);$('#gAim').hidden=!aim;$('#gNote').hidden=v!=='note';$('#gStop').hidden=v!=='stop';
+  $('#notePic').hidden=aim;$('#mark').hidden=!aim||!ok;finder.hidden=!aim||!ok;$('#noCam').hidden=!aim||ok;$('#count').textContent='';$('#recT').hidden=true;
+  talk('#camSay',say||(aim?(camUse==='stop'?CONFIG.camStop:CONFIG.camFree):v==='stop'?CONFIG.stopAsk:'拍到了。只留在這台裝置裡，不會上傳。'),aim?'see':'yes');
+  camLayout();if(aim&&ok)requestAnimationFrame(camLoop);(aim?(ok?$('#snap'):$('#pickBig')):v==='note'?$('#noteOK'):$('#gChips button')||$('#gIn')).focus({preventScroll:true});
+}
+function camLayout(){
+  if(shootBox.hidden||rec)return;const f=$('#frame'),m=f.parentNode;f.style.width=f.style.height='0';const a=m.clientWidth,b=m.clientHeight,r=clamp(a/b,.75,1.7),h=Math.min(b,a/r);f.style.width=Math.floor(h*r)+'px';f.style.height=Math.floor(h)+'px';
+  if(camV==='aim'){const z=1000/Math.max(h*r,h);finder.width=Math.round(h*r*z/2)*2;finder.height=Math.round(h*z/2)*2}camSkin(shootBox.firstElementChild);
+}
+addEventListener('resize',camLayout);if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(camLayout,60));
+function addClose(){recOff(true);pend=null;addShow(false);snapping=false;shootBox.classList.remove('busy');if(camFace!==faceWas){camFace=faceWas;openCam()}if(keys&&!addBtn.hidden)addBtn.focus({preventScroll:true})}
+function camBack(){if(rec)return;const s=camUse==='stop';if(camV!=='aim'&&pend){pend=null;camView('aim');return}addClose();if(s)wantStop();else{acts=0;setTimeout(teach,400)}}
+addBtn.onclick=()=>camOpen('free');$('#snapNo').onclick=camBack;trap(shootBox);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&adding)camBack()});
+/* 從相簿選：照片或影片 */
+$('#pickKey').onclick=$('#pickBig').onclick=()=>$('#addFile').click();
+$('#addFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';playCam();if(!f||shootBox.hidden)return;const u=URL.createObjectURL(f),bad=()=>{URL.revokeObjectURL(u);camView('aim','這個檔案打不開，換一個試試看。')};
+  if(/^video/.test(f.type)){const p=await clipOf(u,f);p?reviewOpen(p,false):bad();return}
+  const m=new Image();m.onload=()=>{reviewOpen({c:shrink(m,m.naturalWidth,m.naturalHeight)},false);URL.revokeObjectURL(u)};m.onerror=bad;m.src=u;
 };
-/* 相機 */
-let snapping=false;const faceWas='environment';
-const frameSize=()=>{const land=W>H,r=land?1.42:3/4,h=Math.min(land?H-Math.min(88,H*.14):H-224,(W-(land?330:28))/r);return[h*r,h]};
-// 飄在鏡頭裡的小圖，會一起拍進照片。想加新的一組就照格式多寫一行
-const FALL=[['星星',['star','spark','moon','spark','star']],['雲',['cloud','spark','sun','cloud','cloud']],['下雨',['rain','drop','umb','drop','cloud']],['貓',['cat','fish','spark','cat','fish']],['不要',[]]];
+const shrink=(s,w,h)=>{const z=Math.min(1,1100/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*z);c.height=Math.round(h*z);c.getContext('2d').drawImage(s,0,0,c.width,c.height);return c};
+function clipOf(u,blob,poster){ // 影片，加上一張封面（四格照片和圓盤用）
+  return new Promise(done=>{const v=document.createElement('video');let end=false;v.muted=v.loop=v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('aria-label','你錄的影片');v.preload='auto';
+    const fin=ok=>{if(end)return;end=true;if(!ok||!v.videoWidth){done(null);return}done({v,blob,c:poster||shrink(v,v.videoWidth,v.videoHeight)})};
+    v.onloadeddata=()=>{if(poster){fin(true);return}v.onseeked=()=>fin(true);v.currentTime=.1;setTimeout(()=>fin(true),900)};v.onerror=()=>fin(false);setTimeout(()=>fin(v.readyState>1),5000);v.src=u;v.load()});
+}
+/* 觀景窗：看到什麼就拍到什麼，飄的小圖也一起 */
+const FALL=[['星星',['star','spark','moon','spark','star']],['雲',['cloud','spark','sun','cloud','cloud']],['下雨',['rain','drop','umb','drop','cloud']],['貓',['cat','fish','spark','cat','fish']],['不要',[]]]; // 想加新的一組就照格式多寫一行
 let fallSet=0,timer3=false;
 const keyIcon=(q,n,k,blue)=>{const c=pix(n,blue),o=document.createElement('canvas');o.width=c.width*k;o.height=c.height*k;stamp(o.getContext('2d'),n,o.width/2,o.height/2,14*k,blue);$(q).replaceChildren(o)};
-function skySync(){const[n,l]=FALL[fallSet];keyIcon('#skyKey b',l[0]||'none',2);$('#skyKey span').textContent=n;$('#skyKey').setAttribute('aria-label','換飄落的小圖，現在是：'+n);if(l[0])keyIcon('#snap',l[0],2);else $('#snap').replaceChildren()}
-$('#skyKey').onclick=()=>{fallSet=(fallSet+1)%FALL.length;skySync();fallDraw(performance.now());announce('小圖：'+FALL[fallSet][0]);beep(880,.05)};
+function skySync(){const[n,l]=FALL[fallSet];keyIcon('#skyKey b',l[0]||'none',2);$('#skyKey span').textContent=n;$('#skyKey').setAttribute('aria-label',n+'，換飄落的小圖');keyIcon('#snap',l[0]||'snap',2)}
+$('#skyKey').onclick=()=>{fallSet=(fallSet+1)%FALL.length;skySync();announce('小圖：'+FALL[fallSet][0]);beep(880,.05)};
 $('#timeKey').onclick=()=>{timer3=!timer3;$('#timeKey').setAttribute('aria-pressed',timer3);beep(timer3?880:520,.05)};
-function fallDraw(now){
-  const c=$('#fall'),x=c.getContext('2d'),w=c.width,h=c.height,l=FALL[fallSet][1],n=w>h?12:10;x.clearRect(0,0,w,h);if(!l.length)return;
-  const t=RM()?0:now/1000;
-  for(let i=0;i<n;i++){const a=seed2(i,1),b=seed2(i,2),s=[28,42,28,56][i%4]+(h>420&&w>h?14:0),H2=h+120; // 每一張走自己那一欄，不會擠成一團
+function fallDraw(x,w,h,now){
+  const l=FALL[fallSet][1],n=w>h?12:10;if(!l.length)return;const t=RM()?0:now/1000;
+  for(let i=0;i<n;i++){const a=seed2(i,1),b=seed2(i,2),s=[28,42,28,56][i%4],H2=h+120; // 每一張走自己那一欄，不會擠成一團
     stamp(x,l[i%l.length],((i*7%n)+.5)/n*w+Math.sin(t*(.5+a*.5)+i*2)*w*.03,(b*H2+t*(16+a*22+s*.25))%H2-60,s,i%3===0)}
 }
-function fallLoop(now){if(shootBox.hidden)return;fallDraw(now);if(!RM())requestAnimationFrame(fallLoop)}
-// 相機機身：暗灰細躁點，中間挖一個邊緣暈開的窗
-function bodyDraw(){
-  const[w,h]=frameSize(),f=$('#frame'),b=$('#body');f.style.width=w+'px';f.style.height=h+'px';const e=$('#fall');e.width=Math.round(w);e.height=Math.round(h);fallDraw(performance.now());
-  b.width=W;b.height=H;const x=b.getContext('2d'),d=x.createImageData(W,H),p=new Uint32Array(d.data.buffer);
-  for(let Y=0,i=0;Y<H;Y++)for(let X=0;X<W;X++,i++){const q=RN[((Y>>1)&255)<<8|((X>>1)&255)],v=44+q*9+(q>.95?12:0)|0;p[i]=0xff000000|(v+4)<<16|(v+2)<<8|v}
-  x.putImageData(d,0,0);const r=f.getBoundingClientRect(),o=W*3,m=7;x.globalCompositeOperation='destination-out';
-  const hole=blur=>{x.shadowColor='#000';x.shadowBlur=blur;x.shadowOffsetX=o;x.beginPath();const X=r.left+m-o,Y=r.top+m,A=r.width-m*2,B=r.height-m*2,R=20;x.moveTo(X+R,Y);x.arcTo(X+A,Y,X+A,Y+B,R);x.arcTo(X+A,Y+B,X,Y+B,R);x.arcTo(X,Y+B,X,Y,R);x.arcTo(X,Y,X+A,Y,R);x.fill()};hole(13);
+function camLoop(now){
+  if(shootBox.hidden||camV!=='aim')return;requestAnimationFrame(camLoop);const c=$('#cam'),vw=c.videoWidth,vh=c.videoHeight,w=finder.width,h=finder.height;if(!vw||c.readyState<2)return;if(c.paused)playCam();
+  const x=finder.getContext('2d'),k=Math.max(w/vw,h/vh),z=1000/Math.max(finder.clientWidth,finder.clientHeight,1);x.setTransform(mirror?-1:1,0,0,1,mirror?w:0,0);x.imageSmoothingEnabled=true;x.drawImage(c,(vw-w/k)/2,(vh-h/k)/2,w/k,h/k,0,0,w,h);
+  x.setTransform(z,0,0,z,0,0);fallDraw(x,w/z,h/z,now);x.setTransform(1,0,0,1,0,0);
+  if(rec){const t=(performance.now()-rec.t0)/1000;$('#snap').style.setProperty('--p',Math.min(1,t/CONFIG.clipMax));$('#recT').textContent=`${Math.min(CONFIG.clipMax,Math.floor(t))} / ${CONFIG.clipMax} 秒`;if(t>=CONFIG.clipMax)recOff()}
 }
-function shootOpen(){
-  if(shootBox.dataset.k!==''+station){shootBox.dataset.k=station;fallSet=station%3} // 每一站先配那一站的天氣
-  addShow(shootBox);skySync();keyIcon('#timeKey b','clock',2);keyIcon('#flipCam b','turn',2);bodyDraw();requestAnimationFrame(fallLoop);$('#count').textContent='';
-  $('#shotN').textContent=String(mineAll()).padStart(2,'0')+' 張';const l=[...items].reverse().find(i=>i.mine);$('#lastPic').style.visibility=l?'':'hidden';$('#lastPic b').style.backgroundImage=l?`url(${thumbOf(l)})`:'';
-  $('#flipCam').hidden=true;if(navigator.mediaDevices.enumerateDevices)navigator.mediaDevices.enumerateDevices().then(d=>{$('#flipCam').hidden=d.filter(d=>d.kind==='videoinput').length<2}).catch(()=>{});
-  $('#snap').focus({preventScroll:true});
-}
-$('#addShoot').onclick=shootOpen;$('#snapNo').onclick=()=>addClose();
-addEventListener('resize',()=>{if(!shootBox.hidden)bodyDraw()});
 $('#flipCam').onclick=async()=>{const b=$('#flipCam');b.disabled=true;camFace=camFace==='user'?'environment':'user';if(!await openCam()){camFace=faceWas;await openCam()}b.disabled=false};
+function clipSet(v){clipOn=v;$('#mPic').setAttribute('aria-pressed',!v);$('#mClip').setAttribute('aria-pressed',v);$('#snap').setAttribute('aria-label',v?'開始錄影':'拍照');$('#snapT').textContent=v?'按一下開始錄':'按這裡拍照'}
+$('#mPic').onclick=()=>{clipSet(false);beep(520,.05)};$('#mClip').onclick=()=>{clipSet(true);beep(700,.05)};
 $('#snap').onclick=async e=>{
-  if(snapping)return;snapping=true;
-  if(!e.isTrusted||timer3)for(let i=3;i;i--){$('#count').textContent=i;beep(520,.1);await wait(800);if(shootBox.hidden){snapping=false;return}} // 用隔空的手按，會倒數三秒讓你把手放下
-  $('#count').textContent='';const c=$('#cam'),vw=c.videoWidth,vh=c.videoHeight;if(!vw){snapping=false;addOpen('相機沒有畫面，改用選一張。');return}
-  const r=$('#frame').getBoundingClientRect(),k=Math.max(W/vw,H/vh),sw=r.width/k,sh=r.height/k,sx=(vw-W/k)/2+(mirror?W-r.right:r.left)/k,sy=(vh-H/k)/2+r.top/k,z=Math.min(1100/Math.max(sw,sh),3),o=document.createElement('canvas');
-  o.width=Math.round(sw*z);o.height=Math.round(sh*z);const x=o.getContext('2d');if(mirror){x.translate(o.width,0);x.scale(-1,1)}x.drawImage(c,sx,sy,sw,sh,0,0,o.width,o.height);
-  x.setTransform(1,0,0,1,0,0);x.imageSmoothingEnabled=false;x.drawImage($('#fall'),0,0,o.width,o.height); // 飄著的小圖一起拍進去
-  const f=$('#frame');f.classList.remove('click');void f.offsetWidth;f.classList.add('click');beep(1500,.03,.16);beep(700,.05,.14,.09);if(navigator.vibrate)navigator.vibrate(20);
-  await wait(300);f.classList.remove('click');snapping=false;if(!shootBox.hidden)noteOpen(o,o.width,o.height,true);
+  if(rec){recOff();return}if(snapping)return;snapping=true;shootBox.classList.add('busy');const open=()=>!shootBox.hidden&&camV==='aim';
+  if(!e.isTrusted||timer3)for(let i=3;i;i--){$('#count').textContent=i;beep(520,.1);await wait(800);if(!open()){snapping=false;return}} // 用隔空的手按，會倒數三秒讓你把手放下
+  $('#count').textContent='';if(!$('#cam').videoWidth){snapping=false;shootBox.classList.remove('busy');camView('aim','相機沒有畫面，改用相簿。');return}
+  if(clipOn){recOn();snapping=false;return}
+  const o=shrink(finder,finder.width,finder.height),f=$('#frame');f.classList.remove('click');void f.offsetWidth;f.classList.add('click');beep(1500,.03,.16);beep(700,.05,.14,.09);if(navigator.vibrate)navigator.vibrate(20);
+  await wait(300);f.classList.remove('click');snapping=false;shootBox.classList.remove('busy');if(open())reviewOpen({c:o},true);
 };
-/* 寫介紹 */
-let pend=null;
-$('#noteDl').onclick=()=>{const b=$('#noteDl');if(!pend)return;try{pend.toBlob(q=>{if(q)saveBlob(q,`沒有預計-${stampName()}.jpg`,()=>{b.textContent='下載了';announce('圖片下載了')})},'image/jpeg',.94)}catch(e){b.textContent='不能存'}};
-function noteOpen(src,w,h,shot){
-  $('#noteDl').textContent='存下來';
-  const z=Math.min(1,1100/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*z);c.height=Math.round(h*z);c.getContext('2d').drawImage(src,0,0,c.width,c.height);
-  pend=c;$('#notePic').replaceChildren(c);$('#note').value='';noteCount();$('#noteRe').textContent=shot?'重拍':'換一張';$('#noteRe').onclick=()=>shot?shootOpen():$('#addFile').click();
-  $('#noteMore').textContent=shot?'再拍一張':'再選一張';$('#noteMore').onclick=()=>{noteSave();shot?shootOpen():$('#addFile').click()};
-  addShow(noteCard);$('#noteMore').hidden=mineN()+1>=CONFIG.mineMax;noteCard.scrollTop=0;if(keys)$('#note').focus({preventScroll:true});
+/* 錄影：最長 CONFIG.clipMax 秒，沒有聲音，再按一次就停 */
+function recOn(){
+  const sorry=()=>{rec=null;shootBox.classList.remove('busy');$('#snap').classList.remove('rec');clipSet(false);camView('aim','這台裝置錄不起來，改用拍照。')};
+  try{
+    const st=finder.captureStream(30),type=['video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t)),m=new MediaRecorder(st,{...(type?{mimeType:type}:{}),videoBitsPerSecond:4e6}),got1=[],poster=shrink(finder,finder.width,finder.height);
+    m.ondataavailable=e=>{if(e.data&&e.data.size)got1.push(e.data)};m.onerror=sorry;
+    m.onstop=async()=>{const drop=!rec||rec.drop;rec=null;st.getTracks().forEach(t=>t.stop());$('#snap').classList.remove('rec');if(drop)return;const b=new Blob(got1,{type:(m.mimeType||type||'video/webm').split(';')[0]});if(b.size<1000){sorry();return}
+      const p=await clipOf(URL.createObjectURL(b),b,poster);shootBox.classList.remove('busy');if(shootBox.hidden)return;p?reviewOpen(p,true):sorry()};
+    m.start(500);rec={m,t0:performance.now()};$('#snap').classList.add('rec');$('#snap').setAttribute('aria-label','停止錄影');$('#snapT').textContent='再按一下就停';$('#recT').hidden=false;talk('#camSay','錄影中。慢慢移動鏡頭。','oh');beep(880,.12,.12);
+  }catch(e){sorry()}
 }
+function recOff(drop){if(!rec||rec.off)return;rec.off=true;rec.drop=drop;beep(520,.12,.12);try{rec.m.stop()}catch(e){rec=null}}
+/* 拍完：同一個螢幕看照片，握把上寫介紹，或替停靠站取名字 */
+function reviewOpen(p,shot){
+  pend=p;const m=p.v||p.c;$('#notePic').replaceChildren(m);if(p.v)p.v.play().catch(()=>{});$('#note').value='';noteCount();$('#noteDl').textContent='存下來';
+  ['#noteRe','#gRe'].forEach(q=>{$(q).textContent=shot?(p.v?'重錄':'重拍'):'換一張';$(q).onclick=()=>{if(shot){pend=null;clipSet(clipOn);camView('aim')}else $('#addFile').click()}});
+  if(camUse==='stop'){
+    $('#gChips').innerHTML=leftStops().slice(0,4).map(n=>`<button class="sm" data-n="${esc(n)}">${esc(n)}</button>`).join('');const i=$('#gIn'),pick=n=>{n=n.trim();if(!n||!pend)return;const p=pend;lure={p,name:n};addClose();newStop(n,thumbC(p.c))};i.value='';$('#gAdd').disabled=true;
+    $('#gChips').onclick=e=>{const b=e.target.closest('button');if(b)pick(b.dataset.n)};i.oninput=()=>$('#gAdd').disabled=!i.value.trim();i.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)pick(i.value)};$('#gAdd').onclick=()=>pick(i.value);
+  }
+  camView(camUse==='stop'?'stop':'note');
+}
+const extOf=b=>/mp4/.test(b.type)?'mp4':/quicktime/.test(b.type)?'mov':/webm/.test(b.type)?'webm':'jpg';
+function keepOne(c,clip,b){ // 存這一張（或這一段）
+  const ok=()=>{b.textContent='下載了';announce('下載了')};if(clip){saveBlob(clip,`沒有預計-${stampName()}.${extOf(clip)}`,ok);return}
+  try{c.toBlob(q=>{if(q)saveBlob(q,`沒有預計-${stampName()}.jpg`,ok)},'image/jpeg',.94)}catch(e){b.textContent='不能存'}}
+$('#noteDl').onclick=()=>{if(pend)keepOne(pend.c,pend.blob,$('#noteDl'))};
 const noteCount=()=>$('#noteN').textContent=`${$('#note').value.length} / 60`;$('#note').oninput=noteCount;
-function noteSave(){if(!pend)return;const c=pend;pend=null;addMine(c,$('#note').value.trim())}
-$('#noteOK').onclick=()=>{noteSave();addClose();acts=0;setTimeout(teach,500)};
+$('#noteOK').onclick=()=>{if(!pend)return;const p=pend;pend=null;addMine(p,$('#note').value.trim());addClose();acts=0;setTimeout(teach,500)};
+const thumbC=c=>{const o=document.createElement('canvas'),m=Math.min(c.width,c.height);o.width=o.height=140;o.getContext('2d').drawImage(c,(c.width-m)/2,(c.height-m)/2,m,m,0,0,140,140);try{return o.toDataURL('image/jpeg',.8)}catch(e){return''}};
 const MINE_L=[[0,3],[-.24,5],[.24,5],[-.38,4],[.38,4]],MINE_P=[[0,2],[-9,-7],[9,9],[-9,9],[8,-10]];
-function addMine(c,text){
-  const n=mineN(),it=makeItem(station,90+n,'','你的照片'+(n?' '+(n+1):''),text||'沒有寫介紹。',false),s=(W>H?MINE_L:MINE_P)[n%5];it.mine=true;it.made=new Date().toTimeString().slice(0,5);it.said=text;it.src=c;it.pic.prepend(c);it.el.tabIndex=0;size(it,c.width/c.height);fog(it);
+function addMine(p,text,lead){ // lead：它就是這個停靠站的由來，自己先鋪到路上
+  const n=mineN(),c=p.c,it=makeItem(station,90+n,'','你的'+(p.v?'影片':'照片')+(n?' '+(n+1):''),text||'沒有寫介紹。',false),s=(W>H?MINE_L:MINE_P)[n%5];it.mine=true;it.made=new Date().toTimeString().slice(0,5);it.said=text;it.src=it.still=c;it.thumb=thumbC(c);
+  if(p.v){it.video=p.v;it.clip=p.blob;p.v.style.cssText='';it.pic.prepend(p.v);p.v.play().catch(()=>{})}else it.pic.prepend(c);it.el.tabIndex=0;size(it,c.width/c.height);fog(it);
   Object.assign(it,{state:'in',born:performance.now(),yaw:base.yaw+(W>H?sideways(s[0]):s[0]*RAD),pitch:base.pitch+s[1]*RAD,vy:0,vp:0,home:2.6,dist:.9,hold:0,seed:Math.random()*9,lean:rnd(-.05,.05),world:.66*bigger()});
-  if(playOf(station)==='rub')cover(it);if(playOf(station)==='fall'&&!RM()){it.state='float';it.dist=it.home;dropIn(it,topP()-.1+n*.2)}
-  clearTimeout(oddT);odd('');announce('你的照片放進來了');
+  if(!lead&&playOf(station)==='rub')cover(it);if(!lead&&playOf(station)==='fall'&&!RM()){it.state='float';it.dist=it.home;dropIn(it,topP()-.1+n*.2)}
+  addSync();if(!lead){clearTimeout(oddT);odd('');announce('你的照片放進來了')}return it;
 }
+function pave(it,n=0){if(mode!=='play'||!['in','float'].includes(it.state)||n>40)return;if(focused||adding||it.grabbed||!it.scr){setTimeout(()=>pave(it,n+1),500);return}toss(it,0,-1)}
 
 /* ═════════ 手：觸控 + 鏡頭前的手，共用同一套動作 ═════════
    抓住 → 照片靠過來、變清楚　放手 → 飛出去，落地鋪成路　輕點 → 放大看一眼，再自己飛出去 */
@@ -1625,7 +1639,7 @@ function hit(x,y,pad){
   return best;
 }
 function down(id,x,y,kind){
-  if(kind==='hand'&&mode!=='pile'){const e=document.elementFromPoint(clamp(x,1,W-2),clamp(y,1,H-2)),b=e&&e.closest('button');if(b&&b.id!=='again2'&&b.id!=='addPick'){b.click();return}}
+  if(kind==='hand'&&mode!=='pile'){const e=document.elementFromPoint(clamp(x,1,W-2),clamp(y,1,H-2)),b=e&&e.closest('button');if(b&&b.id!=='again2'&&b.id!=='pickKey'&&b.id!=='pickBig'){b.click();return}}
   if(adding)return;
   if(mode==='pile'){if(kind==='hand')pileHand(true,x,y);return}
   if($('#cam').paused)playCam();
@@ -1883,7 +1897,7 @@ function pile(){
       setTimeout(()=>{if(hold&&hold.p===p)return;b.classList.add('drop');p.set();if(i%2)beep(300+i*35,.08,.05);setTimeout(()=>b.classList.remove('drop'),520)},150+i*70)}
     box.append(b);drag(p);return p;
   });
-  const hand=handOK&&camOK;$('#pileT').innerHTML=hand?'<span>捏住拖開，</span><span>捏一下拿起</span>':'<span>拖開照片，</span><span>點一下拿起</span>';
+  const hand=handOK&&camOK;$('#pileT').innerHTML=hand?'<span>你走過的照片。</span><span>捏一下拿起來看</span>':'<span>你走過的照片。</span><span>點一下拿起來看</span>';
   $('#log h1').focus({preventScroll:true});if(hand)requestAnimationFrame(pileLoop);setTimeout(()=>colArm(CONFIG.collectAfter),1400);
 }
 addEventListener('resize',()=>{if(mode==='pile')dustTable(),driftIcons(),cards.forEach(p=>{p.x=clamp(p.x,p.w*.3,W-p.w*.3);p.y=clamp(p.y,p.h*.3,H-90-p.h*.2);p.set()})}); // 轉成橫的也不會跑出去
@@ -1979,15 +1993,25 @@ function fourPrep(){ // 先放觀眾自己的，再放他停下來看過的
   if(fList)return;const all=[...items.filter(i=>i.mine),...got.filter(i=>!i.mine),...items.filter(i=>!i.mine&&!got.includes(i))].filter(still),real=all.filter(i=>!i.fakeCtx);
   fList=real.length>3?real:all;fPick=fList.slice(0,4);
 }
+let fStep=1,fNew=true;
+const FSAY=()=>fStep===1?(fPick.length<4?`挑四張。還差 ${4-fPick.length} 張，點照片放進去。`:'這四張可以嗎？點照片可以換。'):fStep===2?'換成你喜歡的樣子，再印出來。':'印好了，可以存下來。';
+function fGo(n,quiet){ // 1 挑四張　2 裝飾　3 存下來
+  fStep=n;const f=$('#four');fourNext(false);f.querySelectorAll('.cgrip>div').forEach(d=>d.hidden=+d.dataset.s!==n);[...$('#fSteps').children].forEach((l,i)=>i===n?l.setAttribute('aria-current','step'):l.removeAttribute('aria-current'));
+  $('#fourTray').hidden=n!==1;$('#fourPv').hidden=n===1;f.classList.toggle('print',n===3);$('#fMap').hidden=mode!=='pile'&&mode!=='end';fourDraw();camSkin(f.firstElementChild);if(n===3&&!RM())for(let i=0;i<9;i++)beep(150+(i%2)*30,.07,.07,.1+i*.19);
+  if(!quiet)$('#fourH').focus({preventScroll:true});
+}
+const fourNext=done=>{$('#fourSave').className=done?'sm':'go';$('#fMap').className=done?'go':'sm'}; // 存好了，主按鈕換成下一步
 function fourOpen(){
-  readyOff();fourPrep();fBack=document.activeElement;
+  fourPrep();fBack=document.activeElement;clearTimeout(rAuto);clearTimeout(rIdle);
   $('#fourTray').innerHTML=fList.map((it,i)=>`<button data-i="${i}" aria-label="${esc(placeOf(it))}　${esc(titleOf(it))}"></button>`).join('');
   [...$('#fourTray').children].forEach((b,i)=>{const t=thumbOf(fList[i]);if(t)b.style.backgroundImage=`url(${t})`});
-  ['#pile','#pMap'].forEach(q=>$(q).inert=true);$('#four').hidden=false;$('#fourPv').classList.add('new');fourDraw();$('#fourH').focus({preventScroll:true});
+  if(fNew){fNew=false;fWide=W>H||H<700} // 橫的或小的螢幕先排成方形，比較看得清楚
+  ['#pile','#pMap'].forEach(q=>$(q).inert=true);$('#four').hidden=false;fGo(1);
 }
 function fourClose(){if($('#four').hidden)return;$('#four').hidden=true;['#pile','#pMap'].forEach(q=>$(q).inert=false);if(fBack&&fBack.isConnected&&fBack.getClientRects().length)fBack.focus({preventScroll:true})}
+addEventListener('resize',()=>{if(!$('#four').hidden)camSkin($('#four').firstElementChild)});
 const fourPut=e=>{const P=$('#fourPv');P.classList.toggle('wide',fWide);while(P.children.length>1)P.lastChild.remove();P.append(e)};
-const fMsg=t=>{$('#fourMsg').textContent=t};
+const fMsg=(t,n='see')=>talk('#fourMsg',t,n);
 const cutText=(x,s,w)=>{if(x.measureText(s).width<=w)return s;let a=[...s];while(a.length&&x.measureText(a.join('')+'…').width>w)a.pop();return a.join('')+'…'};
 // 一張貼紙：k 是一格像素畫成幾個點，外面一圈白邊像剪下來的
 function sticker(x,n,cx,cy,k,r,blue){const p=pix(n,blue),c=document.createElement('canvas'),e=2;c.width=(p.width+e*2)*k;c.height=(p.height+e*2)*k;const y=c.getContext('2d');y.imageSmoothingEnabled=false;
@@ -2038,38 +2062,35 @@ function compose(){
 const fontUp=()=>document.fonts?document.fonts.load('48px "Cubic 11"','沒有預計仍要出發').catch(()=>{}):0;
 async function fourDraw(){
   const me=++fRun;fBlob=null;$('#fourSave').disabled=true;
-  [...$('#fourTray').children].forEach((b,i)=>{const n=fPick.indexOf(fList[i]);b.setAttribute('aria-pressed',n>=0);b.innerHTML=n>=0?`<b>${n+1}</b>`:''});
-  [...$('#fourSty').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===fStyle));$('#fourBg').textContent=FBG[fBg][0]+'底';$('#fourWay').textContent=fWide?'方形':'直條';$('#fourBg').setAttribute('aria-label',FBG[fBg][0]+'底，按一下換底色');$('#fourWay').setAttribute('aria-label',(fWide?'方形':'直條')+'，按一下換排法');
-  fMsg(fPick.length<4?`還差 ${4-fPick.length} 張，點照片放進去。`:'點照片可以拿掉，再換一張。');
+  [...$('#fourTray').children].forEach((b,i)=>{const n=fPick.indexOf(fList[i]);b.setAttribute('aria-pressed',n>=0);b.setAttribute('aria-label',(n>=0?n+1+'　':'')+placeOf(fList[i])+'　'+titleOf(fList[i]));b.innerHTML=n>=0?`<b>${n+1}</b>`:''});
+  [...$('#four4').children].forEach((e,i)=>{const it=fPick[i];e.textContent=it?'':i+1;e.style.backgroundImage=it?`url(${thumbOf(it)})`:''});$('#fNext').disabled=fPick.length<4;
+  const on=(q,k)=>[...$(q).children].forEach((b,i)=>b.setAttribute('aria-pressed',i===k));on('#fourSty',fStyle);on('#fourBg',fBg);on('#fourWay',fWide?1:0);fMsg(FSAY(),fStep===3?'yes':'see');if(fStep===1)return;
   await fontUp();if(me!==fRun)return;const c=compose();
   const bad=()=>{fourPut(c);fMsg('直接打開檔案時不能存圖，放到 GitHub 上就可以。')};
-  try{c.toBlob(b=>{if(me!==fRun)return;if(!b)return bad();fBlob=b;if(fUrl)URL.revokeObjectURL(fUrl);fUrl=URL.createObjectURL(b);const i=new Image();i.alt='四格照片預覽';i.src=fUrl;fourPut(i);setTimeout(()=>$('#fourPv').classList.remove('new'),900);$('#fourSave').disabled=fPick.length<4},'image/jpeg',.92)}catch(e){bad()}
+  try{c.toBlob(b=>{if(me!==fRun)return;if(!b)return bad();fBlob=b;if(fUrl)URL.revokeObjectURL(fUrl);fUrl=URL.createObjectURL(b);const i=new Image();i.alt='四格照片預覽';i.src=fUrl;fourPut(i);$('#fourSave').disabled=fPick.length<4},'image/jpeg',.92)}catch(e){bad()}
 }
 // 存圖：手機開「分享」，裡面有「儲存影像」；電腦直接下載
 async function saveBlob(b,name,say){
-  const f=new File([b],name,{type:'image/jpeg'});
+  const f=new File([b],name,{type:b.type||'image/jpeg'});
   if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return true}catch(e){if(e.name==='AbortError')return false}}
-  const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),20000);say('圖片下載了。沒有看到的話，長按圖片也可以儲存。');return true;
+  const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),20000);say('存好了。沒有看到的話，長按圖片也可以存。');return true;
 }
 const stampName=()=>{const d=new Date();return[d.getMonth()+1,d.getDate(),d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,'0')).join('')};
-$('#fourTray').onclick=e=>{const b=e.target.closest('button');if(!b)return;const it=fList[b.dataset.i],n=fPick.indexOf(it);if(n>=0)fPick.splice(n,1);else if(fPick.length<4)fPick.push(it);else{fMsg('已經四張了，先點掉一張。');return}beep(n>=0?420:700,.05);fourDraw()};
+$('#fourTray').onclick=e=>{const b=e.target.closest('button');if(!b)return;const it=fList[b.dataset.i],n=fPick.indexOf(it);if(n>=0)fPick.splice(n,1);else if(fPick.length<4)fPick.push(it);else{fMsg('已經四張了，先點掉一張。','oh');return}beep(n>=0?420:700,.05);fourDraw()};
 $('#fourSty').innerHTML=FSTY.map((n,i)=>`<button data-i="${i}">${n}</button>`).join('');
 $('#fourSty').onclick=e=>{const b=e.target.closest('button');if(!b)return;fStyle=+b.dataset.i;fBg=fStyle===2?1:0;beep(700,.05);fourDraw()};
-$('#fourBg').onclick=()=>{fBg=(fBg+1)%3;fourDraw()};$('#fourWay').onclick=()=>{fWide=!fWide;fourDraw()};$('#fourMix').onclick=()=>{fSeed++;beep(880,.05);fourDraw()};
-$('#fourSave').onclick=async()=>{if(fBlob&&await saveBlob(fBlob,`沒有預計-四格-${stampName()}.jpg`,fMsg)){fSaved=true;const e=$('#endBtns');if(e)e.classList.add('saved')}};
-$('#fourX').onclick=fourClose;$('#fourBtn').onclick=fourOpen;trap($('#four'));addEventListener('keydown',e=>{if(e.key==='Escape'){fourClose();readyOff()}});
-/* 走完之後自己跳出來：相機吐出一條四格照片 */
+$('#four4').innerHTML='<span></span>'.repeat(4);$('#fourBg').innerHTML=FBG.map((b,i)=>`<button data-i="${i}" aria-label="${b[0]}" style="--c:${b[1]}"></button>`).join('');
+$('#fourBg').onclick=e=>{const b=e.target.closest('button');if(b){fBg=+b.dataset.i;beep(700,.05);fourDraw()}};$('#fourWay').onclick=e=>{const b=e.target.closest('button');if(b){fWide=!!b.dataset.w;beep(700,.05);fourDraw()}};$('#fourMix').onclick=()=>{fSeed++;beep(880,.05);fourDraw()};
+$('#fNext').onclick=()=>fGo(2);$('#fPrint').onclick=()=>fGo(3);$('#fBack1').onclick=()=>fGo(1);$('#fBack2').onclick=()=>fGo(2);$('#fMap').onclick=()=>{fourClose();if(mode==='pile')$('#pileGo').click()};
+$('#fourSave').onclick=async()=>{if(fBlob&&await saveBlob(fBlob,`沒有預計-四格-${stampName()}.jpg`,fMsg)){fSaved=true;fourNext(true);fMsg('存好了。最後，看看你走過的地圖。','yes');const e=$('#endBtns');if(e)e.classList.add('saved')}};
+$('#fourX').onclick=fourClose;$('#fourBtn').onclick=fourOpen;trap($('#four'));addEventListener('keydown',e=>{if(e.key==='Escape')fourClose()});
 let readyDone=false;
 const camIcon=(q,k)=>{const p=pix('snap'),c=document.createElement('canvas');c.width=p.width*k;c.height=p.height*k;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(p,0,0,c.width,c.height);c.setAttribute('aria-hidden','true');$(q).prepend(c)};
-async function readyOn(){
-  if(readyDone||mode!=='pile')return;if(opened||hold||document.querySelector('.card.held')||!$('#four').hidden){setTimeout(readyOn,700);return}
-  readyDone=true;fourPrep();if(fPick.length<4)return;await fontUp();if(mode!=='pile'||opened||!$('#four').hidden)return;const c=compose();c.setAttribute('aria-hidden','true');$('#readyOut').replaceChildren(c);
-  $('#reel').inert=true;$('#reel').classList.add('print');$('#ready').hidden=false;if(!RM())for(let i=0;i<9;i++)beep(150+(i%2)*30,.07,.07,.85+i*.19);beep(700,.06,.12,3);$('#readyGo').focus({preventScroll:true});
-}
-function readyOff(){if($('#ready').hidden)return;$('#ready').hidden=true;$('#reel').inert=false;$('#reel').classList.remove('print');$('#fourBtn').focus({preventScroll:true})}
-$('#readyGo').onclick=fourOpen;$('#readyNo').onclick=readyOff;trap($('#ready'));camIcon('#fourBtn',2);camIcon('#addArt',5);
+function rDone(){ // 轉完一圈：相機請你做下一步
+  if(readyDone||mode!=='pile')return;readyDone=true;talk('#rSay','看完了。挑四張，做成四格照片。','yes');$('#fourBtn').classList.add('call');beep(700,.06,.12);beep(1050,.1,.1,.09)}
+camIcon('#fourBtn',2);
 // 放大看的時候，把這一張存下來
-$('#lookD').onclick=()=>{const it=opened&&opened.it,c=it&&still(it),b=$('#lookD');if(!c)return;try{c.toBlob(q=>{if(q)saveBlob(q,`沒有預計-${stampName()}.jpg`,()=>{b.textContent='下載了';announce('圖片下載了')})},'image/jpeg',.94)}catch(e){b.textContent='不能存'}};
+$('#lookD').onclick=()=>{const it=opened&&opened.it,c=it&&still(it);if(c)keepOne(c,it.clip,$('#lookD'))};
 
 /* ═════════ 圓盤：把桌上的照片收成一圈，轉一圈重播走過的路 ═════════ */
 let rList=[],rN=12,rA=0,rTo=0,rI=-1,rOn=false,rAuto=0,rDrag=null,rRaf=0,rIdle=0,rLast=0;
@@ -2099,9 +2120,8 @@ function hubDraw(){ // 中間的字不跟著轉，才看得清楚
   return c;
 }
 function rLayout(){
-  const land=W>H,ah=H-84-24,bw=land?Math.min(W-40,1120):W-20,cap=$('#rCap'),ch=H<620&&!land?30:62,in_=ah-106,D=land?Math.min(in_-18,bw*.4):Math.min(bw-60,(in_-ch)*.6),pw=land?Math.min(bw-D-68-116-60,(in_-ch-8)*1.25,440):Math.min(bw-44-116,(in_-D-26-ch)*1.25);
-  $('#rBody').style.width=(land?Math.min(bw,D+pw+68+116+100):bw)+'px';$('#disc').style.width=$('#disc').style.height=Math.round(D)+'px';$('#rPic').style.width=Math.round(pw)+'px';$('#rPic').style.height=Math.round(pw/1.25)+'px';cap.style.maxWidth=Math.round(pw+116)+'px';skinDraw();
-  const b=$('#rBox').offsetHeight/2+$('#rBody').offsetHeight/2+1,y0=Math.round(land?Math.min(118,H*.24):H*.19),S=$('#pile').style;S.setProperty('--y0',y0+'px');S.setProperty('--dy',Math.round(y0-$('#rBody').getBoundingClientRect().bottom+($('#reel').classList.contains('print')?($('#rBox').getBoundingClientRect().top):0))+'px');S.setProperty('--sh',Math.round(land?H-y0+2:H-y0-216)+'px');
+  const m=$('#rMain'),land=W>H,w=m.clientWidth,h=m.clientHeight,g=land?clamp(W*.024,12,32):14,cap=H<=480?28:58,D=Math.floor(land?Math.min(h-6,(w-g)*.56):Math.min(w,(h-g-cap)*.64)),pw=Math.floor(land?Math.min(w-D-g,(h-cap)*1.3):Math.min(w,(h-D-g-cap)*1.3));
+  $('#disc').style.width=$('#disc').style.height=D+'px';$('#rPic').style.width=pw+'px';$('#rPic').style.height=Math.floor(pw/1.3)+'px';$('#rCap').style.width=(land?pw:w)+'px';$('#rCap').style.height=(cap-6)+'px';camSkin($('#rBody'));
 }
 function rShow(i,quiet){
   i=rMod(i);if(i===rI)return;rI=i;const it=rList[i],P=$('#rPic');P.classList.remove('tick');
@@ -2116,7 +2136,7 @@ function rLoop(){
 }
 const rGo=n=>{rStop();rTo=(Math.round(rTo/rStep())-n)*rStep()};
 function rStop(){clearTimeout(rAuto);rAuto=0;rLast=performance.now();clearTimeout(rIdle);if(!readyDone)rIdle=setTimeout(rPrint,6000)} // 觀眾自己在轉，就等他停下來再印照片
-function rPrint(){if(rOn&&!readyDone){if(rDrag){rIdle=setTimeout(rPrint,1500);return}readyOn()}}
+function rPrint(){if(rOn&&!readyDone){if(rDrag){rIdle=setTimeout(rPrint,1500);return}rDone()}}
 function rPlay(n=0){ // 一格一格轉完一圈
   if(!rOn)return;if(n>=rList.length){rIdle=setTimeout(rPrint,1300);return}
   rTo=-n*rStep();rAuto=setTimeout(()=>rPlay(n+1),n?clamp(620-n*22,360,620):1100);
@@ -2125,12 +2145,12 @@ async function reelOpen(){
   if(rOn||mode!=='pile')return;lookOff();fourPrep();$('#reelGo').disabled=true;await fontUp();
   const all=items.filter(still),keep=all.filter(i=>got.includes(i)||i.mine),rest=all.filter(i=>!keep.includes(i)&&!i.fakeCtx),cap=18,pick=[...keep.slice(0,cap),...rest.slice(0,Math.max(0,14-keep.length))];
   rList=pick.sort((a,b)=>a.k-b.k||((got.indexOf(a)+1)||99)-((got.indexOf(b)+1)||99));rN=Math.max(12,rList.length);
-  const ring=ringDraw(true),hub=hubDraw();ring.id='rRing';clearTimeout(colT);$('#reelGo').classList.remove('arm');$('#disc').querySelectorAll('canvas').forEach(c=>c.remove());$('#disc').prepend(ring,hub);$('#reel').hidden=false;rLayout();rA=rTo=0;rI=-1;
+  const ring=ringDraw(true),hub=hubDraw();ring.id='rRing';clearTimeout(colT);$('#reelGo').classList.remove('arm');$('#disc').querySelectorAll('canvas').forEach(c=>c.remove());$('#disc').prepend(ring,hub);$('#reel').hidden=false;talk('#rSay','把照片收進來…','oh');$('#rCap').textContent='';$('#rPic').textContent='0 張';rLayout();rA=rTo=0;rI=-1;
   const P=$('#pile'),r=$('#disc').getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,R=r.width/2*.747;P.classList.add('gather');
   cards.forEach((p,i)=>{const n=rList.indexOf(p.it),a=(n<0?i*2.4:n*rStep()*RAD),z=n<0?.05:Math.min(r.width*.155/p.w,r.width*.155/p.h),q=n<0?0:R;p.run++;p.el.classList.remove('drop');p.el.classList.add('fly');
-    setTimeout(()=>{p.el.style.transform=`translate(${cx+Math.sin(a)*q-p.w/2}px,${cy-Math.cos(a)*q-p.h/2}px) rotate(${a/RAD}deg) scale(${z})`;beep(300+i*34,.05,.05)},RM()?0:380+i*55)});
+    setTimeout(()=>{p.el.style.transform=`translate(${cx+Math.sin(a)*q-p.w/2}px,${cy-Math.cos(a)*q-p.h/2}px) rotate(${a/RAD}deg) scale(${z})`;beep(300+i*34,.05,.05);if(!rOn)$('#rPic').textContent=i+1+' 張'},RM()?0:380+i*55)});
   await wait(RM()?0:cards.length*55+1000);if(mode!=='pile')return;const full=ringDraw();ring.getContext('2d').setTransform(1,0,0,1,0,0);ring.getContext('2d').clearRect(0,0,1200,1200);ring.getContext('2d').drawImage(full,0,0);beep(180,.12,.12);
-  P.classList.add('reel');$('#cards').inert=$('#log').inert=$('#pileF').inert=true;rOn=true;rShow(0,true);rLoop();$('#rNext').focus({preventScroll:true});announce('照片收進相機，正在轉一圈');
+  P.classList.add('reel');$('#cards').inert=$('#log').inert=$('#pileF').inert=true;rOn=true;rShow(0,true);rLoop();$('#rNext').focus({preventScroll:true});talk('#rSay','這是你走過的路，轉轉看。');
   if(RM())rIdle=setTimeout(rPrint,5000);else rPlay(0);
 }
 const rAng=(x,y)=>{const r=$('#disc').getBoundingClientRect();return Math.atan2(y-r.top-r.height/2,x-r.left-r.width/2)/RAD};
@@ -2141,26 +2161,11 @@ const rUp=(x,y,tap)=>{const g=rDrag;rDrag=null;if(tap&&g.m<4){const a=rAng(x,y)+
   D.addEventListener('pointermove',e=>{if(rDrag&&rDrag.id===e.pointerId)rMove(e.clientX,e.clientY)});
   D.addEventListener('pointerup',e=>{if(rDrag&&rDrag.id===e.pointerId)rUp(e.clientX,e.clientY,true)});D.addEventListener('pointercancel',e=>{if(rDrag&&rDrag.id===e.pointerId)rUp(0,0,false)})}
 $('#reelGo').onclick=reelOpen;$('#rPrev').onclick=()=>rGo(-1);$('#rNext').onclick=()=>rGo(1);
-addEventListener('keydown',e=>{if(!rOn||mode!=='pile'||!$('#four').hidden||!$('#ready').hidden)return;if(e.key==='ArrowRight')rGo(1);if(e.key==='ArrowLeft')rGo(-1)});
+addEventListener('keydown',e=>{if(!rOn||mode!=='pile'||!$('#four').hidden)return;if(e.key==='ArrowRight')rGo(1);if(e.key==='ArrowLeft')rGo(-1)});
 addEventListener('resize',()=>{if(!$('#reel').hidden)rLayout()});
 $('#rSave').onclick=()=>{ // 存整個圓盤
   rStop();const c=document.createElement('canvas');c.width=c.height=1320;const x=c.getContext('2d');x.fillStyle='#3b3e41';x.fillRect(0,0,1320,1320);for(let i=0;i<9000;i++){x.fillStyle=i%2?'rgb(255 255 255/.13)':'rgb(0 0 0/.2)';x.fillRect(Math.random()*330<<2,Math.random()*330<<2,4,4)}
   $('#disc').querySelectorAll('canvas').forEach(q=>x.drawImage(q,60,60));const b=$('#rSave');try{c.toBlob(q=>{if(q)saveBlob(q,`沒有預計-圓盤-${stampName()}.jpg`,()=>{b.textContent='下載了';announce('圖片下載了');setTimeout(()=>b.textContent='存圓盤',2200)})},'image/jpeg',.92)}catch(e){b.textContent='不能存'}};
-// 相機機身：和「拍我的照片」按鈕上那台一樣，一格一格畫出來
-function skinDraw(){
-  const B=$('#rBody'),c=$('#rSkin'),k=4,w=c.width=Math.round(B.offsetWidth/k),h=c.height=Math.round(B.offsetHeight/k),x=c.getContext('2d'),D=$('#disc'),top=6;
-  const F=(a,b,q,p,col)=>{x.fillStyle=col;x.fillRect(a,b,q,p)};
-  const slab=(a,b,q,p,col,s=3)=>{for(let i=0;i<s;i++)F(a+s-i,b+i,q-(s-i)*2,p-i*2,col);F(a,b+s,q,p-s*2,col)};
-  const hx=Math.round(w*(W>H?.13:.3)),hw=Math.round(Math.min(w*.4,70)); // 上面突起來的一塊
-  slab(hx-2,0,hw+4,top+8,'#fff');slab(0,top-2,w,h-top+2,'#fff');slab(hx-1,1,hw+2,top+7,'#111');slab(1,top-1,w-2,h-top,'#111');
-  slab(hx+1,3,hw-2,top+4,'#fff',2);slab(3,top+1,w-6,h-top-4,'#f3f4f3');
-  F(3,h-14,w-6,1,'#111');F(4,h-13,w-8,9,'#d3d7d9');
-  for(let i=0;i<w*h/130;i++){const X=5+Math.random()*(w-10)|0,Y=top+4+Math.random()*(h-top-9)|0;F(X,Y,1,1,i%3?'#dfe2e3':'#fff')}
-  F(w-20,top+4,13,5,'#111');F(w-19,top+5,11,3,CONFIG.blue);F(7,top+4,7,3,'#111'); // 小燈和觀景窗
-  const sw=Math.min(46,w-24)|0;F((w-sw)/2|0,h-11,sw,4,'#111'); // 出片口
-  const cx=(D.offsetLeft+D.offsetWidth/2)/k,cy=(D.offsetTop+D.offsetHeight/2)/k,ring=(r,col)=>{x.fillStyle=col;for(let Y=-Math.ceil(r);Y<=r;Y++){const q=Math.sqrt(Math.max(0,r*r-Y*Y))|0;x.fillRect(Math.round(cx-q),Math.round(cy+Y),q*2,1)}},r=D.offsetWidth/2/k;
-  ring(r+4,'#111');ring(r+2.600,CONFIG.blue);ring(r+1,'#111');
-}
 /* 照片桌：看完或放著幾秒，就自己收進相機 */
 let colT=0;
 function colArm(s){const b=$('#reelGo');clearTimeout(colT);b.classList.remove('arm');if(!CONFIG.collectAfter||mode!=='pile'||rOn||b.disabled)return;if(keys||RM())return; // 用鍵盤或減少動態的人自己按，不催他
@@ -2298,7 +2303,7 @@ function film(x,T,w,h,U){
   // 最後一格留給觀眾
   if(bt>0){const c=cell(3),q=go(bt,.45,.85),b=box4([c[0]+(land?w*.4:0),c[1]+(land?0:h*.4),c[2],c[3]],c,q),hit=bt>2.150&&bt<2.350,on=bt>2.300,gone=1-go(bt,3.100,.45);
     if(on)pic(x,7,...b);else{x.fillStyle='#fff';x.fillRect(...b);const p=pix('snap'),k=Math.max(2,Math.round(cellH/34));x.imageSmoothingEnabled=false;x.drawImage(p,Math.round(b[0]+b[2]/2-p.width*k/2),Math.round(b[1]+b[3]/2-p.height*k/2),p.width*k,p.height*k)}x.strokeStyle='#111';x.lineWidth=1.500;x.strokeRect(...b);
-    const bw=Math.min(250,w*.7),bh=h<520?46:58,bx=w/2-bw/2,by=(land?SY+cellH+(h-SY-cellH-bh)*.42:SY+cellH*4+gap*3+Math.max(14,(h-SY-cellH*4-gap*3-bh)*.4))+(1-go(bt,.9,.6))*80,d=hit?4:0;if(gone>0&&bt>.9){x.globalAlpha=gone*clamp((bt-.9)*4,0,1);x.fillStyle='#111';x.fillRect(bx-6,by-6+d,bw+12,bh+12);x.fillStyle='#fff';x.fillRect(bx-4.500,by-4.500+d,bw+9,bh+9);x.fillStyle='#111';x.fillRect(bx-1.500,by-1.500+d,bw+3,bh+3);x.fillStyle=hit?'#fff':CONFIG.blue;x.fillRect(bx,by+d,bw,bh);const p=pix('snap');F12(x,2);const tw=x.measureText('拍我的照片').width,s0=(w-tw-p.width*2-10)/2;x.imageSmoothingEnabled=false;x.drawImage(p,s0,by+d+bh/2-p.height,p.width*2,p.height*2);x.fillStyle='#111';x.textAlign='left';x.textBaseline='middle';x.fillText('拍我的照片',s0+p.width*2+10,by+d+bh/2);x.globalAlpha=1;const m=go(bt,1.300,.75);if(bt>1.300&&gone>.5)puck(x,mix(w+30,bx+bw*.84,m),mix(h*.98,by+bh*.86,m)+d,hit)}
+    const bw=Math.min(250,w*.7),bh=h<520?46:58,bx=w/2-bw/2,by=(land?SY+cellH+(h-SY-cellH-bh)*.42:SY+cellH*4+gap*3+Math.max(14,(h-SY-cellH*4-gap*3-bh)*.4))+(1-go(bt,.9,.6))*80,d=hit?4:0;if(gone>0&&bt>.9){x.globalAlpha=gone*clamp((bt-.9)*4,0,1);x.fillStyle='#111';x.fillRect(bx-6,by-6+d,bw+12,bh+12);x.fillStyle='#fff';x.fillRect(bx-4.500,by-4.500+d,bw+9,bh+9);x.fillStyle='#111';x.fillRect(bx-1.500,by-1.500+d,bw+3,bh+3);x.fillStyle=hit?'#fff':CONFIG.blue;x.fillRect(bx,by+d,bw,bh);const p=pix('snap');F12(x,2);const tw=x.measureText('拍下來').width,s0=(w-tw-p.width*2-10)/2;x.imageSmoothingEnabled=false;x.drawImage(p,s0,by+d+bh/2-p.height,p.width*2,p.height*2);x.fillStyle='#111';x.textAlign='left';x.textBaseline='middle';x.fillText('拍下來',s0+p.width*2+10,by+d+bh/2);x.globalAlpha=1;const m=go(bt,1.300,.75);if(bt>1.300&&gone>.5)puck(x,mix(w+30,bx+bw*.84,m),mix(h*.98,by+bh*.86,m)+d,hit)}
     const fl=on?1-out(bt,2.300,.55):0;if(fl>0){x.fillStyle=`rgb(255 255 255/${fl*.9})`;x.fillRect(...b)}
     const n=clamp(Math.floor(Math.min(w/(land?20:10),h/9)/12),2,4),ty=land?h*.15:h*.1;x.globalAlpha=1;F.mine.split('\n').forEach((l,i,A)=>land?i||fxDust(x,A.join(''),w/2,ty,n,bt-1,2.100,'center'):fxDust(x,l,w/2,ty+i*n*17,n,bt-1-i*.3,2.100-i*.3,'center'));x.globalAlpha=1;
     F.strip.split('\n').forEach((l,i,A)=>land?i||fxDust(x,A.join(''),w/2,h*.13,n,bt-3.900,1e9,'center'):fxDust(x,l,w/2,h*.09+i*n*17,n,bt-3.900-i*.4,1e9,'center'));
@@ -2323,7 +2328,7 @@ function fxScene(x,U,w,h){
 function inFit(){const c=$('#inArt'),d=Math.min(2,devicePixelRatio||1);inW=c.clientWidth;inH=c.clientHeight;inU=Math.min(inW,inH);c.width=Math.round(inW*d);c.height=Math.round(inH*d);
   const g=document.createElement('canvas');g.width=g.height=256;const x=g.getContext('2d');for(let i=0;i<2600;i++){x.fillStyle=i%2?'rgb(8 9 10/.34)':i%14?'rgb(255 255 255/.085)':'rgb(255 255 255/.3)';x.fillRect((Math.random()*128|0)*2,(Math.random()*128|0)*2,2,2)}inGrain=c.getContext('2d').createPattern(g,'repeat')}
 function inDraw(){const c=$('#inArt'),x=c.getContext('2d'),k=c.width/Math.max(1,inW);x.setTransform(k,0,0,k,0,0);x.globalAlpha=1;x.save();fxScene(x,inT,inW,inH);x.restore()}
-const inTell=()=>{const F=CONFIG.film,s=k=>[`第 ${k+1} 站`,(F.lines[k]||[]).slice(0,2).join('')+'。'+(F.lines[k]||[]).slice(2).join('：')];return[['沒有預計',F.open.replace(/\n/g,'')],['輸入目的地','輸入想去的地方，按下搜尋路線。會用到相機和聲音。'],['找不到路線',(F.lost+(F.ask?'。'+F.ask+'？':'')).replace(/\n/g,'')+'預計抵達時間：沒有預計。按「仍要出發」。'],s(0),['新增停靠站',s(1).join('。')],['新增停靠站',s(2).join('。')+'。走到最後，可以更改目的地。'],['拍我的照片',(F.mine+F.strip+F.note).replace(/\n/g,'')]]};
+const inTell=()=>{const F=CONFIG.film,s=k=>[`第 ${k+1} 站`,(F.lines[k]||[]).slice(0,2).join('')+'。'+(F.lines[k]||[]).slice(2).join('：')];return[['沒有預計',F.open.replace(/\n/g,'')],['輸入目的地','輸入想去的地方，按下搜尋路線。會用到相機和聲音。'],['找不到路線',(F.lost+(F.ask?'。'+F.ask+'？':'')).replace(/\n/g,'')+'預計抵達時間：沒有預計。按「仍要出發」。'],s(0),['新增停靠站',s(1).join('。')],['新增停靠站',s(2).join('。')+'。走到最後，可以更改目的地。'],['拍下來',(F.mine+F.strip+F.note).replace(/\n/g,'')]]};
 function inMark(quiet){ // 走到第幾段
   let n=0;while(n<F_NL&&inT>=F_NAV[n+1])n++;if(n!==inN){inN=n;const[a,b]=inTell()[n];$('#inTx').innerHTML=`<h1 id="inH" tabindex="-1">${esc(a)}</h1><p>${esc(b)}</p>`;$('#inDots').innerHTML=F_NAV.map((_,i)=>`<i class="${i<n?'done':i===n?'on':''}"></i>`).join('');$('#inNext').textContent=n===F_NL?'開始':'下一步';if(quiet)announce(a+'。'+b);else $('#inH').focus({preventScroll:true})}
   const e=$('#inDots').children[n];if(e)e.style.setProperty('--p',RM()?1:clamp((inT-F_NAV[n])/F_NS[n],0,1))}
@@ -2432,7 +2437,7 @@ function toss(it,vx,vy){
   it.tx=clamp(vx*.35,-W*.6,W*.6);it.dir=vx<0?-1:1;
   it.from={...it.scr};it.tf=performance.now();it.state='fly';it.grabbed=false;
   beep(420,.3,.1);beep(840,.25,.06,.08);
-  addSync();if(inStation>=need())setTimeout(leave,820);else if(!asked&&station===CONFIG.inviteAt-1&&!mineAll()){asked=true;setTimeout(invite,1100)}
+  addSync();if(inStation>=need())setTimeout(leave,820);
 }
 function land(it,now){
   it.state='path';it.tf=now;road.lenTo=Math.max(road.lenTo,it.d+.35);
