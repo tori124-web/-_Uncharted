@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>沒有預計</title>
-<meta name="description" content="輸入你想去的地方，找不到路線，仍要出發。">
+<meta name="description" content="你打開地圖，輸入目的地。它說找不到路線。">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <script>
@@ -21,19 +21,23 @@ const CONFIG={
 
   // 開頭的說明短片，換行打 \n。不想要短片就把整段改成 film:null
   film:{
-    open:'我們好像很習慣打開地圖，\n輸入目的地，\n等它告訴我們怎麼走、\n要多久、幾點會到。',
-    lost:'但如果按下搜尋，\n畫面顯示的是「找不到路線」，\n抵達時間也寫著「沒有預計」，',   // 「找不到路線」之後停下來的那幾秒
-    ask:'你還會按下\n「仍要出發」嗎？',   // 接在上一段後面，出現完才會按下「仍要出發」。不要就留空 ''
-    cam:'這趟旅程，\n你會拿到一台相機。\n記錄下周遭的風景，\n讓路過的景色，\n連成一條新的路。',   // 出發之後，相機登場。不要就留空 ''
+    // 每一段後面的「原本」是改之前的字，想換回去直接貼上
+    // 原本：'我們好像很習慣打開地圖，\n輸入目的地，\n等它告訴我們怎麼走、\n要多久、幾點會到。'
+    open:'出門前，\n你先打開了地圖。\n好像要先知道\n怎麼走、幾點會到，\n才敢出發。',
+    // 原本：'但如果按下搜尋，\n畫面顯示的是「找不到路線」，\n抵達時間也寫著「沒有預計」，'　和　'你還會按下\n「仍要出發」嗎？'
+    lost:'這次它找了很久，\n只說「找不到路線」。\n抵達時間那一格，\n寫著「沒有預計」。',   // 「找不到路線」之後停下來的那幾秒
+    ask:'可是你鞋子都穿好了。\n要按「仍要出發」嗎？',   // 接在上一段後面，出現完才會按下「仍要出發」。不要就留空 ''
+    // 原本：'這趟旅程，\n你會拿到一台相機。\n記錄下周遭的風景，\n讓路過的景色，\n連成一條新的路。'
+    cam:'那就帶著相機走吧。\n路上看到什麼，\n就拍下來。\n你停過的地方，\n會連成一條新的路。',   // 出發之後，相機登場。不要就留空 ''
     road:'',   // 第一站旁邊空白處的字，可以留空。每行 6 個字以內
     // 每一站：[引言前半, 引言後半, 玩法, 怎麼做]，每段 5 個字以內
     lines:[
-      ['騎著車','風經過身邊','丟','按住往前'],
-      ['繞了點路','遇見','擦','來回擦擦'],
-      ['沒被規劃的','停靠站','接','抓住照片'],
+      ['剛出門','就停下來了','丟','按住往前'],
+      ['說好直走的','還是轉彎了','擦','來回擦擦'],
+      ['不記得加過','這一站','接','抓住照片'],
     ],
     mine:'這一格\n留給你。',
-    strip:'最後，\n做成一張拍貼。',
+    strip:'回來以後，\n做成一張拍貼。',
     note:'可以存下來，不會上傳。',
   },
 
@@ -48,12 +52,15 @@ const CONFIG={
   destNow:'你現在想去哪裡？',
   // 出發前的小卡，告訴觀眾這一趟要做什麼。不要就留空 []
   tripTitle:'帶著相機出發吧！',
-  trip:['看到照片，就往前丟，會鋪成路。','被什麼分心了，就拍下來，會多一個停靠站。','走完之後，把照片做成拍貼。'],
+  trip:['前面還沒有路，照片丟出去就有。','被什麼分心了，就拍下來，會多一個停靠站。','走到哪算哪。最後把照片做成拍貼。'],
   // 第一站走完：先問被什麼吸引，拍到的東西會變成下一個停靠站
   lureAsk:'怎麼停下來了？',
   lureText:'被什麼分心了？拍下來，它會變成下一個停靠站。',
-  camStop:'被什麼分心了？拍下來吧。',  // 打開相機時的字
-  camFree:'看到什麼就拍下來，也會鋪成路。',
+  camStop:'是它嗎？拍下來吧。',  // 打開相機時的字
+  camFree:'路過什麼就拍什麼，也會鋪成路。',
+  noteAsk:'為什麼停下來？',         // 拍完之後，請觀眾寫一句
+  stopVoice:'先去{站}。{目的地}晚點再說。', // 觀眾自己新增停靠站之後，導航說的話
+  noIntro:['忘了寫下為什麼停在這裡。','只看了一眼。'], // 你的照片還沒寫介紹時，翻到背面看到的字：[有停下來的, 路過的]
   clipMax:6,          // 錄影最長幾秒（沒有聲音）
   // 停靠站的選項，突然被新增的也從這裡抽
   stopSuggest:['海邊','回家','租屋處','吃火鍋'],
@@ -70,30 +77,30 @@ const CONFIG={
   // 每站三張就好，依序放：一個地方、一個物件、一個意外（想增減就照格式加）
   // play 是這一站的玩法：'throw' 往前丟、'rub' 擦掉躁點、'fall' 接住掉下來的。可以對調
   stations:[
-    {play:'throw', voice:'往{目的地}的方向，直走。',
+    {play:'throw', voice:'往{目的地}的方向，先直走看看。',
      video:['v1.mp4','',''], photos:[['1-1.jpg','',''],['1-2.jpg','',''],['1-3.jpg','','']]},
-    {play:'rub', voice:'前方是{站}。',
+    {play:'rub', voice:'前方是{站}。算是順路。',
      video:['v2.mp4','',''], photos:[['2-1.jpg','',''],['2-2.jpg','',''],['2-3.jpg','','']]},
-    {play:'fall', voice:'{站}到了。',
+    {play:'fall', voice:'{站}到了。你有說要來嗎？',
      video:['v3.mp4','',''], photos:[['3-1.jpg','',''],['3-2.jpg','',''],['3-3.jpg','','']]},
   ],
 
   // 走完第一、二站之後：[箭頭旁的字, 迎面飛來的大字, 導航說的話]
   doubts:[
     ['您已偏離路線','哇阿','您已偏離路線。重新規劃中。'],
-    ['路線又改變了','咦？','路線又改變了。重新規劃中。'],
+    ['路線又改變了','咦？','路線又改變了。這次不是你改的。'],
   ],
   // 每一站的東西冒出來時，心裡的話：先出現第一句，再換第二句
   distract:[
     ['咦，這是什麼？','不小心被其他東西分心了。'],
-    ['那邊好像有什麼。','又分心了。'],
-    ['等等，那個是？','再看一下就走。'],
+    ['那邊好像有什麼。','看一下好了，反正沒有預計。'],
+    ['等等，掉下來的是什麼？','先接住再說。'],
   ],
-  startVoice:'導航開始。',
-  endVoice:'您尚未抵達。',     // 沒有更改目的地
-  arriveVoice:'已抵達{目的地}。', // 更改了目的地
+  startVoice:'導航開始。目前沒有路線。',
+  endVoice:'您尚未抵達。導航先到這裡。',     // 沒有更改目的地
+  arriveVoice:'已抵達{目的地}。原本不是要來這裡。', // 更改了目的地
   endLine:'好吧。',
-  routeLine:'你這一趟走出來的路。', // 車票上，觀眾自己那條路線下面的字
+  routeLine:'地圖找不到的那條路，長這樣。', // 車票上，觀眾自己那條路線下面的字
   etaAgain:'還是沒有預計',       // 有人去點「沒有預計」，會再算一次。不要就留空
 
   // 整個作品唯一的顏色
@@ -838,6 +845,8 @@ html,body{background:var(--color-surface)}
 #eta{padding:0;border:0;background:none;color:inherit;text-align:left}#eta:disabled{cursor:default}#eta:enabled:hover #etaT,#eta:enabled:focus-visible #etaT{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
 /* 字變長也不推擠旁邊的照片 */
 @media (orientation:portrait){#etaT{display:block;width:4em;white-space:nowrap}#etaT.long{width:calc(4em/.6);font-size:.6em;line-height:calc(1.25em/.6)}}
+/* 導航現在常常是兩行 */
+#nav #nav2{line-height:1.2}
 /* 觀眾自己的路線 */
 #mine{display:grid;gap:var(--space-1);margin:0 0 var(--space-4)}#mine canvas{display:block;width:100%;height:84px}#mine figcaption{font-size:var(--text-sm);color:var(--color-ink-muted)}
 .ticket .film{margin-bottom:var(--space-3)}
@@ -895,7 +904,7 @@ html,body{background:var(--color-surface)}
         <div id="shut"><button id="snap" aria-label="拍照"></button><span id="snapT" aria-hidden="true"></span></div>
         <div id="keys"><button class="key" id="skyKey"><b></b><span></span></button><button class="key" id="timeKey" aria-pressed="false" aria-label="3 秒，倒數後再拍"><b></b><span>3 秒</span></button><button class="key" id="pickKey" aria-label="相簿，從相簿選"><b></b>相簿</button><button class="key" id="flipCam"><b></b>換鏡頭</button></div>
         <button class="btn btn-primary" id="pickBig">從相簿選</button><button class="btn btn-link" id="camRe">再試著打開相機</button></div>
-      <div id="gNote" hidden><label for="note"><span>寫一點介紹</span><small id="noteN">0 / 60</small></label><textarea class="field" id="note" name="note" maxlength="60" autocomplete="off" placeholder="可以不寫"></textarea>
+      <div id="gNote" hidden><label for="note"><span id="noteQ">為什麼停下來？</span><small id="noteN">0 / 60</small></label><textarea class="field" id="note" name="note" maxlength="60" autocomplete="off" placeholder="寫一句，不寫也可以"></textarea>
         <button class="btn btn-primary" id="noteOK">放到路上</button><div class="crow"><button class="btn btn-outline" id="noteRe">重拍</button><button class="btn btn-outline" id="noteDl">存下來</button></div></div>
       <div id="gStop" hidden><div id="gChips" role="group" aria-label="停靠站的名字"></div><div class="crow"><input class="field" id="gIn" name="stopname" type="text" maxlength="12" autocomplete="off" enterkeyhint="done" aria-label="自己寫停靠站的名字" placeholder="自己寫"><button class="btn btn-outline" id="gAdd" disabled>加入</button></div><button class="btn btn-outline" id="gRe">重拍</button></div>
     </div></div></div>
@@ -1543,7 +1552,7 @@ let oddT=0;
 function odd(t){announce(t);const o=$('#odd');if(!t){o.hidden=true;return}o.innerHTML=`<span>${esc(t)}</span>`;o.hidden=false}
 function teach(){
   if(mode!=='play'||acts||adding||!$('#odd').hidden)return;
-  clearTimeout(tipT);if(!mineN())tipT=setTimeout(()=>{if(mode==='play'&&!acts&&!adding&&!focused&&!mineN())hint('看到什麼，也可以拍下來','按藍色的相機')},5200);
+  clearTimeout(tipT);if(!mineN())tipT=setTimeout(()=>{if(mode==='play'&&!acts&&!adding&&!focused&&!mineN())hint('剛剛路過什麼？可以拍下來','按藍色的相機')},5200);
   const pl=playOf(station);if(pl!=='throw'){hint(...(pl==='rub'&&handOK&&camOK?['把照片擦出來','用手指，或對著鏡頭揮手擦']:HOW[pl]));return}
   if(handOK&&camOK)hint(mirror?'對著鏡頭捏住照片，往前丟':'捏住照片，往前丟','也可以用手指：按住往前丟，點一下放大');
   else hint(...HOW.throw);
@@ -1577,7 +1586,7 @@ function tripCard(){ // 出發前：這一趟要做什麼
     cardShow('出發前',CONFIG.tripTitle,'',`<canvas id="stCamArt" aria-hidden="true"></canvas><ol id="stTrip">${CONFIG.trip.map((t,i)=>`<li><canvas data-n="${['star','snap','heart'][i%3]}" aria-hidden="true"></canvas><span>${esc(t)}</span></li>`).join('')}</ol><button class="btn btn-primary" id="stGo">出發</button>`,false,'trip');
     {const c=$('#stCamArt'),x=c.getContext('2d');c.width=450;c.height=378;camArt(x,225,182,400)}cardBox.querySelectorAll('li canvas').forEach((c,i)=>{const p=pix(c.dataset.n,i!==1);c.width=p.width*2;c.height=p.height*2;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(p,0,0,c.width,c.height)});$('#stGo').onclick=()=>{cardHide();done()}});
 }
-function newStop(n,pic){addStop(n,pic);cardHide();nav(90,'',`已新增停靠站：${n}。`,1);setTimeout(goOn,1700)}
+function newStop(n,pic){addStop(n,pic);cardHide();nav(90,'',CONFIG.stopVoice.replace('{站}',short(n)).replace('{目的地}',short(dest.name)),1);setTimeout(goOn,1700)}
 function wantStop(){ // 被吸引了：拍下來，變成下一個停靠站
   cardShow('＋ 新增停靠站',CONFIG.lureAsk,camOK?CONFIG.lureText:CONFIG.lureText.replace('拍下來','選一張照片'),`<button class="btn btn-primary" id="stCam">${camOK?'拍下來':'從相簿選'}</button><button class="btn btn-outline" id="stPic">用剛剛這張照片</button><button class="btn btn-link" id="stSkip">沒有，直接去${esc(short(dest.name))}</button>`,true,'want');
   camIcon('#stCam',2);$('#stCam').onclick=()=>{cardHide();camOpen('stop')};$('#stPic').onclick=nameStop;$('#stSkip').onclick=()=>gotStop(); // 說不要，還是會被加一個
@@ -1592,6 +1601,7 @@ function gotStop(){ // 突然被新增的
   const l=leftStops(),n=l.length?l[Math.floor(Math.random()*l.length)]:'路邊';addStop(n);say(`已新增停靠站：${n}。`,1);
   cardShow('＋ 已新增停靠站',n,CONFIG.stopSudden,`<button class="btn btn-primary" id="stGo">${esc(CONFIG.goText)}</button>`,true,'got');$('#stGo').onclick=()=>{cardHide();goOn()};
 }
+$('#noteQ').textContent=CONFIG.noteAsk;
 if(!CONFIG.etaAgain){$('#eta').disabled=true;$('#etaS').remove()}
 let etaN=0;$('#eta').onclick=()=>{ // 有人不死心，再算一次
   const e=$('#etaT');if(!CONFIG.etaAgain||mode!=='play'||e.textContent!=='沒有預計')return;const me=++etaN,put=t=>{if(me===etaN&&mode==='play'){e.textContent=t;e.classList.toggle('long',[...t].length>4)}};put('計算中…');announce('計算中…');for(let i=0;i<4;i++)beep(520+i*60,.05,.06,i*.17);
@@ -1702,7 +1712,7 @@ function camOpen(use){
 function camView(v,say){ // aim 對準　note 寫介紹　stop 取停靠站的名字
   camV=v;const ok=camOK&&!!$('#cam').videoWidth,aim=v==='aim';shootBox.classList.toggle('nocam',!ok);$('#gAim').hidden=!aim;$('#gNote').hidden=v!=='note';$('#gStop').hidden=v!=='stop';
   $('#notePic').hidden=aim;$('#mark').hidden=!aim||!ok;finder.hidden=!aim||!ok;$('#noCam').hidden=!aim||ok;$('#count').textContent='';$('#recT').hidden=true;
-  talk('#camSay',say||(aim?(!ok?(camUse==='stop'?'選一張讓你分心的照片。':'選一張照片，也會鋪成路。'):camUse==='stop'?CONFIG.camStop:CONFIG.camFree):v==='stop'?CONFIG.stopAsk:'拍到了。只留在這台裝置裡，不會上傳。'),aim?'see':'yes');
+  talk('#camSay',say||(aim?(!ok?(camUse==='stop'?'是哪一個？選一張照片。':'選一張你路過的，也會鋪成路。'):camUse==='stop'?CONFIG.camStop:CONFIG.camFree):v==='stop'?CONFIG.stopAsk:'拍到了。只留在這台裝置裡，不會上傳。'),aim?'see':'yes');
   camLayout();if(aim&&ok)requestAnimationFrame(camLoop);(aim?(ok?$('#snap'):$('#pickBig')):v==='note'?$('#noteOK'):$('#gChips button')||$('#gIn')).focus({preventScroll:true});
 }
 function camLayout(){
@@ -1791,7 +1801,7 @@ $('#noteOK').onclick=()=>{if(!pend)return;const p=pend;pend=null;addMine(p,$('#n
 const thumbC=c=>{const o=document.createElement('canvas'),m=Math.min(c.width,c.height);o.width=o.height=140;o.getContext('2d').drawImage(c,(c.width-m)/2,(c.height-m)/2,m,m,0,0,140,140);try{return o.toDataURL('image/jpeg',.8)}catch(e){return''}};
 const MINE_L=[[0,3],[-.24,5],[.24,5],[-.38,4],[.38,4]],MINE_P=[[0,2],[-9,-7],[9,9],[-9,9],[8,-10]];
 function addMine(p,text,lead){ // lead：它就是這個停靠站的由來，自己先鋪到路上
-  const n=mineN(),c=p.c,it=makeItem(station,90+n,'','你的'+(p.v?'影片':'照片')+(n?' '+(n+1):''),text||'沒有寫介紹。',false),s=(W>H?MINE_L:MINE_P)[n%5];it.mine=true;it.made=new Date().toTimeString().slice(0,5);it.said=text;it.src=it.still=c;it.thumb=thumbC(c);
+  const n=mineN(),c=p.c,it=makeItem(station,90+n,'','你的'+(p.v?'影片':'照片')+(n?' '+(n+1):''),text||'不知道為什麼，就是停下來了。',false),s=(W>H?MINE_L:MINE_P)[n%5];it.mine=true;it.made=new Date().toTimeString().slice(0,5);it.said=text;it.src=it.still=c;it.thumb=thumbC(c);
   if(p.v){it.video=p.v;it.clip=p.blob;p.v.style.cssText='';it.pic.prepend(p.v);p.v.play().catch(()=>{})}else it.pic.prepend(c);it.el.tabIndex=0;size(it,c.width/c.height);fog(it);
   Object.assign(it,{state:'in',born:performance.now(),yaw:base.yaw+(W>H?sideways(s[0]):s[0]*RAD),pitch:base.pitch+s[1]*RAD,vy:0,vp:0,home:2.6,dist:.9,hold:0,seed:Math.random()*9,lean:rnd(-.05,.05),world:.66*bigger()});
   if(!lead&&playOf(station)==='rub')cover(it);if(!lead&&playOf(station)==='fall'&&!RM()){it.state='float';it.dist=it.home;dropIn(it,topP()-.1+n*.2)}
@@ -2070,7 +2080,7 @@ function pile(){
       setTimeout(()=>{if(hold&&hold.p===p)return;b.classList.add('drop');p.set();if(i%2)beep(300+i*35,.08,.05);setTimeout(()=>b.classList.remove('drop'),520)},150+i*70)}
     box.append(b);drag(p);return p;
   });
-  const hand=handOK&&camOK;$('#pileT').innerHTML=hand?'<span>你走過的照片。</span><span>捏一下拿起來看</span>':'<span>你走過的照片。</span><span>點一下拿起來看</span>';
+  const hand=handOK&&camOK;$('#pileT').innerHTML=hand?'<span>都在這裡了。</span><span>捏一下拿起來看</span>':'<span>都在這裡了。</span><span>點一下拿起來看</span>';
   $('#log h1').focus({preventScroll:true});if(hand)requestAnimationFrame(pileLoop);setTimeout(()=>colArm(CONFIG.collectAfter),1400);
 }
 addEventListener('resize',()=>{if(mode==='pile')dustTable(),driftIcons(),cards.forEach(p=>{p.x=clamp(p.x,p.w*.3,W-p.w*.3);p.y=clamp(p.y,p.h*.3,H-90-p.h*.2);p.set()})}); // 轉成橫的也不會跑出去
@@ -2106,7 +2116,7 @@ function look(p){
   if(opened)return;opened=p;const L=$('#look'),pic=$('#lookP'),it=p.it,m=p.el.firstChild,r=p.el.getBoundingClientRect();
   $('#lookN').textContent=titleOf(it);$('#lookM').textContent=placeOf(it)+'　'+(got.includes(it)?it.at+' 停靠':'路過，沒有停下來');
   $('#lookD').hidden=!(it.mine||CONFIG.saveAll);$('#lookD').textContent='存下來';
-  $('#lookI').textContent=it.intro||'還沒寫介紹';$('#lookI').className=it.intro?'':'none';
+  $('#lookI').textContent=it.intro||CONFIG.noIntro[got.includes(it)?0:1]||'';$('#lookI').className=it.intro?'':'none';
   const mh=H-(W<360?170:130),w=Math.min(W-48,mh*it.ratio,W>H?W*.7:1e9);pic.style.width=w+'px';pic.style.height=w/it.ratio+'px';$('#lookB').style.setProperty('--bh',mh+'px');$('#lookB').scrollTop=0;
   $('#lookA').replaceChildren(m);p.el.style.visibility='hidden';L.hidden=false;['#log','#cards','#pileF'].forEach(q=>$(q).inert=true);face(0,true);
   pic.style.margin=Math.max(0,($('#lookB').offsetHeight-w/it.ratio)/2)+'px 0'; // 介紹比照片高時，按鈕往下讓
@@ -2167,7 +2177,7 @@ function fourPrep(){ // 先放觀眾自己的，再放他停下來看過的
   fList=real.length>3?real:all;fPick=fList.slice(0,4);
 }
 let fStep=1,fNew=true;
-const FSAY=()=>fStep===1?(fPick.length<4?`挑四張。還差 ${4-fPick.length} 張，點照片放進去。`:'這四張可以嗎？點照片可以換。'):'換成你喜歡的樣子，再存下來。';
+const FSAY=()=>fStep===1?(fPick.length<4?`挑四張帶走。還差 ${4-fPick.length} 張，點照片放進去。`:'這四張可以嗎？點照片可以換。'):'換成你喜歡的樣子，再存下來。';
 function fGo(n,quiet){ // 1 挑四張　2 裝飾　3 存下來
   fStep=n;const f=$('#four');f.querySelectorAll('.cgrip>div').forEach(d=>d.hidden=+d.dataset.s!==n);[...$('#fSteps').children].forEach((l,i)=>i===n?l.setAttribute('aria-current','step'):l.removeAttribute('aria-current'));
   $('#fourTray').hidden=n!==1;$('#fourPv').hidden=n===1;f.classList.toggle('new',n===2);if(n===2)setTimeout(()=>f.classList.remove('new'),1500);$('#fMap').hidden=mode!=='pile'&&mode!=='end';fourDraw();deskDraw(f.firstElementChild);if(n===2){beep(300,.12,.08,.2);beep(180,.14,.12,.9)}
@@ -2270,7 +2280,7 @@ $('#fourX').onclick=fourClose;$('#fourBtn').onclick=fourOpen;trap($('#four'));ad
 let readyDone=false;
 const camIcon=(q,k)=>{const p=pix('snap'),c=document.createElement('canvas');c.width=p.width*k;c.height=p.height*k;const x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(p,0,0,c.width,c.height);c.setAttribute('aria-hidden','true');$(q).prepend(c)};
 function rDone(){ // 轉完一圈：相機請你做下一步
-  if(readyDone||mode!=='pile')return;readyDone=true;talk('#rSay','看完了。接下來，做一張拍貼。','yes');$('#fourBtn').classList.add('call');beep(700,.06,.12);beep(1050,.1,.1,.09)}
+  if(readyDone||mode!=='pile')return;readyDone=true;talk('#rSay','看完了。挑幾張帶走，做成拍貼。','yes');$('#fourBtn').classList.add('call');beep(700,.06,.12);beep(1050,.1,.1,.09)}
 camIcon('#fourBtn',2);
 // 放大看的時候，把這一張存下來
 $('#lookD').onclick=()=>{const it=opened&&opened.it,c=it&&still(it);if(c)keepOne(c,it.clip,$('#lookD'))};
@@ -2333,7 +2343,7 @@ async function reelOpen(){
   cards.forEach((p,i)=>{const n=rList.indexOf(p.it),a=(n<0?i*2.4:n*rStep()*RAD),z=n<0?.05:Math.min(r.width*.155/p.w,r.width*.155/p.h),q=n<0?0:R;p.run++;p.el.classList.remove('drop');p.el.classList.add('fly');
     setTimeout(()=>{p.el.style.transform=`translate(${cx+Math.sin(a)*q-p.w/2}px,${cy-Math.cos(a)*q-p.h/2}px) rotate(${a/RAD}deg) scale(${z})`;beep(300+i*34,.05,.05);if(!rOn)$('#rPic').textContent=i+1+' 張'},RM()?0:380+i*55)});
   await wait(RM()?0:cards.length*55+1000);if(mode!=='pile')return;const full=ringDraw();ring.getContext('2d').setTransform(1,0,0,1,0,0);ring.getContext('2d').clearRect(0,0,1200,1200);ring.getContext('2d').drawImage(full,0,0);beep(180,.12,.12);
-  P.classList.add('reel');$('#cards').inert=$('#log').inert=$('#pileF').inert=true;rOn=true;rShow(0,true);rLoop();$('#rNext').focus({preventScroll:true});talk('#rSay','這是你走過的路，轉轉看。');
+  P.classList.add('reel');$('#cards').inert=$('#log').inert=$('#pileF').inert=true;rOn=true;rShow(0,true);rLoop();$('#rNext').focus({preventScroll:true});talk('#rSay','從第一張開始轉。');
   if(RM())rIdle=setTimeout(rPrint,5000);else rPlay(0);
 }
 const rAng=(x,y)=>{const r=$('#disc').getBoundingClientRect();return Math.atan2(y-r.top-r.height/2,x-r.left-r.width/2)/RAD};
@@ -2677,7 +2687,7 @@ async function showMap(){
     <div class="film" aria-hidden="true">${got.map(i=>`<span style="background-image:url(${i.thumb})"></span>`).join('')}</div>
     <figure id="mine"><canvas role="img" aria-label="停靠 ${got.length} 個地方連成的路線"></canvas>${CONFIG.routeLine?`<figcaption>${esc(CONFIG.routeLine)}</figcaption>`:''}</figure>
     <div class="leg">${dest.was?`<small>原本要去</small><small>已抵達</small><b class="old">${esc(dest.was)}</b><b>${esc(dest.name)}</b>`:`<small>尚未抵達</small><small>預計抵達時間</small><b>${esc(dest.name)}</b><b>沒有預計</b>`}</div>
-    <p class="count">停靠 ${got.length} 個地方，路過 ${missed} 個。</p>
+    <p class="count">停下來 ${got.length} 次，路過 ${missed} 個。</p>
     </div>
     <div id="endBtns"><button class="btn btn-outline sm2" id="four2">拍貼</button><button class="btn btn-primary" id="again">${esc(CONFIG.againText)}</button></div>`;
   const low=()=>S.offsetHeight||Math.min(500,H*.62); // 直式時，面板蓋住地圖下面多少
